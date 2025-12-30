@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { IntentionArea, IntentionItem, CategoryId, CareerEntity, CareerEntityType, Milestone, MilestoneStatus, ItemStatus, MetricGauge, MetricType, DisplayMode, TimeHorizon } from '../types';
 import { EMOTION_DICTIONARY } from '../constants';
@@ -11,10 +12,10 @@ interface IntentionFormProps {
 
 const getRAGColor = (status: ItemStatus | MilestoneStatus): string => {
   switch (status) {
-    case 'on-track': return 'bg-[#43C287]'; // Vibrant Green
-    case 'attention': return 'bg-[#F9C33F]'; // Amber
-    case 'delayed': return 'bg-[#E28B85]'; // Coral/Red
-    case 'completed': return 'bg-[#5B8FF9]'; // Blue
+    case 'on-track': return 'bg-[#43C287]'; 
+    case 'attention': return 'bg-[#F9C33F]'; 
+    case 'delayed': return 'bg-[#E28B85]'; 
+    case 'completed': return 'bg-[#5B8FF9]'; 
     default: return 'bg-secondary-sage';
   }
 };
@@ -49,7 +50,6 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
 
   const [formItem, setFormItem] = useState<Omit<IntentionItem, 'id'>>(initialFormState);
 
-  // FIX: Only reset local state when navigating to a different Life Dimension
   useEffect(() => {
     setEditingId(null);
     setFormItem(initialFormState);
@@ -85,36 +85,14 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
 
   const handleEditItem = (item: IntentionItem) => {
     setEditingId(item.id);
-    setFormItem({
-      userId: item.userId,
-      result: item.result,
-      thought: item.thought,
-      feeling: item.feeling,
-      action: item.action,
-      subType: item.subType,
-      targetHorizon: item.targetHorizon,
-      status: item.status,
-      goalDate: item.goalDate,
-      dailyCompletions: item.dailyCompletions || [],
-      completedDate: item.completedDate,
-      milestones: item.milestones || [],
-      isHighImpact: item.isHighImpact
-    });
-    // Improved scrolling logic
+    setFormItem({ ...item });
     if (formRef.current) {
         formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setFormItem(initialFormState);
-  };
-
   const handleDeleteItem = (id: string) => {
-    if (window.confirm("Permanently delete this intention from the blueprint?")) {
+    if (window.confirm("Permanently delete this record?")) {
       onUpdate({ ...area, items: area.items.filter(i => i.id !== id) });
     }
   };
@@ -205,37 +183,94 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
         </div>
       </header>
 
-      {/* Professional Assets Section (Career Mode Only) */}
-      {area.id === CategoryId.CAREER && careerEntities.length > 0 && (
-        <section className="space-y-10">
+      {/* Professional Assets Section */}
+      {area.id === CategoryId.CAREER && (
+        <section className="space-y-10 animate-in slide-in-from-bottom-2 duration-500">
            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
-              <h3 className="text-xs font-header font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.5em]">Active Professional Assets</h3>
-              <div className="flex gap-4">
-                 <button type="button" onClick={() => handleAddEntity('Business')} className="px-6 py-3 bg-primary-sage dark:bg-white/5 text-text-sage/60 dark:text-stone-light/60 text-[9px] font-black uppercase tracking-widest rounded-xl hover:bg-secondary-sage/30 transition-all border border-secondary-sage/40">+ NEW BUSINESS</button>
-                 <button type="button" onClick={() => handleAddEntity('Employment')} className="px-6 py-3 bg-primary-sage dark:bg-white/5 text-text-sage/60 dark:text-stone-light/60 text-[9px] font-black uppercase tracking-widest rounded-xl hover:bg-secondary-sage/30 transition-all border border-secondary-sage/40">+ NEW EMPLOYMENT</button>
+              <div>
+                <h3 className="text-xs font-header font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.5em]">Active Professional Assets</h3>
+              </div>
+              <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
+                 <button 
+                  type="button" 
+                  onClick={() => handleAddEntity('Business')} 
+                  className="px-10 py-5 bg-white dark:bg-stone-dark/40 border border-secondary-sage/40 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary-sage hover:border-accent-sage transition-all shadow-sm active:scale-95"
+                 >
+                   + NEW BUSINESS
+                 </button>
+                 <button 
+                  type="button" 
+                  onClick={() => handleAddEntity('Employment')} 
+                  className="px-10 py-5 bg-white dark:bg-stone-dark/40 border border-secondary-sage/40 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary-sage hover:border-accent-sage transition-all shadow-sm active:scale-95"
+                 >
+                   + NEW EMPLOYMENT
+                 </button>
               </div>
            </div>
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {careerEntities.map(entity => (
-                <div key={entity.id} className="bg-white dark:bg-stone-dark p-10 rounded-[56px] border border-secondary-sage/30 shadow-sm transition-all hover:shadow-xl group">
-                   <div className="flex items-start justify-between mb-8">
-                      <div className="flex items-center space-x-6">
-                         <div className={`w-16 h-16 rounded-[24px] flex items-center justify-center shadow-inner ${entity.type === 'Business' ? 'bg-secondary-sage/30 text-accent-sage' : 'bg-primary-sage text-accent-sage dark:bg-white/5'}`}>
-                            <MinimalIcon icon={entity.type === 'Business' ? 'briefcase' : '🌱'} size={28} color="inherit" />
-                         </div>
-                         <div>
-                            <h4 className="text-lg font-black text-text-sage dark:text-stone-light uppercase tracking-widest leading-tight">{entity.name}</h4>
-                            <p className="text-[10px] font-bold text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.2em] mt-1">{entity.type} Entity</p>
-                         </div>
-                      </div>
-                      <div className="flex items-center space-x-4 mt-2">
-                         <button type="button" onClick={() => { setEditingEntityId(entity.id); setShowEntityModal(true); }} className="p-2 text-text-sage/20 hover:text-accent-sage transition-all hover:scale-110"><MinimalIcon icon="edit" size={20} color="inherit" /></button>
-                         <button type="button" onClick={() => onUpdate({ ...area, careerEntities: careerEntities.filter(e => e.id !== entity.id) })} className="p-2 text-text-sage/20 hover:text-rose-500 transition-all hover:scale-110"><MinimalIcon icon="trash" size={20} color="inherit" /></button>
-                      </div>
-                   </div>
-                </div>
-              ))}
-           </div>
+
+           {careerEntities.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 px-2">
+                {careerEntities.map(entity => (
+                  <div key={entity.id} className="bg-white dark:bg-stone-dark p-10 rounded-[56px] border border-secondary-sage/30 shadow-xl transition-all hover:shadow-2xl group relative overflow-hidden">
+                     <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
+                     <div className="flex items-start justify-between mb-10 relative z-10">
+                        <div className="flex items-center space-x-6">
+                           <div className={`w-20 h-20 rounded-[28px] flex items-center justify-center shadow-inner ${entity.type === 'Business' ? 'bg-secondary-sage/30 text-accent-sage' : 'bg-primary-sage text-accent-sage dark:bg-white/5'}`}>
+                              <MinimalIcon icon={entity.type === 'Business' ? 'briefcase' : 'employment'} size={32} color="inherit" />
+                           </div>
+                           <div className="space-y-1">
+                              <h4 className="text-xl font-black text-text-sage dark:text-stone-light uppercase tracking-widest leading-tight">{entity.name}</h4>
+                              <span className="px-4 py-1 bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 rounded-full text-[8px] font-black text-text-sage/40 uppercase tracking-widest">{entity.type} Entity</span>
+                           </div>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                           <button 
+                            type="button" 
+                            onClick={() => { setEditingEntityId(entity.id); setShowEntityModal(true); }} 
+                            className="p-4 bg-white dark:bg-stone-dark rounded-2xl border border-secondary-sage/40 text-text-sage/20 hover:text-accent-sage shadow-md hover:scale-110 transition-all active:scale-95"
+                           >
+                             <MinimalIcon icon="edit" size={18} color="inherit" />
+                           </button>
+                           <button 
+                            type="button" 
+                            onClick={() => onUpdate({ ...area, careerEntities: careerEntities.filter(e => e.id !== entity.id) })} 
+                            className="p-4 bg-white dark:bg-stone-dark rounded-2xl border border-secondary-sage/40 text-text-sage/20 hover:text-rose-500 shadow-md hover:scale-110 transition-all active:scale-95"
+                           >
+                             <MinimalIcon icon="trash" size={18} color="inherit" />
+                           </button>
+                        </div>
+                     </div>
+
+                     <div className="space-y-4 relative z-10">
+                        {entity.metrics.growthGoals.slice(0, 3).map(goal => (
+                          <div key={goal.id} className="bg-primary-sage/40 dark:bg-white/5 p-6 rounded-[32px] border border-secondary-sage/10">
+                             <div className="flex justify-between items-center mb-3 px-1">
+                                <p className="text-[9px] font-black text-text-sage/40 dark:text-stone-light/30 uppercase tracking-[0.3em]">{goal.label}</p>
+                                <span className="text-[11px] font-black text-accent-sage">{goal.value}<span className="text-[8px] opacity-40 ml-1">{goal.unit}</span></span>
+                             </div>
+                             <div className="h-1.5 w-full bg-secondary-sage/20 rounded-full overflow-hidden">
+                                <div 
+                                  className="h-full bg-accent-sage transition-all duration-1000" 
+                                  style={{ width: `${Math.min((goal.value / (goal.target || 1)) * 100, 100)}%` }} 
+                                />
+                             </div>
+                          </div>
+                        ))}
+                        {entity.metrics.growthGoals.length === 0 && (
+                          <div className="py-12 border-2 border-dashed border-secondary-sage/20 rounded-[40px] text-center">
+                             <p className="text-[9px] font-black text-text-sage/20 uppercase tracking-[0.4em]">No metrics established</p>
+                          </div>
+                        )}
+                     </div>
+                  </div>
+                ))}
+              </div>
+           ) : (
+             <div className="mx-2 py-20 bg-white/40 dark:bg-stone-dark/30 rounded-[56px] border border-dashed border-secondary-sage/30 flex flex-col items-center justify-center space-y-6">
+                <MinimalIcon icon="briefcase" size={48} className="opacity-10" />
+                <p className="text-[11px] font-black text-text-sage/20 uppercase tracking-[0.6em]">Portfolio Dimensions Clear</p>
+             </div>
+           )}
         </section>
       )}
 
@@ -425,7 +460,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
            {editingId && (
              <button 
               type="button"
-              onClick={handleCancelEdit}
+              onClick={() => { setEditingId(null); setFormItem(initialFormState); }}
               className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 hover:text-rose-500 transition-colors"
              >
                Abort Refinement
@@ -491,6 +526,162 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
           </div>
         )}
       </section>
+
+      {/* Career Entity Modal */}
+      {showEntityModal && editingEntityId && (
+        <div className="fixed inset-0 z-[400] flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-300">
+           <div className="absolute inset-0 bg-text-sage/60 backdrop-blur-xl" onClick={() => setShowEntityModal(false)}></div>
+           <div className="relative w-full max-w-4xl h-[90vh] bg-white dark:bg-stone-dark rounded-[40px] sm:rounded-[56px] shadow-2xl border border-secondary-sage/30 overflow-hidden flex flex-col animate-in zoom-in-95">
+              {(() => {
+                const entity = careerEntities.find(e => e.id === editingEntityId)!;
+                return (
+                  <div className="flex-1 flex flex-col overflow-hidden">
+                    <header className="p-8 sm:p-12 border-b border-secondary-sage/10 flex justify-between items-center bg-white dark:bg-stone-dark">
+                       <div className="space-y-1">
+                          <h3 className="text-lg sm:text-2xl font-header font-black uppercase text-text-sage dark:text-stone-light tracking-widest leading-none">
+                            {entity.type === 'Business' ? 'Growth Forge' : 'Asset Calibration'}: {entity.name}
+                          </h3>
+                          <p className="text-[10px] font-black text-accent-sage uppercase tracking-[0.4em]">Strategic Performance Metrics</p>
+                       </div>
+                       <button type="button" onClick={() => setShowEntityModal(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 hover:scale-110 transition-all shadow-sm"><MinimalIcon icon="close" size={24} /></button>
+                    </header>
+                    
+                    <div className="flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-12 space-y-12 bg-primary-sage/10 dark:bg-black/10">
+                       <div className="space-y-6">
+                          {entity.metrics.growthGoals.map(goal => (
+                            <div key={goal.id} className="p-8 sm:p-10 bg-white dark:bg-stone-dark rounded-[48px] border border-secondary-sage/20 flex flex-col sm:flex-row items-center gap-10 group shadow-lg hover:shadow-xl transition-all">
+                               <div className="flex-1 space-y-2 w-full text-center sm:text-left">
+                                  <div className="flex items-center justify-center sm:justify-start space-x-4">
+                                    <p className="text-base font-black uppercase tracking-widest text-text-sage dark:text-stone-light">{goal.label}</p>
+                                    <button type="button" onClick={() => { setEditingGoalId(goal.id); setGoalForm(goal); setShowAddGoal(true); }} className="p-2 text-text-sage/20 hover:text-accent-sage transition-all"><MinimalIcon icon="edit" size={14} /></button>
+                                  </div>
+                                  <p className="text-[10px] font-bold text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.2em]">
+                                    {goal.type === 'fixed' ? `Target Anchor: ${goal.target}${goal.unit}` : `Growth Trajectory: ${goal.target}% from ${goal.baseline}${goal.unit}`}
+                                  </p>
+                               </div>
+                               <div className="flex items-center space-x-6 bg-primary-sage dark:bg-black/20 p-4 rounded-3xl border border-secondary-sage/40 shadow-inner">
+                                  <div className="flex items-center gap-6">
+                                    <button type="button" onClick={() => {
+                                       const updated = entity.metrics.growthGoals.map(g => g.id === goal.id ? { ...g, value: Math.max(0, g.value - 1) } : g);
+                                       onUpdate({ ...area, careerEntities: careerEntities.map(ent => ent.id === entity.id ? { ...ent, metrics: { ...ent.metrics, growthGoals: updated } } : ent) });
+                                    }} className="w-12 h-12 rounded-full border border-secondary-sage/40 bg-white dark:bg-stone-dark hover:bg-primary-sage flex items-center justify-center text-2xl transition-all active:scale-90">-</button>
+                                    <span className="text-2xl font-black text-text-sage dark:text-stone-light min-w-[4rem] text-center">{goal.value}</span>
+                                    <button type="button" onClick={() => {
+                                       const updated = entity.metrics.growthGoals.map(g => g.id === goal.id ? { ...g, value: g.value + 1 } : g);
+                                       onUpdate({ ...area, careerEntities: careerEntities.map(ent => ent.id === entity.id ? { ...ent, metrics: { ...ent.metrics, growthGoals: updated } } : ent) });
+                                    }} className="w-12 h-12 rounded-full border border-secondary-sage/40 bg-white dark:bg-stone-dark hover:bg-primary-sage flex items-center justify-center text-2xl transition-all active:scale-90">+</button>
+                                  </div>
+                               </div>
+                               <button type="button" onClick={() => {
+                                 const updated = entity.metrics.growthGoals.filter(g => g.id !== goal.id);
+                                 onUpdate({ ...area, careerEntities: careerEntities.map(ent => ent.id === entity.id ? { ...ent, metrics: { ...ent.metrics, growthGoals: updated } } : ent) });
+                               }} className="sm:opacity-0 group-hover:opacity-100 p-4 text-text-sage/20 hover:text-rose-500 transition-all active:scale-90"><MinimalIcon icon="trash" size={20} /></button>
+                            </div>
+                          ))}
+                       </div>
+
+                       {showAddGoal ? (
+                         <div className="bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border-2 border-secondary-sage/40 shadow-2xl animate-in zoom-in-95 duration-500 space-y-12">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                               <div className="space-y-3">
+                                  <label className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 ml-6">Metric Label</label>
+                                  <input 
+                                    type="text" placeholder="e.g. Attorney Partners, Annual Revenue..." 
+                                    value={goalForm.label} onChange={(e) => setGoalForm({...goalForm, label: e.target.value})} 
+                                    className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-base font-bold outline-none focus:border-accent-sage transition-all shadow-inner" 
+                                  />
+                               </div>
+                               <div className="space-y-3">
+                                  <label className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 ml-6">Display Unit</label>
+                                  <input 
+                                    type="text" placeholder="e.g. wins, links, %, R" 
+                                    value={goalForm.unit} onChange={(e) => setGoalForm({...goalForm, unit: e.target.value})} 
+                                    className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-base font-bold outline-none focus:border-accent-sage transition-all shadow-inner" 
+                                  />
+                               </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                               <button 
+                                 type="button" onClick={() => setGoalForm({...goalForm, type: 'fixed'})} 
+                                 className={`w-full sm:w-auto px-12 py-5 rounded-full text-[11px] font-black uppercase tracking-[0.4em] transition-all shadow-md ${goalForm.type === 'fixed' ? 'bg-accent-sage text-white scale-105' : 'bg-primary-sage dark:bg-white/5 text-text-sage/40'}`}
+                               >
+                                 Fixed Target
+                               </button>
+                               <button 
+                                 type="button" onClick={() => setGoalForm({...goalForm, type: 'percentage'})} 
+                                 className={`w-full sm:w-auto px-12 py-5 rounded-full text-[11px] font-black uppercase tracking-[0.4em] transition-all shadow-md ${goalForm.type === 'percentage' ? 'bg-accent-sage text-white scale-105' : 'bg-primary-sage dark:bg-white/5 text-text-sage/40'}`}
+                               >
+                                 Growth % Path
+                               </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
+                               {goalForm.type === 'percentage' && (
+                                 <div className="space-y-3">
+                                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 ml-6">Baseline Start</label>
+                                    <input 
+                                      type="number" value={goalForm.baseline} 
+                                      onChange={(e) => setGoalForm({...goalForm, baseline: parseFloat(e.target.value) || 0})} 
+                                      className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-base font-bold shadow-inner" 
+                                    />
+                                 </div>
+                               )}
+                               <div className="space-y-3">
+                                  <label className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 ml-6">{goalForm.type === 'fixed' ? 'Final Target' : 'Target % Growth'}</label>
+                                  <input 
+                                    type="number" value={goalForm.target} 
+                                    onChange={(e) => setGoalForm({...goalForm, target: parseFloat(e.target.value) || 0})} 
+                                    className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-base font-bold shadow-inner" 
+                                  />
+                               </div>
+                               <div className="space-y-3">
+                                  <label className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 ml-6">Current Value</label>
+                                  <input 
+                                    type="number" value={goalForm.value} 
+                                    onChange={(e) => setGoalForm({...goalForm, value: parseFloat(e.target.value) || 0})} 
+                                    className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-base font-bold shadow-inner" 
+                                  />
+                               </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-10 pt-10 border-t border-secondary-sage/10">
+                               <button
+                                 type="button"
+                                 onClick={() => setGoalForm(prev => ({ ...prev, isHighImpact: !prev.isHighImpact }))}
+                                 className={`flex items-center space-x-6 px-10 py-6 rounded-full border-2 transition-all w-full sm:w-auto shadow-xl ${goalForm.isHighImpact ? 'bg-accent-coral border-accent-coral text-white' : 'bg-primary-sage dark:bg-white/5 border-secondary-sage/40 text-text-sage/40'}`}
+                               >
+                                 <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${goalForm.isHighImpact ? 'bg-white/20 border-white' : 'border-secondary-sage/60'}`}>
+                                   {goalForm.isHighImpact && <div className="w-2.5 h-2.5 bg-white rounded-full"></div>}
+                                 </div>
+                                 <span className="text-[11px] font-black uppercase tracking-[0.4em]">High Impact Asset</span>
+                               </button>
+
+                               <div className="flex items-center gap-8 w-full sm:w-auto justify-end">
+                                  <button type="button" onClick={() => { setShowAddGoal(false); setEditingGoalId(null); setGoalForm(initialGoalForm); }} className="text-[11px] font-black uppercase tracking-[0.4em] text-text-sage/40 hover:text-rose-500 transition-colors">CANCEL</button>
+                                  <button type="button" onClick={() => handleSaveGoal(entity.id)} className="bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] px-16 py-7 rounded-full text-[12px] font-black uppercase tracking-[0.5em] shadow-[0_24px_48px_rgba(0,0,0,0.2)] hover:scale-105 active:scale-95 transition-all">SAVE GOAL</button>
+                               </div>
+                            </div>
+                         </div>
+                       ) : (
+                         <button type="button" onClick={() => setShowAddGoal(true)} className="w-full py-16 sm:py-24 border-2 border-dashed border-secondary-sage/30 rounded-[56px] text-[14px] font-black uppercase tracking-[0.6em] text-accent-sage hover:bg-accent-sage/5 hover:border-accent-sage/60 transition-all flex flex-col items-center justify-center gap-6 shadow-sm">
+                           <div className="p-6 bg-accent-sage/10 rounded-3xl"><MinimalIcon icon="action" size={40} color="inherit" /></div>
+                           <span>Initialize Performance Matrix</span>
+                         </button>
+                       )}
+                    </div>
+                    
+                    <footer className="p-10 sm:p-14 border-t border-secondary-sage/10 bg-white dark:bg-stone-dark">
+                       <button type="button" onClick={() => setShowEntityModal(false)} className="w-full py-8 bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] rounded-full uppercase text-[12px] font-black tracking-[0.6em] shadow-[0_32px_64px_rgba(0,0,0,0.3)] hover:scale-[1.01] active:scale-95 transition-all">
+                         COMPLETE PROFESSIONAL CALIBRATION
+                       </button>
+                    </footer>
+                  </div>
+                );
+              })()}
+           </div>
+        </div>
+      )}
 
       {/* Atlas Modal */}
       {showAtlas && (
