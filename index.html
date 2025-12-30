@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intention Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-sage': '#F8F9F8',
+                        'secondary-sage': '#D1DCCF',
+                        'accent-sage': '#889689',
+                        'accent-coral': '#E28B85',
+                        'text-sage': '#3A413A',
+                        'stone-light': '#E5E7E5',
+                        'stone-dark': '#2A2C2A',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                        accent: ['Quicksand', 'sans-serif'],
+                        header: ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'discovery-pulse': 'discovery-pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        'discovery-pulse': {
+                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(136, 150, 137, 0)' },
+                            '50%': { boxShadow: '0 0 25px 2px rgba(136, 150, 137, 0.15)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9F8;
+            color: #3A413A;
+            transition: background-color 0.3s ease;
+        }
+        .font-header {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.05em;
+        }
+        .font-accent {
+            font-family: 'Quicksand', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8F9F8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1DCCF;
+            border-radius: 10px;
+        }
+        .dark body {
+            background-color: #1a1c1a;
+            color: #F8F9F8;
+        }
+        /* Refined scrollbar for dark mode */
+        .dark ::-webkit-scrollbar-track {
+            background: #1a1c1a;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #3A413A;
+        }
+        /* Custom range input styling */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #889689;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #3A413A;
+        }
+        .dark input[type=range]::-webkit-slider-thumb {
+            background: #D1DCCF;
+            border-color: #2A2C2A;
+        }
+        .blueprint-grid {
+            background-image: radial-gradient(circle, #889689 0.5px, transparent 0.5px);
+            background-size: 16px 16px;
+        }
+    </style>
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "recharts": "https://esm.sh/recharts@^3.6.0"
+  }
+}
+</script>
+</head>
+<body class="bg-primary-sage text-text-sage selection:bg-secondary-sage selection:text-text-sage">
+    <div id="root"></div>
+</body>
+</html>

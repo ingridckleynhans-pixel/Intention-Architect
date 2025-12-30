@@ -1,0 +1,220 @@
+
+export enum CategoryId {
+  IMMEDIATE = 'immediate',
+  HEALTH = 'health',
+  RELATIONSHIPS = 'relationships',
+  FRIENDSHIP = 'friendship',
+  PARENTING = 'parenting',
+  CAREER = 'career',
+  SPIRITUAL = 'spiritual',
+  ENVIRONMENT = 'environment',
+  FINANCIAL = 'financial',
+  FUN = 'fun'
+}
+
+export type ItemStatus = 'not-started' | 'on-track' | 'delayed' | 'completed';
+export type TimeHorizon = 'proximity' | 'emerging' | 'ultimate';
+export type MilestoneStatus = 'on-track' | 'attention' | 'delayed' | 'completed';
+
+export enum ProfessionalMode {
+  SOLO_CAREER = 'SOLO_CAREER',
+  BUSINESS_OWNER = 'BUSINESS_OWNER',
+  HYBRID_ARCHITECT = 'HYBRID_ARCHITECT',
+  VENTURE_ARCHITECT = 'VENTURE_ARCHITECT'
+}
+
+export interface Milestone {
+  id: string;
+  label: string;
+  targetDate: string;
+  status: MilestoneStatus;
+  achievements?: string;
+  emotions?: string;
+}
+
+export interface CoherenceWeights {
+  protocol: number;
+  emotion: number;
+  identity: number;
+}
+
+export interface NotificationMessage {
+  id: string;
+  subject: string;
+  body: string;
+  ctaLabel: string;
+  ctaAction: string; 
+  dateSent: string;
+  isRead: boolean;
+  type: 'onboarding' | 'system' | 'coaching';
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  dob: string; 
+  email?: string;
+  isVerified?: boolean;
+  registeredAt: string; 
+  onboardingStep: number;
+  notifications: NotificationMessage[];
+  profilePicture: string | null;
+  profilePictureTransform?: {
+    scale: number;
+    x: number;
+    y: number;
+  };
+  themePreference: 'light' | 'dark';
+  coherenceWeights?: CoherenceWeights;
+  professionalMode?: ProfessionalMode;
+}
+
+export interface PhysicalActivity {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+}
+
+export interface ArchitectureLog {
+  id: string;
+  userId: string;
+  date: string; 
+  wakeUpTime: string; 
+  physicalActivities: PhysicalActivity[];
+  meditationMinutes: number;
+  financials: {
+    investmentContribution: number;
+    debtReduction: number;
+    currentBalance: number;
+  };
+  business: {
+    attorneyCount: number;
+    activeClients: number;
+    feeCollectionRate: number;
+  };
+  emotionalState: {
+    intended: string;
+    actual: string;
+    intensity: number; 
+  };
+  brainDump: string;
+  sentimentScore: number; 
+  coherenceScore: number; 
+}
+
+export type CareerEntityType = 'Employment' | 'Business';
+export type MetricType = 'fixed' | 'percentage';
+export type DisplayMode = 'counter' | 'slider' | 'input';
+
+export interface MetricGauge {
+  id: string;
+  label: string;
+  enabled: boolean;
+  type: MetricType;
+  displayMode: DisplayMode;
+  value: number; // Current value
+  target: number; // Target number or target growth %
+  baseline?: number; // Starting point for % growth
+  unit: string;
+  isHighImpact?: boolean;
+  lastUpdated: string;
+}
+
+export interface CareerEntity {
+  id: string;
+  name: string;
+  type: CareerEntityType;
+  isPriority: boolean;
+  metrics: {
+    alignmentScore: number;
+    growthGoals: MetricGauge[]; // Unified system for both Business & Employment
+  };
+}
+
+export interface IntentionItem {
+  id: string;
+  userId: string;
+  result: string;
+  thought: string;
+  feeling: string;
+  action: string;
+  subType?: string;
+  targetHorizon?: TimeHorizon;
+  status: ItemStatus;
+  goalDate: string;
+  completedDate?: string;
+  dailyCompletions?: string[];
+  milestones?: Milestone[];
+  isHighImpact?: boolean;
+}
+
+export interface AppState {
+  user: UserProfile | null;
+  areas: Record<string, IntentionArea>;
+  gratitudeEntries: GratitudeEntry[];
+  architectureLogs: ArchitectureLog[];
+  futureSelfVision: FutureSelfVision;
+  futureSelfLetters: FutureSelfLetter[];
+  lastUpdated: string;
+  notificationSettings: NotificationSettings;
+}
+
+export interface IntentionArea {
+  id: string;
+  title: string;
+  icon: string;
+  items: IntentionItem[];
+  affirmations: string;
+  alignmentScore: number;
+  visible: boolean;
+  isCustom?: boolean;
+  subCategories?: string[];
+  careerEntities?: CareerEntity[]; 
+}
+
+export interface GratitudeEntry {
+  id: string;
+  userId: string;
+  date: string;
+  content: string;
+  feelingIcon?: string;
+}
+
+export interface FutureSelfVision {
+  areaVisions: Record<string, Record<string, string>>;
+}
+
+export interface FutureSelfLetter {
+  id: string;
+  userId: string;
+  dateCreated: string;
+  deliveryDate: string;
+  content: string;
+  isDelivered: boolean;
+}
+
+export interface NotificationSettings {
+  reminderEnabled: boolean;
+  reminderTime: string;
+  lastReminderSentDate: string | null;
+  showStatusOverlay?: boolean;
+}
+
+export interface GapAnalysis {
+  areaId: string;
+  areaTitle: string;
+  misalignment: string;
+  correctiveAction: string;
+  severity: "low" | "medium" | "high";
+}
+
+export interface StrategicIntervention {
+  itemId: string;
+  areaId: string;
+  areaTitle: string;
+  originalResult: string;
+  lens: string;
+  intervention: string;
+  insight: string;
+}
