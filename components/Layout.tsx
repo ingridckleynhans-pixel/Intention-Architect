@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { IntentionArea, UserProfile, CategoryId, CareerEntity } from '../types';
+import { IntentionArea, UserProfile, CategoryId } from '../types';
 import MinimalIcon from './MinimalIcon';
 
 interface LayoutProps {
@@ -15,6 +15,27 @@ interface LayoutProps {
   isDarkMode: boolean;
   onToggleDarkMode: () => void;
 }
+
+const ICON_COLOR_MAP: Record<string, string> = {
+  'dashboard': 'text-stone-400',
+  'gratitude': 'text-stone-400',
+  'futureself': 'text-[#D4AF37]', // Metallic Gold
+  'settings': 'text-stone-400',
+  'notifications': 'text-accent-coral',
+  'profile': 'text-accent-sage',
+  'immediate': 'text-accent-sage',
+  'health': 'text-accent-sage',
+  'relationships': 'text-accent-sage',
+  'friendship': 'text-accent-sage',
+  'parenting': 'text-accent-sage',
+  'career': 'text-accent-sage',
+  'spiritual': 'text-[#D4AF37]',
+  'environment': 'text-accent-sage',
+  'financial': 'text-accent-sage',
+  'fun': 'text-accent-sage',
+  'businessaprimary': 'text-accent-sage',
+  'businessbventure': 'text-[#D4AF37]'
+};
 
 const Layout: React.FC<LayoutProps> = ({ 
   children, 
@@ -34,7 +55,11 @@ const Layout: React.FC<LayoutProps> = ({
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const handleNavigation = (id: string) => {
-    onNavigate(id);
+    if (id === 'notifications') {
+      onOpenNotifications?.();
+    } else {
+      onNavigate(id);
+    }
     if (window.innerWidth < 1024) {
       setIsSidebarOpen(false);
     }
@@ -42,171 +67,172 @@ const Layout: React.FC<LayoutProps> = ({
 
   const userInitial = user?.name?.charAt(0).toUpperCase() || 'A';
 
+  // High-Frequency Strategic Items
+  const strategicNavItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', description: 'Overall Progress & Alignment Overview.' },
+    { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', description: 'Wins & Abundance Vault.' },
+    { id: 'future-self', label: 'Future Self Tracker', icon: 'futureself', description: 'Identity evolution & long-term vision.' }
+  ];
+
+  // Foundation Utility Items (Now anchored at the bottom)
+  const foundationNavItems = [
+    { id: 'notifications', label: 'Notifications', icon: 'info', description: 'System alerts and coaching tips.' },
+    { id: 'profile', label: 'Identity Profile', icon: 'bolt', description: 'Calibrate your identity anchors.' },
+    { id: 'settings', label: 'Area Settings', icon: 'settings', description: 'Configure your focus dimensions.' }
+  ];
+
   return (
     <div className={`flex h-screen overflow-hidden transition-colors duration-500 relative ${isDarkMode ? 'bg-[#121412]' : 'bg-[#F8F9F8]'}`}>
+      {/* Mobile Backdrop Overlay */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-text-sage/40 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-300"
+          className="fixed inset-0 bg-text-sage/40 backdrop-blur-md z-40 lg:hidden animate-in fade-in duration-300"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-80 bg-white dark:bg-[#1A1C1A] border-r border-secondary-sage/10 dark:border-white/5
-        flex flex-col transform transition-transform duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-50 w-72 sm:w-80 bg-white dark:bg-[#1A1C1A] border-r border-secondary-sage/10 dark:border-white/5
+        flex flex-col transform transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1)
         lg:translate-x-0 lg:static lg:block
-        ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
       `}>
-        {/* LOGO AREA - REFINED PER SCREENSHOT */}
-        <div className="p-10 pt-16 pb-12">
-          <div className="flex flex-col items-center">
-             <div className="flex items-center space-x-6 w-full px-2">
-                <div className="w-12 h-[1.5px] bg-secondary-sage/60 dark:bg-accent-sage/30"></div>
-                <h1 className="text-xl sm:text-2xl font-header font-black text-[#3A413A] dark:text-stone-light uppercase tracking-[0.35em] leading-[1.1]">
-                   Intention<br/>Architect
-                </h1>
-             </div>
-             <p className="text-[10px] font-black text-accent-sage uppercase tracking-[0.7em] mt-8 ml-12 self-start opacity-60">Align Your Purpose</p>
+        {/* Brand/Logo Area */}
+        <div className="relative group/logo flex-shrink-0 pt-16 sm:pt-24 lg:pt-32 px-8 pb-10">
+           <div className="flex flex-col items-start relative pl-6">
+              <div className="absolute left-[-20px] top-[14px] w-12 h-[1.5px] bg-accent-sage/40"></div>
+              <h1 className="text-2xl sm:text-3xl font-header font-black text-[#3A413A] dark:text-stone-light uppercase tracking-[0.05em] leading-[0.9]">
+                 Intention<br/>Architect
+              </h1>
+              <p className="text-[9px] font-black text-secondary-sage uppercase tracking-[0.6em] mt-6 opacity-80">
+                Blueprint for Growth
+              </p>
+           </div>
+        </div>
+
+        {/* Scrollable Nav Section */}
+        <div className="flex-1 overflow-y-auto px-6 custom-scrollbar space-y-10 pb-6">
+          <nav className="space-y-1">
+            {strategicNavItems.map((item, index) => {
+              const isFutureSelf = item.id === 'future-self';
+              const isActive = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavigation(item.id)}
+                  className={`w-full flex items-center space-x-4 px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
+                    isActive ? 'bg-secondary-sage/10 dark:bg-white/5 shadow-sm' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                  }`}
+                >
+                  <div className={isFutureSelf ? 'animate-gold-glow' : ''}>
+                    <MinimalIcon icon={item.icon} size={18} color={ICON_COLOR_MAP[item.id]} />
+                  </div>
+                  <span className={`text-[12px] font-bold tracking-tight ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="space-y-4">
+            <div className="px-5 text-[10px] font-black text-secondary-sage uppercase tracking-[0.5em] opacity-40">Dimensions</div>
+            <nav className="space-y-1">
+              {visibleAreas.map((area) => {
+                const iconKey = area.id.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const isActive = activeId === area.id;
+                return (
+                  <button
+                    key={area.id}
+                    onClick={() => handleNavigation(area.id)}
+                    className={`w-full flex items-center space-x-4 px-5 py-3 rounded-2xl transition-all duration-300 group ${
+                      isActive ? 'bg-primary-sage dark:bg-white/5 border border-secondary-sage/10' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                    }`}
+                  >
+                    <MinimalIcon icon={area.icon} size={18} color={ICON_COLOR_MAP[iconKey] || 'text-stone-300'} />
+                    <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
+                      {area.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-6 pb-6 space-y-1.5 custom-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleNavigation('dashboard')}
-            className={`w-full flex items-center space-x-5 px-5 py-4 rounded-[20px] transition-all group ${
-              activeId === 'dashboard'
-                ? 'bg-secondary-sage/20 dark:bg-white/5 text-[#3A413A] dark:text-white shadow-sm'
-                : 'text-text-sage/60 dark:text-stone-light/40 hover:bg-secondary-sage/10 dark:hover:bg-white/5'
-            }`}
-          >
-            <MinimalIcon icon="dashboard" size={20} color={activeId === 'dashboard' ? 'text-accent-sage' : 'text-accent-sage/40'} />
-            <span className="text-sm font-bold tracking-tight">Dashboard</span>
-          </button>
+        {/* Foundations Group (Bottom of the List) */}
+        <div className="px-6 py-4 border-t border-secondary-sage/10 dark:border-white/5 bg-white/50 dark:bg-[#1A1C1A]/50">
+           <nav className="space-y-1">
+            {foundationNavItems.map((item) => {
+              const isNotifications = item.id === 'notifications';
+              const isActive = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavigation(item.id)}
+                  className={`w-full flex items-center space-x-4 px-5 py-3 rounded-2xl transition-all duration-300 group ${
+                    isActive ? 'bg-secondary-sage/10 dark:bg-white/5' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                  }`}
+                >
+                  <div className="relative">
+                    <MinimalIcon icon={item.icon} size={18} color={ICON_COLOR_MAP[item.id]} />
+                    {isNotifications && unreadNotifications > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-accent-coral rounded-full ring-2 ring-white dark:ring-[#1A1C1A]"></span>
+                    )}
+                  </div>
+                  <span className={`text-[12px] font-bold tracking-tight ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
+                    {item.label}
+                    {isNotifications && unreadNotifications > 0 && (
+                      <span className="ml-2 text-[9px] font-black text-accent-coral">{unreadNotifications}</span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-          <button
-            type="button"
-            onClick={() => handleNavigation('gratitude')}
-            className={`w-full flex items-center space-x-5 px-5 py-4 rounded-[20px] transition-all group ${
-              activeId === 'gratitude'
-                ? 'bg-secondary-sage/20 dark:bg-white/5 text-[#3A413A] dark:text-white shadow-sm'
-                : 'text-text-sage/60 dark:text-stone-light/40 hover:bg-secondary-sage/10 dark:hover:bg-white/5'
-            }`}
-          >
-            <MinimalIcon icon="gratitude" size={20} color={activeId === 'gratitude' ? 'text-accent-sage' : 'text-accent-sage/40'} />
-            <span className="text-sm font-bold tracking-tight">Gratitude Journal</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNavigation('future-self')}
-            className={`w-full flex items-center space-x-5 px-5 py-4 rounded-[20px] transition-all group ${
-              activeId === 'future-self'
-                ? 'bg-secondary-sage/20 dark:bg-white/5 text-[#3A413A] dark:text-white shadow-sm'
-                : 'text-text-sage/60 dark:text-stone-light/40 hover:bg-secondary-sage/10 dark:hover:bg-white/5'
-            }`}
-          >
-            <MinimalIcon icon="futureself" size={20} color={activeId === 'future-self' ? 'text-accent-gold' : 'text-accent-gold/40'} />
-            <span className="text-sm font-bold tracking-tight">Future Self Tracker</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNavigation('settings')}
-            className={`w-full flex items-center space-x-5 px-5 py-4 rounded-[20px] transition-all group ${
-              activeId === 'settings'
-                ? 'bg-secondary-sage/20 dark:bg-white/5 text-[#3A413A] dark:text-white shadow-sm'
-                : 'text-text-sage/60 dark:text-stone-light/40 hover:bg-secondary-sage/10 dark:hover:bg-white/5'
-            }`}
-          >
-            <MinimalIcon icon="settings" size={20} color={activeId === 'settings' ? 'text-accent-sage' : 'text-accent-sage/40'} />
-            <span className="text-sm font-bold tracking-tight">Area Settings</span>
-          </button>
-          
-          <div className="mt-10 mb-6 px-6 text-[11px] font-black text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.4em]">
-            Life Dimensions
-          </div>
-
-          {visibleAreas.map((area) => (
-            <button
-              key={area.id}
-              type="button"
-              onClick={() => handleNavigation(area.id)}
-              className={`w-full flex items-center space-x-5 px-5 py-3.5 rounded-[20px] transition-all group/nav ${
-                activeId === area.id
-                  ? 'bg-secondary-sage/20 dark:bg-white/5 text-[#3A413A] dark:text-white shadow-sm'
-                  : 'text-text-sage/60 dark:text-stone-light/40 hover:bg-secondary-sage/10 dark:hover:bg-white/5'
-              }`}
-            >
-              <MinimalIcon icon={area.icon} size={20} color={activeId === area.id ? 'text-accent-sage' : 'text-accent-sage/30'} />
-              <span className="text-sm font-bold tracking-tight truncate">{area.title}</span>
-            </button>
-          ))}
-
-          <div className="mt-8 pt-6 border-t border-secondary-sage/10 dark:border-white/5">
-            <button
-              type="button"
-              onClick={onOpenNotifications}
-              className={`w-full flex items-center justify-between px-5 py-4 rounded-[20px] transition-all text-text-sage/60 dark:text-stone-light/60 hover:bg-secondary-sage/10 dark:hover:bg-white/5`}
-            >
-              <div className="flex items-center space-x-5">
-                <MinimalIcon icon="notifications" size={20} color="text-accent-sage/30" />
-                <span className="text-sm font-bold tracking-tight">Notifications</span>
-              </div>
-              {unreadNotifications > 0 && (
-                <span className="bg-accent-sage text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-lg">
-                  {unreadNotifications}
-                </span>
-              )}
-            </button>
-          </div>
-        </nav>
-
-        {/* User Snip */}
-        <div className="p-10 border-t border-secondary-sage/10 dark:border-white/5">
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center space-x-5">
-              <div className="w-12 h-12 rounded-2xl bg-accent-sage/10 flex items-center justify-center text-accent-sage text-lg font-black shadow-inner border border-accent-sage/20">
+        {/* Static Footer (User + Sign Out) */}
+        <div className="p-8 border-t border-secondary-sage/10 dark:border-white/5 bg-white dark:bg-[#1A1C1A]">
+          <div className="flex items-center justify-between mb-6">
+            <button onClick={() => handleNavigation('profile')} className="flex items-center space-x-3 text-left group">
+              <div className="w-10 h-10 rounded-xl bg-accent-sage/10 flex items-center justify-center text-accent-sage text-xs font-black border border-accent-sage/10 group-hover:bg-accent-sage group-hover:text-white transition-all">
                 {userInitial}
               </div>
               <div className="flex-1 min-w-0">
-                 <h2 className="text-[12px] font-black text-text-sage dark:text-stone-light truncate uppercase tracking-widest">{user?.name?.split(' ')[0]}</h2>
-                 <p className="text-[9px] font-black text-accent-sage/40 dark:text-stone-light/30 uppercase tracking-[0.3em] mt-1">Master Mode</p>
+                 <h2 className="text-[11px] font-black text-text-sage dark:text-stone-light truncate uppercase tracking-widest">{user?.name?.split(' ')[0]}</h2>
+                 <p className="text-[8px] font-black text-accent-sage/40 uppercase tracking-widest">Architect</p>
               </div>
-            </div>
-            {/* Dark Mode Toggle */}
-            <button 
-              onClick={onToggleDarkMode}
-              className="p-3 bg-primary-sage dark:bg-white/5 rounded-xl text-accent-sage/40 hover:text-accent-gold transition-all"
-              title="Toggle Light/Dark Architecture"
-            >
-              <MinimalIcon icon={isDarkMode ? 'target' : 'futureself'} size={18} color="inherit" />
+            </button>
+            <button onClick={onToggleDarkMode} className="p-2 text-accent-sage/30 hover:text-accent-gold transition-colors">
+              <MinimalIcon icon="star" size={16} color="inherit" />
             </button>
           </div>
           <button
             onClick={onSignOut}
-            className="w-full py-4 border border-secondary-sage/30 dark:border-white/10 rounded-[24px] text-[10px] font-black text-accent-sage/60 dark:text-stone-light/30 uppercase tracking-[0.5em] hover:bg-primary-sage dark:hover:bg-white/5 transition-all shadow-sm active:scale-95"
+            className="w-full py-3.5 border border-secondary-sage/20 dark:border-white/10 rounded-xl text-[10px] font-black text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.4em] hover:bg-stone-50 dark:hover:bg-white/5 transition-all shadow-sm active:scale-95"
           >
             Sign Out
           </button>
         </div>
       </aside>
 
+      {/* Main Content Hub */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        <header className="h-16 flex items-center justify-between px-8 lg:hidden bg-white dark:bg-[#1A1C1A] border-b border-secondary-sage/10 dark:border-white/5 shrink-0">
-          <button onClick={toggleSidebar} className="p-3 text-text-sage/60 dark:text-stone-light/40">
+        {/* Mobile Header Bar */}
+        <header className="h-16 flex items-center justify-between px-6 lg:hidden bg-white/80 dark:bg-[#1A1C1A]/80 backdrop-blur-xl border-b border-secondary-sage/10 dark:border-white/5 shrink-0 z-30">
+          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors">
             <MinimalIcon icon="menu" size={24} />
           </button>
-          <div className="flex items-center space-x-2 flex-1 justify-center">
-            <h2 className="text-xs font-header font-black uppercase tracking-[0.6em] text-accent-sage">Blueprint</h2>
+          <div className="flex flex-col items-center">
+            <h2 className="text-[10px] font-header font-black uppercase tracking-[0.5em] text-accent-sage leading-none mb-1">Architect</h2>
+            <p className="text-[7px] font-black uppercase text-text-sage/30 tracking-widest">Active Horizon</p>
           </div>
-          <button onClick={onToggleDarkMode} className="p-3 text-accent-sage/40">
-             <MinimalIcon icon={isDarkMode ? 'target' : 'futureself'} size={20} />
-          </button>
+          <div className="w-8"></div>
         </header>
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-8 lg:p-20">
-          <div className="max-w-7xl mx-auto">
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-10 lg:p-16">
+          <div className="max-w-6xl mx-auto pb-20">
             {children}
           </div>
         </div>

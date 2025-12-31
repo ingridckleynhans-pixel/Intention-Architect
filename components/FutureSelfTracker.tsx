@@ -89,9 +89,9 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
       <header className="px-4">
         <div className="flex flex-col items-center justify-center text-center">
           <div className="w-16 h-16 bg-accent-gold/10 rounded-[28px] flex items-center justify-center mb-8 shadow-2xl animate-gold-glow border border-accent-gold/20">
-             <MinimalIcon icon="futureself" size={32} color="text-accent-gold" />
+             <MinimalIcon icon="futureself" size={32} color="text-accent-gold" title="Identity Architecture Icon: Symbolizes your higher, future self mastery." />
           </div>
-          <h2 className="text-4xl sm:text-7xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-none mb-4">Identity Architect</h2>
+          <h2 className="text-4xl sm:text-7xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-none mb-4">Future Self Tracker</h2>
           <p className="text-accent-gold font-black uppercase tracking-[0.6em] text-[10px] sm:text-[12px] opacity-60">Mapping the Evolution of Your Higher Self</p>
         </div>
       </header>
@@ -125,7 +125,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                   <header className="flex flex-col md:flex-row items-center justify-between mb-16 gap-8">
                     <div className="flex items-center space-x-8">
                       <div className="p-6 bg-accent-gold/5 rounded-[32px] shadow-inner group-hover:scale-110 transition-transform duration-700">
-                        <MinimalIcon icon={area.icon} size={40} color="text-accent-gold" />
+                        <MinimalIcon icon={area.icon} size={40} color="text-accent-gold" title={`${area.title} context symbol`} />
                       </div>
                       <div>
                         <h4 className="text-3xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-tight">{area.title} Transformation</h4>
@@ -210,8 +210,8 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                                                <span className="text-[11px] font-black text-text-sage dark:text-stone-light/70 uppercase tracking-wide truncate max-w-[140px]">{prot.result}</span>
                                             </div>
                                             <div className="flex items-center space-x-3">
-                                               <MinimalIcon icon="bolt" size={12} color="text-accent-gold/40" />
-                                               <MinimalIcon icon="check" size={14} className="opacity-0 group-hover/sync-item:opacity-40 transition-opacity" />
+                                               <MinimalIcon icon="bolt" size={12} color="text-accent-gold/40" title="Kinetic anchor: This protocol is active in your daily ledger." />
+                                               <MinimalIcon icon="check" size={14} className="opacity-0 group-hover/sync-item:opacity-40 transition-opacity" title="Marked as aligned with trajectory." />
                                             </div>
                                          </div>
                                       ))}
@@ -257,7 +257,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                       <div className="relative w-32 h-32 rounded-[44px] gold-gradient-bg border-2 border-accent-gold flex items-center justify-center shadow-[0_32px_64px_rgba(212,175,55,0.2)] transform transition-all hover:scale-110 hover:-rotate-3 overflow-hidden">
                         <div className="absolute inset-0 bg-white/10 opacity-40"></div>
                         <div className="z-10 text-accent-gold">
-                           <MinimalIcon icon={horizon.icon} size={64} color="inherit" />
+                           <MinimalIcon icon={horizon.icon} size={64} color="inherit" title={`${horizon.title} Horizon Icon`} />
                         </div>
                       </div>
                     </div>
@@ -290,7 +290,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                              <div className="flex items-center justify-between mb-10 relative z-10">
                                <div className="flex items-center space-x-5">
                                   <div className="p-4 bg-accent-gold/5 rounded-[24px] group-hover:bg-accent-gold/10 transition-colors">
-                                    <MinimalIcon icon={area.icon} size={20} color="text-accent-gold" />
+                                    <MinimalIcon icon={area.icon} size={20} color="text-accent-gold" title={`${area.title} dimension indicator`} />
                                   </div>
                                   <span className="text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em]">{area.title.toUpperCase()}</span>
                                </div>
@@ -317,7 +317,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                                       <div key={item.id} className="flex items-start space-x-5 p-6 bg-primary-sage/60 dark:bg-black/30 rounded-[32px] border border-secondary-sage/10 hover:border-accent-gold/30 transition-all group/item relative overflow-hidden">
                                         <div className={`absolute top-0 left-0 bottom-0 w-1.5 ${getRAGStatusColor(item.status)}`}></div>
                                         <div className="mt-1.5 shrink-0 transform group-hover/item:rotate-12 transition-transform">
-                                          <MinimalIcon icon="bolt" size={14} color="text-accent-gold/60" />
+                                          <MinimalIcon icon="bolt" size={14} color="text-accent-gold/60" title="Active kinetic protocol" />
                                         </div>
                                         <div className="space-y-2">
                                           <div className="flex items-center gap-3">
@@ -330,10 +330,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                                   </div>
                                </div>
                              )}
-                             
-                             <div className="absolute -right-8 -bottom-8 opacity-[0.03] group-hover:opacity-[0.1] transition-opacity duration-1000 rotate-12">
-                               <MinimalIcon icon={area.icon} size={180} color="text-accent-gold" />
-                             </div>
                           </div>
                         </div>
                       );
@@ -366,7 +362,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
             {sortedLetters.length === 0 ? (
               <div className="col-span-full py-32 text-center bg-white dark:bg-stone-dark/40 rounded-[64px] border-4 border-dashed border-accent-gold/10">
                 <div className="w-20 h-20 bg-accent-gold/5 rounded-full flex items-center justify-center mx-auto mb-10 opacity-20">
-                  <MinimalIcon icon="gratitude" size={40} color="text-accent-gold" />
+                  <MinimalIcon icon="gratitude" size={40} color="text-accent-gold" title="Empty vault icon" />
                 </div>
                 <p className="text-xl font-bold text-text-sage/40 dark:text-stone-light/30 uppercase tracking-[0.6em]">The temporal vault is silent</p>
                 <button 
@@ -390,7 +386,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                       <div className="space-y-10">
                         <div className="flex justify-between items-start">
                           <div className={`p-5 rounded-[24px] ${isLocked ? 'bg-secondary-sage/10' : 'bg-accent-gold/10 animate-gold-glow'}`}>
-                            <MinimalIcon icon={isLocked ? 'close' : 'futureself'} size={28} color={isLocked ? 'text-text-sage/20' : 'text-accent-gold'} />
+                            <MinimalIcon icon={isLocked ? 'close' : 'futureself'} size={28} color={isLocked ? 'text-text-sage/20' : 'text-accent-gold'} title={isLocked ? "Temporal Lock active" : "Transmisison authorized"} />
                           </div>
                           <div className="text-right">
                              <p className={`text-[10px] font-black uppercase tracking-[0.4em] ${isLocked ? 'text-text-sage/30' : 'text-accent-gold'}`}>
@@ -424,17 +420,8 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                       ) : (
                         <div className="mt-12 space-y-4">
                            <div className="py-14 border-4 border-dashed border-secondary-sage/10 rounded-[40px] bg-primary-sage/20 flex flex-col items-center justify-center gap-4 group-hover:border-accent-gold/20 transition-all">
-                              <MinimalIcon icon="calendar" size={32} className="opacity-10 group-hover:opacity-30 transition-opacity" />
+                              <MinimalIcon icon="calendar" size={32} className="opacity-10 group-hover:opacity-30 transition-opacity" title="Locked calendar icon" />
                               <span className="text-[11px] font-black text-text-sage/20 uppercase tracking-[0.6em]">Patience Architect</span>
-                           </div>
-                        </div>
-                      )}
-
-                      {isLocked && (
-                        <div className="absolute inset-0 bg-white/20 dark:bg-black/40 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-700 flex items-center justify-center">
-                           <div className="px-10 py-4 bg-white dark:bg-stone-dark rounded-full shadow-2xl border border-accent-gold/30 flex items-center gap-4 scale-90 group-hover:scale-100 transition-transform duration-500">
-                             <MinimalIcon icon="info" size={16} color="text-accent-gold" />
-                             <span className="text-[11px] font-black uppercase tracking-[0.4em] text-accent-gold">Sealed Transmission</span>
                            </div>
                         </div>
                       )}
@@ -457,7 +444,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                            <p className="text-[11px] font-black text-accent-gold uppercase tracking-[0.8em]">Archival Retrieval</p>
                         </div>
                         <button onClick={() => setReadingLetter(null)} className="p-5 rounded-3xl bg-accent-gold/5 text-accent-gold hover:bg-accent-gold hover:text-white transition-all transform hover:scale-110">
-                           <MinimalIcon icon="close" size={24} color="inherit" />
+                           <MinimalIcon icon="close" size={24} color="inherit" title="Close transmission" />
                         </button>
                      </div>
                      
@@ -475,75 +462,8 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                            </p>
                         </div>
                      </div>
-                     
-                     <div className="pt-12 border-t border-accent-gold/10 text-center">
-                        <p className="text-[10px] font-black text-accent-gold/40 uppercase tracking-[0.8em] mb-12">Transmission Terminal</p>
-                        <button 
-                          onClick={() => setReadingLetter(null)}
-                          className="px-20 py-8 bg-text-sage dark:bg-accent-gold text-white dark:text-black rounded-full text-[13px] font-black uppercase tracking-[0.6em] shadow-[0_32px_64px_rgba(0,0,0,0.3)] hover:scale-110 active:scale-95 transition-all"
-                        >
-                          Re-Seal Identity Archive
-                        </button>
-                     </div>
                   </div>
                </div>
-            </div>
-          )}
-
-          {showWriteModal && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-              <div className="absolute inset-0 bg-text-sage/60 dark:bg-black/90 backdrop-blur-xl" onClick={() => setShowWriteModal(false)}></div>
-              <div className="relative w-full max-w-3xl bg-white dark:bg-[#1a1c1a] rounded-[64px] shadow-[0_64px_128px_rgba(0,0,0,0.5)] border border-accent-gold/20 overflow-hidden animate-in zoom-in-95 duration-500">
-                <div className="absolute top-0 left-0 w-full h-1.5 bg-accent-gold"></div>
-                <form onSubmit={handleSaveLetter} className="p-12 sm:p-20 space-y-16">
-                  <header className="flex justify-between items-center">
-                    <div>
-                      <h3 className="text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tight">Temporal Linkage</h3>
-                      <p className="text-[11px] font-black text-accent-gold uppercase tracking-[0.4em] mt-2">Manifesting Content Across The Horizon</p>
-                    </div>
-                    <button type="button" onClick={() => setShowWriteModal(false)} className="p-5 rounded-3xl hover:bg-rose-50 text-text-sage/20 hover:text-rose-500 transition-all">
-                      <MinimalIcon icon="close" size={28} />
-                    </button>
-                  </header>
-
-                  <div className="space-y-10">
-                    <div className="space-y-4">
-                      <label className="text-[11px] font-black text-accent-gold uppercase tracking-[0.4em] ml-6">Manifestation Content</label>
-                      <textarea 
-                        value={newLetterContent}
-                        onChange={(e) => setNewLetterContent(e.target.value)}
-                        required
-                        placeholder="Write to your future self... Speak with the authority of your vision."
-                        className="w-full h-72 p-10 rounded-[48px] bg-primary-sage/60 dark:bg-black/40 border-2 border-transparent focus:border-accent-gold/40 focus:bg-white dark:focus:bg-stone-dark text-lg font-medium outline-none resize-none shadow-inner leading-relaxed text-text-sage dark:text-stone-light"
-                      />
-                    </div>
-
-                    <div className="space-y-4">
-                      <label className="text-[11px] font-black text-accent-gold uppercase tracking-[0.4em] ml-6">Archival Delivery Date</label>
-                      <div className="relative">
-                        <input 
-                          type="date"
-                          value={deliveryDate}
-                          onChange={(e) => setDeliveryDate(e.target.value)}
-                          required
-                          min={new Date(Date.now() + 86400000).toISOString().split('T')[0]}
-                          className="w-full bg-primary-sage/60 dark:bg-black/40 border-2 border-transparent focus:border-accent-gold/40 focus:bg-white dark:focus:bg-stone-dark rounded-[32px] px-10 py-7 text-xl font-black text-accent-gold outline-none shadow-inner uppercase tracking-widest cursor-pointer"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-8 flex flex-col items-center gap-10">
-                    <button 
-                      type="submit"
-                      className="w-full py-10 bg-[#2E332E] dark:bg-accent-gold text-white dark:text-black rounded-full text-[14px] font-black uppercase tracking-[0.6em] shadow-[0_32px_64px_rgba(0,0,0,0.3)] hover:scale-105 active:scale-95 transition-all"
-                    >
-                      Seal Manifestation in Vault
-                    </button>
-                    <p className="text-[10px] font-black text-text-sage/20 uppercase tracking-[0.8em]">End of Archive Initiation</p>
-                  </div>
-                </form>
-              </div>
             </div>
           )}
         </div>
