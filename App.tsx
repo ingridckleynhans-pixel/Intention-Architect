@@ -11,7 +11,7 @@ import ProfileSetup from './components/ProfileSetup';
 import ProfileEdit from './components/ProfileEdit';
 import VerificationScreen from './components/VerificationScreen';
 import ArchitectInbox from './components/ArchitectInbox';
-import { AppState, CategoryId, IntentionArea, GratitudeEntry, NotificationSettings, FutureSelfVision, FutureSelfLetter, UserProfile, IntentionItem, ArchitectureLog, NotificationMessage } from './types';
+import { AppState, CategoryId, IntentionArea, GratitudeEntry, NotificationSettings, FutureSelfVision, FutureSelfLetter, UserProfile, IntentionItem, ArchitectureLog, NotificationMessage, TimeHorizon } from './types';
 import { INITIAL_AREAS } from './constants';
 
 const App: React.FC = () => {
@@ -36,14 +36,12 @@ const App: React.FC = () => {
       try {
         const parsed = JSON.parse(saved);
         
-        // Robust merge for areas to ensure Career Path and CareerEntities exist
         const mergedAreas = { ...INITIAL_AREAS };
         if (parsed.areas) {
           Object.keys(parsed.areas).forEach(id => {
             mergedAreas[id] = {
-              ...INITIAL_AREAS[id], // Defaults
-              ...parsed.areas[id], // User data
-              // Ensure careerEntities is at least an empty array for the career area
+              ...INITIAL_AREAS[id], 
+              ...parsed.areas[id], 
               careerEntities: id === CategoryId.CAREER 
                 ? (parsed.areas[id].careerEntities || INITIAL_AREAS[id].careerEntities || []) 
                 : parsed.areas[id].careerEntities
@@ -233,11 +231,33 @@ const App: React.FC = () => {
     setState(prev => ({ ...prev, areas: newAreas, lastUpdated: new Date().toISOString() }));
   };
 
+  const handleAddIntention = (areaId: string, item: Partial<IntentionItem>) => {
+    const area = state.areas[areaId];
+    if (!area) return;
+    
+    const newItem: IntentionItem = {
+      id: `sync-${Date.now()}`,
+      userId: state.user?.id || '',
+      result: item.result || '',
+      action: item.action || '',
+      thought: item.thought || 'Integrated from Visionary Blueprint',
+      feeling: item.feeling || 'Inspired',
+      status: 'on-track',
+      goalDate: item.goalDate || 'Daily',
+      targetHorizon: item.targetHorizon as TimeHorizon,
+      isHighImpact: item.isHighImpact || false
+    };
+
+    updateArea({
+      ...area,
+      items: [...area.items, newItem]
+    });
+  };
+
   const handleIntegrateIntervention = (areaId: string, itemId: string, text: string) => {
     const area = state.areas[areaId];
     if (!area) return;
 
-    // 1. Create a new "Integrated Protocol" intention
     const newProtocol: IntentionItem = {
       id: `ai-${Date.now()}`,
       userId: state.user?.id || '',
@@ -250,7 +270,6 @@ const App: React.FC = () => {
       isHighImpact: true
     };
 
-    // 2. Resolve the original item (if it exists)
     const updatedItems = area.items.map(item => 
       item.id === itemId ? { ...item, status: 'on-track' as const } : item
     );
@@ -349,7 +368,7 @@ const App: React.FC = () => {
       ) : activeView === 'gratitude' ? (
         <GratitudeJournal entries={state.gratitudeEntries} onAddEntry={addGratitudeEntry} onUpdateEntry={(id, c, d, i) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.map(e => e.id === id ? { ...e, content: c, date: d, feelingIcon: i } : e) }))} onDeleteEntry={(id) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.filter(e => e.id !== id) }))} notificationSettings={state.notificationSettings} onUpdateNotificationSettings={updateNotificationSettings} />
       ) : activeView === 'future-self' ? (
-        <FutureSelfTracker vision={state.futureSelfVision} onUpdateVision={updateVision} letters={state.futureSelfLetters} onAddLetter={addFutureSelfLetter} areas={state.areas} />
+        <FutureSelfTracker vision={state.futureSelfVision} onUpdateVision={updateVision} letters={state.futureSelfLetters} onAddLetter={addFutureSelfLetter} areas={state.areas} onAddIntention={handleAddIntention} />
       ) : activeView === 'settings' ? (
         <AreaSettings areas={state.areas} onUpdateArea={updateAreaPartial} onAddArea={addArea} onDeleteArea={deleteArea} />
       ) : activeView === 'profile' ? (

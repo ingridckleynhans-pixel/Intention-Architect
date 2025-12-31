@@ -58,8 +58,8 @@ const SystemBlueprint: React.FC = () => {
                   <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-accent-sage">Identity Architecture</h4>
                   <ul className="space-y-3 text-[13px] font-medium text-text-sage/60 dark:text-stone-light/50">
                     <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Protocol Pipeline: Auto-cross reference of active intentions</span></li>
+                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Bi-Directional Bridge: Anchor kinetic protocols from visionary state</span></li>
                     <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Time Vault: Temporal manifest sealing and delivery protocols</span></li>
-                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Timeline View: Multi-area visionary mapping over 10+ years</span></li>
                   </ul>
                </div>
                <div className="space-y-4">
@@ -97,8 +97,8 @@ const SystemBlueprint: React.FC = () => {
                       <p className="text-xs text-text-sage/60 dark:text-stone-light/50 font-medium">Gemini 3 Flash integration for Strategic Intervention and Sentiment tracking.</p>
                    </div>
                    <div className="space-y-2">
-                      <p className="text-sm font-bold text-accent-sage">Metric Engine</p>
-                      <p className="text-xs text-text-sage/60 dark:text-stone-light/50 font-medium">Multi-mode goal tracking (Fixed vs Growth %) with manual calibration support.</p>
+                      <p className="text-sm font-bold text-accent-sage">Bi-Directional Sync</p>
+                      <p className="text-xs text-text-sage/60 dark:text-stone-light/50 font-medium">Push visionary state into Life Dimension protocols via handleAddIntention.</p>
                    </div>
                    <div className="space-y-2">
                       <p className="text-sm font-bold text-accent-sage">Temporal Sync</p>

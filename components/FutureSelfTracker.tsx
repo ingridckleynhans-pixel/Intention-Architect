@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import { FutureSelfVision, FutureSelfLetter, IntentionArea, TimeHorizon, IntentionItem } from '../types';
 import MinimalIcon from './MinimalIcon';
@@ -8,6 +9,7 @@ interface FutureSelfTrackerProps {
   letters: FutureSelfLetter[];
   onAddLetter: (content: string, deliveryDate: string) => void;
   areas: Record<string, IntentionArea>;
+  onAddIntention: (areaId: string, item: Partial<IntentionItem>) => void;
 }
 
 const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({ 
@@ -15,13 +17,18 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
   onUpdateVision, 
   letters, 
   onAddLetter,
-  areas
+  areas,
+  onAddIntention
 }) => {
   const [activeTab, setActiveTab] = useState<'blueprint' | 'horizons' | 'letters'>('blueprint');
   const [newLetterContent, setNewLetterContent] = useState('');
   const [deliveryDate, setDeliveryDate] = useState('');
   const [showWriteModal, setShowWriteModal] = useState(false);
   const [readingLetter, setReadingLetter] = useState<FutureSelfLetter | null>(null);
+  
+  // Bi-directional Sync UI State
+  const [isSyncing, setIsSyncing] = useState<string | null>(null);
+  const [syncForm, setSyncForm] = useState<{ areaId: string; horizon: TimeHorizon; result: string; action: string } | null>(null);
 
   const visibleAreas = useMemo(() => 
     (Object.values(areas) as IntentionArea[]).filter(a => a.visible),
@@ -35,6 +42,19 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
       [areaId]: { ...currentAreaVisions, [horizon]: value } 
     };
     onUpdateVision({ areaVisions: newAreaVisions });
+  };
+
+  const handleAnchorProtocol = () => {
+    if (syncForm && syncForm.result.trim()) {
+      onAddIntention(syncForm.areaId, {
+        result: syncForm.result,
+        action: syncForm.action,
+        targetHorizon: syncForm.horizon,
+        goalDate: 'Daily'
+      });
+      setIsSyncing(null);
+      setSyncForm(null);
+    }
   };
 
   const handleSaveLetter = (e: React.FormEvent) => {
@@ -99,6 +119,8 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   {horizons.map((horizon) => {
                     const activeLinkedProtocols = area.items.filter(item => item.targetHorizon === horizon.id);
+                    const syncKey = `${area.id}-${horizon.id}`;
+                    
                     return (
                       <div key={horizon.id} className="space-y-6">
                         <div className="flex items-center justify-between mb-2">
@@ -120,17 +142,56 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                           />
                           
                           {/* Protocol Pipeline - AUTOMATIC CROSS REFERENCE */}
-                          <div className="px-4">
-                             <div className="flex items-center space-x-2 mb-3">
-                                <div className="w-1 h-1 rounded-full bg-accent-sage/40"></div>
-                                <p className="text-[8px] font-black text-text-sage/30 uppercase tracking-[0.3em]">Protocol Pipeline</p>
+                          <div className="px-4 space-y-4">
+                             <div className="flex items-center justify-between mb-1">
+                                <div className="flex items-center space-x-2">
+                                   <div className="w-1 h-1 rounded-full bg-accent-sage/40"></div>
+                                   <p className="text-[8px] font-black text-text-sage/30 uppercase tracking-[0.3em]">Protocol Pipeline</p>
+                                </div>
+                                <button 
+                                  onClick={() => {
+                                    setIsSyncing(syncKey);
+                                    setSyncForm({ areaId: area.id, horizon: horizon.id, result: '', action: '' });
+                                  }}
+                                  className="text-[8px] font-black text-accent-sage hover:text-text-sage uppercase tracking-widest transition-colors"
+                                >
+                                  + Anchor Present
+                                </button>
                              </div>
+
+                             {isSyncing === syncKey && syncForm && (
+                               <div className="p-5 bg-white dark:bg-stone-dark border-2 border-accent-sage/20 rounded-3xl shadow-xl space-y-4 animate-in zoom-in-95 duration-300">
+                                  <div className="space-y-2">
+                                     <input 
+                                       autoFocus
+                                       value={syncForm.result}
+                                       onChange={e => setSyncForm({...syncForm, result: e.target.value})}
+                                       placeholder="Present Intention..."
+                                       className="w-full bg-primary-sage dark:bg-black/20 p-3 rounded-xl text-[10px] font-bold outline-none border border-secondary-sage/20"
+                                     />
+                                     <input 
+                                       value={syncForm.action}
+                                       onChange={e => setSyncForm({...syncForm, action: e.target.value})}
+                                       placeholder="Kinetic Action..."
+                                       className="w-full bg-primary-sage dark:bg-black/20 p-3 rounded-xl text-[10px] font-bold outline-none border border-secondary-sage/20"
+                                     />
+                                  </div>
+                                  <div className="flex gap-2">
+                                     <button onClick={handleAnchorProtocol} className="flex-1 bg-accent-sage text-white py-2 rounded-xl text-[8px] font-black uppercase tracking-widest shadow-lg">Anchor</button>
+                                     <button onClick={() => setIsSyncing(null)} className="px-4 py-2 text-[8px] font-black uppercase tracking-widest text-text-sage/40">Cancel</button>
+                                  </div>
+                               </div>
+                             )}
+
                              {activeLinkedProtocols.length > 0 ? (
                                 <div className="space-y-2">
                                    {activeLinkedProtocols.map(prot => (
-                                      <div key={prot.id} className="p-3 bg-white dark:bg-black/20 rounded-2xl border border-secondary-sage/10 flex items-center justify-between shadow-sm">
+                                      <div key={prot.id} className="p-3 bg-white dark:bg-black/20 rounded-2xl border border-secondary-sage/10 flex items-center justify-between shadow-sm group/sync-item">
                                          <span className="text-[9px] font-black text-text-sage dark:text-stone-light/60 uppercase truncate">{prot.result}</span>
-                                         {prot.goalDate === 'Daily' && <MinimalIcon icon="sparkle" size={10} color="text-accent-sage/40" />}
+                                         <div className="flex items-center space-x-2">
+                                            {prot.goalDate === 'Daily' && <MinimalIcon icon="sparkle" size={10} color="text-accent-sage/40" />}
+                                            <MinimalIcon icon="check" size={10} className="opacity-0 group-hover/sync-item:opacity-40 transition-opacity" />
+                                         </div>
                                       </div>
                                    ))}
                                 </div>
@@ -159,7 +220,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
            </div>
            
            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 sm:gap-12 items-start relative px-4">
-              {/* Divider lines for visual columns */}
               <div className="hidden lg:block absolute top-0 bottom-0 left-[33.33%] w-[1px] bg-gradient-to-b from-transparent via-secondary-sage/40 to-transparent"></div>
               <div className="hidden lg:block absolute top-0 bottom-0 left-[66.66%] w-[1px] bg-gradient-to-b from-transparent via-secondary-sage/40 to-transparent"></div>
 
@@ -185,7 +245,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                       
                       return (
                         <div key={`${area.id}-${horizon.id}`} className="bg-white dark:bg-stone-dark p-8 rounded-[40px] border border-secondary-sage/30 shadow-sm hover:shadow-xl transition-all group overflow-hidden relative">
-                           {/* Area Category Label */}
                            <div className="flex items-center space-x-4 mb-6 relative z-10">
                              <div className="p-3 bg-secondary-sage/20 dark:bg-white/5 rounded-2xl group-hover:bg-accent-sage/10 transition-colors">
                                <MinimalIcon icon={area.icon} size={18} color="text-accent-sage" />
@@ -193,7 +252,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                              <span className="text-[10px] font-black text-text-sage/40 dark:text-stone-light/30 uppercase tracking-[0.3em]">{area.title}</span>
                            </div>
                            
-                           {/* Vision Statement */}
                            {visionText && (
                              <div className="mb-8 relative z-10">
                                 <p className="text-[13px] font-medium text-text-sage dark:text-stone-light leading-relaxed italic border-l-2 border-accent-sage/20 pl-4">
@@ -202,7 +260,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                              </div>
                            )}
 
-                           {/* Aligned Actions/Intentions */}
                            {horizonIntentions.length > 0 && (
                              <div className="space-y-4 relative z-10">
                                 <p className="text-[9px] font-black text-accent-sage/60 uppercase tracking-widest mb-2 flex items-center">
@@ -225,7 +282,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                              </div>
                            )}
                            
-                           {/* Decorative subtle background icon */}
                            <div className="absolute -right-4 -bottom-4 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity">
                              <MinimalIcon icon={area.icon} size={120} color="text-text-sage" />
                            </div>
@@ -326,7 +382,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
             )}
           </div>
 
-          {/* Letter Reader Modal */}
           {readingLetter && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
                <div className="absolute inset-0 bg-text-sage/60 backdrop-blur-xl" onClick={() => setReadingLetter(null)}></div>

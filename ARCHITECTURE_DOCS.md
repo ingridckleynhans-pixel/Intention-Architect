@@ -28,11 +28,12 @@ The application is built on three pillars of human performance:
 
 ### C. The Intention Blueprint & Horizon Mapping
 - **4-Quadrant Visioning:** Structural alignment across The Vision, Action Protocol, Mindset Alignment, and Target Emotion.
-- **Temporal Horizon Mapping (NEW):** Every intention is now tagged with a "Future Self Horizon" (Proximity, Emerging, or Ultimate). This creates a direct data link to the Future Self Tracker.
+- **Temporal Horizon Mapping:** Every intention is now tagged with a "Future Self Horizon" (Proximity, Emerging, or Ultimate). This creates a direct data link to the Future Self Tracker.
 - **Master RAG Status:** Traffic light indicators (On-Track, Attention, Delayed, Completed).
 
 ### D. Identity Architect (Future Self Tracker)
 - **Protocol Pipeline:** A dynamic cross-reference system that displays active intentions from Life Dimensions directly beneath their corresponding visionary goals.
+- **Bi-Directional Bridge (NEW):** Direct "Anchor Present Protocol" action allows visionary thoughts to be pushed back into Life Dimension ledgers as kinetic actions with one click.
 - **Temporal Timeline:** A serialized view of the user's identity evolution over 2, 5, and 10+ year spans.
 - **Time Vault:** Secure storage for manifestations meant for future self-retrieval.
 
@@ -51,3 +52,6 @@ The application is built on three pillars of human performance:
 ### Coherence Engine (`coherenceEngine.ts`)
 - **Calculations:** Proprietary logic for Protocol, Vibration, and Language shifts.
 - **Stagnancy Logic:** Automatic transition to Deep Coral (#E28B85) for goals untouched for 7 days.
+
+### Temporal Sync Logic (`App.tsx`)
+- **Bridge State:** `handleAddIntention` serves as the primary injection point for bridging visionary data from the Future Self Tracker back into kinetic protocols.
