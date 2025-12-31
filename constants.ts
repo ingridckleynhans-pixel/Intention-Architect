@@ -307,12 +307,12 @@ export const EMOTION_DICTIONARY: Record<string, string> = {
 export const FEELINGS_LIBRARY: EmotionCategory[] = [
   {
     title: "The Alphabetical Atlas",
-    icon: "📖",
+    icon: "gratitude",
     emotions: Object.entries(EMOTION_DICTIONARY).map(([name, description]) => ({ name, description }))
   },
   {
     title: "Self-Mastery & Worth",
-    icon: "💎",
+    icon: "diamond",
     emotions: [
       { name: "Self-love", description: "A deep appreciation and care for oneself." },
       { name: "Self-compassion", description: "Showing kindness towards oneself during failure." },
@@ -327,7 +327,7 @@ export const FEELINGS_LIBRARY: EmotionCategory[] = [
   },
   {
     title: "Core Positive Emotions",
-    icon: "🌟",
+    icon: "futureself",
     emotions: [
       { name: "Joy", description: "An intense feeling of happiness and delight." },
       { name: "Gratitude", description: "A heartfelt recognition of abundance." },
@@ -344,16 +344,16 @@ export const FEELINGS_LIBRARY: EmotionCategory[] = [
 ];
 
 export const CATEGORY_CONFIG = [
-  { id: CategoryId.IMMEDIATE, title: 'Immediate Focus', icon: '⚡' },
-  { id: CategoryId.HEALTH, title: 'Health & Vitality', icon: '🌱' },
-  { id: CategoryId.RELATIONSHIPS, title: 'Primary Relationship', icon: '❤️' },
-  { id: CategoryId.FRIENDSHIP, title: 'Friendship & Social', icon: '🤝' },
-  { id: CategoryId.PARENTING, title: 'Parenting & Legacy', icon: '👪' },
-  { id: CategoryId.CAREER, title: 'Career Path', icon: '💼' },
-  { id: CategoryId.SPIRITUAL, title: 'Spiritual Growth', icon: '✨' },
-  { id: CategoryId.ENVIRONMENT, title: 'Home & Environment', icon: '🏡' },
-  { id: CategoryId.FINANCIAL, title: 'Financial Freedom', icon: '💰' },
-  { id: CategoryId.FUN, title: 'Fun & Recreation', icon: '🎡' },
+  { id: CategoryId.IMMEDIATE, title: 'Immediate Focus', icon: 'immediate' },
+  { id: CategoryId.HEALTH, title: 'Health & Vitality', icon: 'health' },
+  { id: CategoryId.RELATIONSHIPS, title: 'Primary Relationship', icon: 'relationships' },
+  { id: CategoryId.FRIENDSHIP, title: 'Friendship & Social', icon: 'friendship' },
+  { id: CategoryId.PARENTING, title: 'Parenting & Legacy', icon: 'parenting' },
+  { id: CategoryId.CAREER, title: 'Career Path', icon: 'career' },
+  { id: CategoryId.SPIRITUAL, title: 'Spiritual Growth', icon: 'spiritual' },
+  { id: CategoryId.ENVIRONMENT, title: 'Home & Environment', icon: 'environment' },
+  { id: CategoryId.FINANCIAL, title: 'Financial Freedom', icon: 'financial' },
+  { id: CategoryId.FUN, title: 'Fun & Recreation', icon: 'fun' },
 ];
 
 const createImmediateItems = (): IntentionItem[] => [

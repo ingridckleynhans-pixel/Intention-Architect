@@ -16,6 +16,7 @@
                         'secondary-sage': '#D1DCCF',
                         'accent-sage': '#889689',
                         'accent-coral': '#E28B85',
+                        'accent-gold': '#D4AF37',
                         'text-sage': '#3A413A',
                         'stone-light': '#E5E7E5',
                         'stone-dark': '#2A2C2A',
@@ -28,11 +29,16 @@
                     },
                     animation: {
                         'discovery-pulse': 'discovery-pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'gold-glow': 'gold-glow 4s ease-in-out infinite',
                     },
                     keyframes: {
                         'discovery-pulse': {
                             '0%, 100%': { boxShadow: '0 0 0 0 rgba(136, 150, 137, 0)' },
                             '50%': { boxShadow: '0 0 25px 2px rgba(136, 150, 137, 0.15)' },
+                        },
+                        'gold-glow': {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(212, 175, 55, 0.1)', borderColor: 'rgba(212, 175, 55, 0.2)' },
+                            '50%': { boxShadow: '0 0 40px rgba(212, 175, 55, 0.3)', borderColor: 'rgba(212, 175, 55, 0.6)' },
                         }
                     }
                 }
@@ -99,6 +105,12 @@
         .blueprint-grid {
             background-image: radial-gradient(circle, #889689 0.5px, transparent 0.5px);
             background-size: 16px 16px;
+        }
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #FFFDF5 0%, #FDF8E6 100%);
+        }
+        .dark .gold-gradient-bg {
+            background: linear-gradient(135deg, #1C1A14 0%, #151410 100%);
         }
     </style>
     <script>

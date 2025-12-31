@@ -21,6 +21,8 @@ const getRAGColor = (status: ItemStatus | MilestoneStatus): string => {
   }
 };
 
+const getStatusLabel = (status: ItemStatus) => status.replace('-', ' ').toUpperCase();
+
 const getHorizonLabel = (horizon: TimeHorizon) => {
   switch (horizon) {
     case 'proximity': return 'Proximity Self';
@@ -39,7 +41,6 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   
-  // Inline Renaming Logic
   const [renamingEntityId, setRenamingEntityId] = useState<string | null>(null);
   const [tempName, setTempName] = useState('');
   
@@ -108,6 +109,20 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
     if (window.confirm("Permanently delete this record?")) {
       onUpdate({ ...area, items: area.items.filter(i => i.id !== id) });
     }
+  };
+
+  const updateItemStatus = (itemId: string, status: ItemStatus) => {
+    const updatedItems = area.items.map(item => item.id === itemId ? { ...item, status } : item);
+    onUpdate({ ...area, items: updatedItems });
+  };
+
+  const updateMilestoneStatus = (itemId: string, milestoneId: string, status: MilestoneStatus) => {
+    const updatedItems = area.items.map(item => {
+      if (item.id !== itemId) return item;
+      const updatedMilestones = (item.milestones || []).map(ms => ms.id === milestoneId ? { ...ms, status } : ms);
+      return { ...item, milestones: updatedMilestones };
+    });
+    onUpdate({ ...area, items: updatedItems });
   };
 
   const handleAddEntity = (type: CareerEntityType) => {
@@ -243,7 +258,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                      <div className="flex items-start justify-between mb-10 relative z-10">
                         <div className="flex items-center space-x-6 flex-1 min-w-0">
                            <div className={`w-20 h-20 rounded-[28px] shrink-0 flex items-center justify-center shadow-inner ${entity.type === 'Business' ? 'bg-secondary-sage/30 text-accent-sage' : 'bg-primary-sage text-accent-sage dark:bg-white/5'}`}>
-                              <MinimalIcon icon={entity.type === 'Business' ? 'briefcase' : 'suit'} size={32} color="inherit" />
+                              <MinimalIcon icon={entity.type === 'Business' ? 'career' : 'suit'} size={32} color="inherit" />
                            </div>
                            <div className="space-y-1 flex-1 min-w-0">
                               {renamingEntityId === entity.id ? (
@@ -282,7 +297,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                             className="p-4 bg-white dark:bg-stone-dark rounded-2xl border border-secondary-sage/40 text-text-sage/20 hover:text-accent-sage shadow-md hover:scale-110 transition-all active:scale-95"
                             title="Calibrate Metrics"
                            >
-                             <MinimalIcon icon="📊" size={18} color="inherit" />
+                             <MinimalIcon icon="dashboard" size={18} color="inherit" />
                            </button>
                            <button 
                             type="button" 
@@ -320,7 +335,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
               </div>
            ) : (
              <div className="mx-2 py-20 bg-white/40 dark:bg-stone-dark/30 rounded-[56px] border border-dashed border-secondary-sage/30 flex flex-col items-center justify-center space-y-6">
-                <MinimalIcon icon="briefcase" size={48} className="opacity-10" />
+                <MinimalIcon icon="career" size={48} className="opacity-10" />
                 <p className="text-[11px] font-black text-text-sage/20 uppercase tracking-[0.6em]">Portfolio Dimensions Clear</p>
              </div>
            )}
@@ -397,7 +412,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
 
           <div className="space-y-4">
             <div className="flex items-center space-x-3 ml-6 opacity-60">
-              <MinimalIcon icon="action" size={16} />
+              <MinimalIcon icon="bolt" size={16} />
               <h4 className="text-[10px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Action Protocol</h4>
             </div>
             <textarea
@@ -536,45 +551,94 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
         ) : (
           <div className="space-y-8 mx-2">
             {area.items.map((item) => (
-              <div key={item.id} className="bg-white dark:bg-stone-dark p-10 sm:p-12 rounded-[56px] border border-secondary-sage/20 shadow-sm transition-all hover:shadow-xl group relative overflow-hidden flex items-stretch">
+              <div key={item.id} className="bg-white dark:bg-stone-dark p-10 sm:p-12 rounded-[56px] border border-secondary-sage/20 shadow-sm transition-all hover:shadow-xl group relative overflow-hidden">
                 <div className={`absolute top-0 left-0 bottom-0 w-2.5 ${getRAGColor(item.status)}`}></div>
                 
-                <div className="flex-1 space-y-6 pl-6 sm:pl-8">
-                   <div className="space-y-4">
-                      <h4 className="text-[17px] sm:text-xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.05em] leading-tight max-w-3xl">{item.result}</h4>
-                      
-                      <div className="flex flex-wrap items-center gap-3">
-                         <div className="bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/30 rounded-full px-6 py-2 shadow-inner">
-                            <span className="text-[9px] font-black uppercase tracking-[0.25em] text-text-sage/40 dark:text-stone-light/30">Target: {item.goalDate}</span>
-                         </div>
-                         <div className="bg-accent-sage/10 border border-accent-sage/30 rounded-full px-6 py-2 shadow-inner">
-                            <span className="text-[9px] font-black uppercase tracking-[0.25em] text-accent-sage">{getHorizonLabel(item.targetHorizon || 'proximity')}</span>
-                         </div>
-                      </div>
-                   </div>
-                   
-                   <div className="border-l-2 border-secondary-sage/20 pl-6 py-1">
-                      <p className="text-sm font-medium text-text-sage/50 dark:text-stone-light/40 leading-relaxed italic">{item.action}</p>
-                   </div>
-                </div>
+                <div className="flex flex-col lg:flex-row items-stretch gap-10">
+                  <div className="flex-1 space-y-8 pl-6 sm:pl-8">
+                     <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                           <h4 className="text-[17px] sm:text-xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.05em] leading-tight max-w-3xl">{item.result}</h4>
+                           {item.isHighImpact && <span className="bg-accent-coral text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">High Impact</span>}
+                        </div>
+                        
+                        <div className="flex flex-wrap items-center gap-3">
+                           <div className="bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/30 rounded-full px-6 py-2 shadow-inner">
+                              <span className="text-[9px] font-black uppercase tracking-[0.25em] text-text-sage/40 dark:text-stone-light/30">Target: {item.goalDate}</span>
+                           </div>
+                           <div className="bg-accent-sage/10 border border-accent-sage/30 rounded-full px-6 py-2 shadow-inner">
+                              <span className="text-[9px] font-black uppercase tracking-[0.25em] text-accent-sage">{getHorizonLabel(item.targetHorizon || 'proximity')}</span>
+                           </div>
+                           <div className="flex items-center bg-stone-100 dark:bg-stone-800 rounded-full p-1 border border-stone-200 dark:border-stone-700">
+                             {(['not-started', 'on-track', 'delayed', 'completed'] as ItemStatus[]).map(st => (
+                               <button 
+                                 key={st}
+                                 onClick={() => updateItemStatus(item.id, st)}
+                                 className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${item.status === st ? getRAGColor(st) + ' shadow-lg scale-110' : 'opacity-20 hover:opacity-100'}`}
+                                 title={st.replace('-', ' ')}
+                               >
+                                 {item.status === st && <MinimalIcon icon="check" size={10} color="text-white" />}
+                               </button>
+                             ))}
+                             <span className="text-[8px] font-black uppercase tracking-widest ml-3 mr-4 opacity-40">{getStatusLabel(item.status)}</span>
+                           </div>
+                        </div>
+                     </div>
+                     
+                     <div className="border-l-2 border-secondary-sage/20 pl-6 py-1">
+                        <p className="text-sm font-medium text-text-sage/50 dark:text-stone-light/40 leading-relaxed italic">{item.action}</p>
+                     </div>
 
-                <div className="flex flex-col gap-4 justify-center pl-8 shrink-0 relative z-30">
-                   <button 
-                     type="button"
-                     onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
-                     className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-accent-sage shadow-xl transition-all hover:scale-110 active:scale-95 relative z-40"
-                     title="Edit Record"
-                   >
-                     <MinimalIcon icon="edit" size={20} color="inherit" />
-                   </button>
-                   <button 
-                     type="button"
-                     onClick={(e) => { e.stopPropagation(); handleDeleteItem(item.id); }} 
-                     className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-rose-500 shadow-xl transition-all hover:scale-110 active:scale-95 relative z-40"
-                     title="Purge Record"
-                   >
-                     <MinimalIcon icon="trash" size={20} color="inherit" />
-                   </button>
+                     {item.milestones && item.milestones.length > 0 && (
+                       <div className="space-y-4">
+                          <div className="flex items-center gap-3 opacity-30">
+                             <div className="w-8 h-[1px] bg-text-sage"></div>
+                             <p className="text-[9px] font-black uppercase tracking-[0.4em]">Linked Milestones</p>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {item.milestones.map(ms => (
+                              <div key={ms.id} className="flex items-center justify-between p-5 bg-primary-sage/40 dark:bg-white/5 rounded-3xl border border-secondary-sage/20 group/ms">
+                                <div className="flex items-center space-x-4 flex-1 min-w-0">
+                                   <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${getRAGColor(ms.status)} shadow-sm`}></div>
+                                   <div className="truncate">
+                                      <p className="text-[11px] font-black text-text-sage dark:text-stone-light uppercase tracking-wide truncate">{ms.label}</p>
+                                      <p className="text-[8px] font-bold text-text-sage/30 uppercase tracking-widest">{ms.targetDate}</p>
+                                   </div>
+                                </div>
+                                <div className="flex items-center bg-white/40 dark:bg-black/20 p-1 rounded-full border border-secondary-sage/10 ml-4 opacity-0 group-hover/ms:opacity-100 transition-opacity">
+                                   {(['not-started', 'on-track', 'attention', 'completed'] as MilestoneStatus[]).map(mst => (
+                                     <button 
+                                       key={mst}
+                                       onClick={() => updateMilestoneStatus(item.id, ms.id, mst)}
+                                       className={`w-5 h-5 rounded-full transition-all ${ms.status === mst ? getRAGColor(mst) + ' scale-110' : 'opacity-10 hover:opacity-100'}`}
+                                     />
+                                   ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                       </div>
+                     )}
+                  </div>
+
+                  <div className="flex flex-row lg:flex-col gap-4 justify-center pl-8 shrink-0 relative z-30">
+                     <button 
+                       type="button"
+                       onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
+                       className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-accent-sage shadow-xl transition-all hover:scale-110 active:scale-95 relative z-40"
+                       title="Edit Record"
+                     >
+                       <MinimalIcon icon="edit" size={20} color="inherit" />
+                     </button>
+                     <button 
+                       type="button"
+                       onClick={(e) => { e.stopPropagation(); handleDeleteItem(item.id); }} 
+                       className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-rose-500 shadow-xl transition-all hover:scale-110 active:scale-95 relative z-40"
+                       title="Purge Record"
+                     >
+                       <MinimalIcon icon="trash" size={20} color="inherit" />
+                     </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -732,7 +796,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                          </div>
                        ) : (
                          <button type="button" onClick={() => setShowAddGoal(true)} className="w-full py-16 sm:py-24 border-2 border-dashed border-secondary-sage/30 rounded-[56px] text-[14px] font-black uppercase tracking-[0.6em] text-accent-sage hover:bg-accent-sage/5 hover:border-accent-sage/60 transition-all flex flex-col items-center justify-center gap-6 shadow-sm">
-                           <div className="p-6 bg-accent-sage/10 rounded-3xl"><MinimalIcon icon="action" size={40} color="inherit" /></div>
+                           <div className="p-6 bg-accent-sage/10 rounded-3xl"><MinimalIcon icon="bolt" size={40} color="inherit" /></div>
                            <span>Initialize Performance Matrix</span>
                          </button>
                        )}

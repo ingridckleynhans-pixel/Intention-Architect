@@ -99,10 +99,6 @@ const App: React.FC = () => {
       }
 
       if (state.user && state.user.isVerified) {
-        const regDate = new Date(state.user.registeredAt).getTime();
-        const timeDiff = now.getTime() - regDate;
-        const hoursDiff = timeDiff / (1000 * 60 * 60);
-        
         const currentNotifications = [...(state.user.notifications || [])];
         let updated = false;
 
@@ -359,8 +355,15 @@ const App: React.FC = () => {
 
   return (
     <Layout 
-      activeId={activeView} onNavigate={setActiveView} areas={state.areas} user={state.user} onSignOut={handleSignOut}
-      unreadNotifications={unreadCount} onOpenNotifications={() => setShowNotifications(true)}
+      activeId={activeView} 
+      onNavigate={setActiveView} 
+      areas={state.areas} 
+      user={state.user} 
+      onSignOut={handleSignOut}
+      unreadNotifications={unreadCount} 
+      onOpenNotifications={() => setShowNotifications(true)}
+      isDarkMode={darkMode}
+      onToggleDarkMode={toggleDarkMode}
     >
       {showNotifications && <ArchitectInbox notifications={state.user.notifications || []} onRead={handleReadNotification} onNavigate={setActiveView} onClose={() => setShowNotifications(false)} />}
       {activeView === 'dashboard' ? (
