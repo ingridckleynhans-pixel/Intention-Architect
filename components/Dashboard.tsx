@@ -303,9 +303,10 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                                </div>
                                <button 
                                  onClick={() => handleClearGap(i)}
-                                 className="text-[9px] font-black uppercase tracking-[0.2em] text-text-sage/40 hover:text-accent-sage transition-colors underline decoration-secondary-sage underline-offset-4"
+                                 className="mt-4 px-8 py-3 bg-accent-sage/10 hover:bg-accent-sage text-accent-sage hover:text-white rounded-full text-[10px] font-black uppercase tracking-[0.3em] transition-all shadow-sm active:scale-95 flex items-center gap-2 group/btn"
                                >
-                                 Acknowledge & Sync
+                                 <MinimalIcon icon="check" size={14} color="inherit" />
+                                 <span>Acknowledge & Sync</span>
                                </button>
                             </div>
                          </div>

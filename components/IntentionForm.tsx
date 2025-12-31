@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { IntentionArea, IntentionItem, CategoryId, CareerEntity, CareerEntityType, Milestone, MilestoneStatus, ItemStatus, MetricGauge, MetricType, DisplayMode, TimeHorizon } from '../types';
 import { EMOTION_DICTIONARY } from '../constants';
@@ -37,6 +38,10 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
   const [editingEntityId, setEditingEntityId] = useState<string | null>(null);
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  
+  // Inline Renaming Logic
+  const [renamingEntityId, setRenamingEntityId] = useState<string | null>(null);
+  const [tempName, setTempName] = useState('');
   
   const [newMilestoneLabel, setNewMilestoneLabel] = useState('');
   const [newMilestoneDate, setNewMilestoneDate] = useState('');
@@ -133,6 +138,20 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
     setGoalForm(initialGoalForm);
   };
 
+  const handleUpdateEntityName = (id: string, name: string) => {
+    onUpdate({
+      ...area,
+      careerEntities: careerEntities.map(e => e.id === id ? { ...e, name: name.toUpperCase() } : e)
+    });
+  };
+
+  const saveRename = () => {
+    if (renamingEntityId && tempName.trim()) {
+      handleUpdateEntityName(renamingEntityId, tempName.trim());
+      setRenamingEntityId(null);
+    }
+  };
+
   const handleAddMilestone = () => {
     if (!newMilestoneLabel || !newMilestoneDate) return;
     const ms: Milestone = {
@@ -222,22 +241,48 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                   <div key={entity.id} className="bg-white dark:bg-stone-dark p-10 rounded-[56px] border border-secondary-sage/30 shadow-xl transition-all hover:shadow-2xl group relative overflow-hidden">
                      <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
                      <div className="flex items-start justify-between mb-10 relative z-10">
-                        <div className="flex items-center space-x-6">
-                           <div className={`w-20 h-20 rounded-[28px] flex items-center justify-center shadow-inner ${entity.type === 'Business' ? 'bg-secondary-sage/30 text-accent-sage' : 'bg-primary-sage text-accent-sage dark:bg-white/5'}`}>
+                        <div className="flex items-center space-x-6 flex-1 min-w-0">
+                           <div className={`w-20 h-20 rounded-[28px] shrink-0 flex items-center justify-center shadow-inner ${entity.type === 'Business' ? 'bg-secondary-sage/30 text-accent-sage' : 'bg-primary-sage text-accent-sage dark:bg-white/5'}`}>
                               <MinimalIcon icon={entity.type === 'Business' ? 'briefcase' : 'suit'} size={32} color="inherit" />
                            </div>
-                           <div className="space-y-1">
-                              <h4 className="text-xl font-black text-text-sage dark:text-stone-light uppercase tracking-widest leading-tight">{entity.name}</h4>
+                           <div className="space-y-1 flex-1 min-w-0">
+                              {renamingEntityId === entity.id ? (
+                                <div className="flex items-center gap-2 pr-4 animate-in zoom-in-95 duration-200">
+                                  <input 
+                                    autoFocus
+                                    type="text"
+                                    value={tempName}
+                                    onChange={(e) => setTempName(e.target.value)}
+                                    onBlur={saveRename}
+                                    onKeyDown={(e) => e.key === 'Enter' && saveRename()}
+                                    className="w-full bg-primary-sage dark:bg-black/20 border-2 border-accent-sage rounded-xl px-4 py-2 text-sm font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-accent-sage/10 text-text-sage dark:text-stone-light"
+                                    placeholder="Enter Name..."
+                                  />
+                                  <button onClick={saveRename} className="p-2 bg-accent-sage text-white rounded-lg shadow-lg hover:scale-110 active:scale-95 transition-all"><MinimalIcon icon="check" size={14} color="text-white" /></button>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-3">
+                                  <h4 className="text-xl font-black text-text-sage dark:text-stone-light uppercase tracking-widest leading-tight truncate">{entity.name}</h4>
+                                  <button 
+                                    onClick={() => { setRenamingEntityId(entity.id); setTempName(entity.name); }}
+                                    className="p-2 bg-secondary-sage/10 dark:bg-white/5 rounded-lg text-text-sage/30 hover:text-accent-sage transition-all group-hover:opacity-100"
+                                    title="Rename Asset"
+                                  >
+                                    <MinimalIcon icon="edit" size={12} color="inherit" />
+                                  </button>
+                                </div>
+                              )}
                               <span className="px-4 py-1 bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 rounded-full text-[8px] font-black text-text-sage/40 uppercase tracking-widest">{entity.type} Entity</span>
                            </div>
                         </div>
-                        <div className="flex items-center space-x-4">
+                        <div className="flex items-center space-x-4 shrink-0">
                            <button 
                             type="button" 
                             onClick={() => { setEditingEntityId(entity.id); setShowEntityModal(true); }} 
                             className="p-4 bg-white dark:bg-stone-dark rounded-2xl border border-secondary-sage/40 text-text-sage/20 hover:text-accent-sage shadow-md hover:scale-110 transition-all active:scale-95"
+                            title="Calibrate Metrics"
                            >
-                             <MinimalIcon icon="edit" size={18} color="inherit" />
+                             <MinimalIcon icon="📊" size={18} color="inherit" />
                            </button>
                            <button 
                             type="button" 
@@ -547,13 +592,25 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                 return (
                   <div className="flex-1 flex flex-col overflow-hidden">
                     <header className="p-8 sm:p-12 border-b border-secondary-sage/10 flex justify-between items-center bg-white dark:bg-stone-dark">
-                       <div className="space-y-1">
-                          <h3 className="text-lg sm:text-2xl font-header font-black uppercase text-text-sage dark:text-stone-light tracking-widest leading-none">
-                            {entity.type === 'Business' ? 'Growth Forge' : 'Asset Calibration'}: {entity.name}
-                          </h3>
-                          <p className="text-[10px] font-black text-accent-sage uppercase tracking-[0.4em]">Strategic Performance Metrics</p>
+                       <div className="space-y-4 flex-1 mr-8">
+                          <div className="space-y-1">
+                             <p className="text-[10px] font-black text-accent-sage uppercase tracking-[0.4em]">Strategic Performance Metrics</p>
+                             <div className="flex items-center space-x-3 group/header">
+                                <input 
+                                  type="text" 
+                                  value={entity.name} 
+                                  onChange={(e) => handleUpdateEntityName(entity.id, e.target.value)}
+                                  className="text-lg sm:text-3xl font-header font-black uppercase text-text-sage dark:text-stone-light tracking-widest leading-none bg-primary-sage/40 dark:bg-white/5 border-2 border-transparent focus:border-accent-sage/50 rounded-2xl outline-none px-4 py-2 transition-all w-full max-w-md shadow-inner"
+                                  placeholder="ENTITY NAME..."
+                                />
+                                <div className="p-2 text-accent-sage/20 group-hover/header:text-accent-sage transition-colors">
+                                   <MinimalIcon icon="edit" size={18} color="inherit" />
+                                </div>
+                             </div>
+                          </div>
+                          <span className="inline-block px-4 py-1 bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 rounded-full text-[8px] font-black text-text-sage/40 uppercase tracking-widest">{entity.type} Asset</span>
                        </div>
-                       <button type="button" onClick={() => setShowEntityModal(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 hover:scale-110 transition-all shadow-sm"><MinimalIcon icon="close" size={24} /></button>
+                       <button type="button" onClick={() => setShowEntityModal(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 hover:scale-110 transition-all shadow-sm shrink-0"><MinimalIcon icon="close" size={24} /></button>
                     </header>
                     
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-12 space-y-12 bg-primary-sage/10 dark:bg-black/10">

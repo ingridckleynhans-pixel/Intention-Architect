@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Type } from "@google/genai";
 import { AppState, IntentionArea, GratitudeEntry, IntentionItem, StrategicIntervention, GapAnalysis } from "../types";
 
@@ -8,12 +9,12 @@ export const getFutureSelfAdvice = async (state: AppState) => {
   
   const prompt = `
     Review my intentions across different life dimensions. 
-    Act as my Future Self, integrating the wisdom of a Life Coach, Career Mentor, and Financial Wealth Architect.
+    Act as my Future Self.
     
     Current Intentions:
     ${activeAreas.map(a => `${a.title}:\n${a.items.map(i => `- Result: ${i.result}${i.subType ? ` (${i.subType})` : ''}\n  Plan: ${i.action}\n  Feeling: ${i.feeling}`).join('\n')}`).join('\n\n')}
     
-    Provide three pieces of profound guidance. One focused on holistic living (Life), one on professional momentum (Career/Business), and one on sustainable security (Finance).
+    Provide three simple, direct pieces of guidance. One for Life, one for Career, and one for Wealth.
   `;
 
   try {
@@ -21,13 +22,13 @@ export const getFutureSelfAdvice = async (state: AppState) => {
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        systemInstruction: "You are a Coaching Collective. For Career items, balance employee contribution with entrepreneurial legacy. Speak in the first person. Output MUST be plain text. NO markdown.",
+        systemInstruction: "You are a direct and encouraging coach. Use simple, clear language. No corporate jargon. Output MUST be plain text. NO markdown.",
       }
     });
     return response.text;
   } catch (error) {
     console.error("Gemini Error:", error);
-    return "The path is unfolding. Trust your ability to balance life, career, and wealth.";
+    return "Keep moving forward. Focus on your daily habits and stay aligned with your vision.";
   }
 };
 
@@ -36,17 +37,17 @@ export const getGapAnalysis = async (state: AppState): Promise<GapAnalysis[]> =>
   const visions = state.futureSelfVision.areaVisions;
 
   const prompt = `
-    Perform a high-performance Gap Analysis.
-    Compare my Current Intentions/Protocols with my Ultimate Future Self Visions.
-    Identify where my daily actions are misaligned or insufficient to reach the long-term goal.
+    Perform a simple Gap Analysis.
+    Compare my Current Protocols with my Future Self Visions.
+    Where am I falling short or doing too little?
 
     Visions (Long-term):
     ${Object.entries(visions).map(([id, v]) => `${state.areas[id]?.title}: ${v.ultimate}`).join('\n')}
 
-    Current Protocols (Daily/Short-term):
+    Current Protocols (Daily):
     ${activeAreas.map(a => `${a.title}: ${a.items.filter(i => i.goalDate === 'Daily' || i.targetHorizon === 'proximity').map(i => i.result).join('; ')}`).join('\n')}
 
-    Return a JSON array of misalignments and corrective actions.
+    Return a JSON array.
   `;
 
   try {
@@ -54,7 +55,7 @@ export const getGapAnalysis = async (state: AppState): Promise<GapAnalysis[]> =>
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        systemInstruction: "You are a Strategic Auditor. Identify gaps between current behavior and future destination. Be direct and architectural. NO MARKDOWN.",
+        systemInstruction: "You are a clarity coach. Identify gaps. Use short sentences and simple words. No buzzwords. NO MARKDOWN.",
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.ARRAY,
@@ -89,14 +90,11 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
   if (delayedItems.length === 0) return [];
 
   const prompt = `
-    Analyze these stalled intentions. 
-    Career areas = PROFESSIONAL/BUSINESS COACHING.
-    Financial areas = FINANCE COACHING.
-    All others = LIFE COACHING.
+    Provide a simple breakthrough for these stalled intentions. 
+    Tell me exactly what to do differently in one simple step.
 
-    For each item, provide a breakthrough strategic intervention.
     Items:
-    ${delayedItems.map(i => `- ID: ${i.id}, Area: ${i.areaTitle}, Result: ${i.result}${i.subType ? ` (Type: ${i.subType})` : ''}`).join('\n')}
+    ${delayedItems.map(i => `- Area: ${i.areaTitle}, Intention: ${i.result}`).join('\n')}
   `;
 
   try {
@@ -104,7 +102,7 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        systemInstruction: "You are a Master Coach. Return a JSON array. IMPORTANT: Use ONLY plain text for all string fields. NO MARKDOWN.",
+        systemInstruction: "You are a master of simplicity. Provide direct, one-step solutions. Use everyday language. NO MARKDOWN.",
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.ARRAY,
@@ -133,7 +131,7 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
 
 export const calculateBridgeAlignment = async (areaTitle: string, result: string, alignmentText: string) => {
   const prompt = `
-    Analyze alignment between goal and vision.
+    Check if this goal matches the vision.
     Area: ${areaTitle}
     Goal: ${result}
     Vision: ${alignmentText}
@@ -158,7 +156,7 @@ export const calculateBridgeAlignment = async (areaTitle: string, result: string
     return JSON.parse(response.text || '{"score": 0, "analysis": "Alignment pending."}');
   } catch (error) {
     console.error("Gemini Alignment Error:", error);
-    return { score: 0, analysis: "Alignment calculation currently offline." };
+    return { score: 0, analysis: "Offline." };
   }
 };
 
@@ -166,14 +164,14 @@ export const getFocusInsights = async (state: AppState) => {
   const areas = (Object.values(state.areas) as IntentionArea[]);
   const delayedAreas = areas.filter(a => a.items.some(i => i.status === 'delayed'));
   
-  const prompt = `Review dashboard. Provide 3 specific Focus Commands. Delayed: ${delayedAreas.map(a => a.title).join(', ')}`;
+  const prompt = `Give me 3 short focus commands for today. Focus on: ${delayedAreas.map(a => a.title).join(', ')}`;
 
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        systemInstruction: "You are a Master Integrator. Sharp commands, plain text, no markdown.",
+        systemInstruction: "Speak in short, punchy commands. Plain text, no markdown.",
       }
     });
     return response.text;
@@ -187,7 +185,7 @@ export const refineAffirmation = async (area: IntentionArea) => {
   const latestIntention = area.items[area.items.length - 1];
   if (!latestIntention) return [];
 
-  const prompt = `Generate 3 affirmations based on: ${latestIntention.result}`;
+  const prompt = `Make 3 short positive statements from: ${latestIntention.result}`;
 
   try {
     const response = await ai.models.generateContent({
@@ -217,19 +215,19 @@ export const refineAffirmation = async (area: IntentionArea) => {
 export const getGratitudeReflection = async (entries: GratitudeEntry[]) => {
   if (entries.length === 0) return "Start recording your wins.";
   const recentEntries = entries.slice(-5).map(e => e.content).join('\n');
-  const prompt = `Analyze wins: ${recentEntries}`;
+  const prompt = `What do these wins say about me? ${recentEntries}`;
 
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        systemInstruction: "Celebration Coach. Validating, high-vibe, plain text, no markdown.",
+        systemInstruction: "Keep it simple and encouraging. Plain text, no markdown.",
       }
     });
     return response.text;
   } catch (error) {
     console.error("Gemini Error:", error);
-    return "Your progress is undeniable. Keep building.";
+    return "You are making progress. Keep building.";
   }
 };
