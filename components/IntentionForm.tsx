@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { IntentionArea, IntentionItem, CategoryId, CareerEntity, CareerEntityType, Milestone, MilestoneStatus, ItemStatus, MetricGauge, MetricType, DisplayMode, TimeHorizon } from '../types';
 import { EMOTION_DICTIONARY } from '../constants';
@@ -12,11 +11,20 @@ interface IntentionFormProps {
 
 const getRAGColor = (status: ItemStatus | MilestoneStatus): string => {
   switch (status) {
+    case 'not-started': return 'bg-stone-light';
     case 'on-track': return 'bg-[#43C287]'; 
     case 'attention': return 'bg-[#F9C33F]'; 
     case 'delayed': return 'bg-[#E28B85]'; 
     case 'completed': return 'bg-[#5B8FF9]'; 
     default: return 'bg-secondary-sage';
+  }
+};
+
+const getHorizonLabel = (horizon: TimeHorizon) => {
+  switch (horizon) {
+    case 'proximity': return 'Proximity Self';
+    case 'emerging': return 'Emerging Self';
+    case 'ultimate': return 'Ultimate Self';
   }
 };
 
@@ -186,7 +194,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
       {/* Professional Assets Section */}
       {area.id === CategoryId.CAREER && (
         <section className="space-y-10 animate-in slide-in-from-bottom-2 duration-500">
-           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
+           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 relative z-20">
               <div>
                 <h3 className="text-xs font-header font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.5em]">Active Professional Assets</h3>
               </div>
@@ -194,14 +202,14 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                  <button 
                   type="button" 
                   onClick={() => handleAddEntity('Business')} 
-                  className="px-10 py-5 bg-white dark:bg-stone-dark/40 border border-secondary-sage/40 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary-sage hover:border-accent-sage transition-all shadow-sm active:scale-95"
+                  className="px-10 py-5 bg-white dark:bg-stone-dark/40 border border-secondary-sage/40 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary-sage hover:border-accent-sage transition-all shadow-sm active:scale-95 relative z-10"
                  >
                    + NEW BUSINESS
                  </button>
                  <button 
                   type="button" 
                   onClick={() => handleAddEntity('Employment')} 
-                  className="px-10 py-5 bg-white dark:bg-stone-dark/40 border border-secondary-sage/40 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary-sage hover:border-accent-sage transition-all shadow-sm active:scale-95"
+                  className="px-10 py-5 bg-white dark:bg-stone-dark/40 border border-secondary-sage/40 rounded-full text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary-sage hover:border-accent-sage transition-all shadow-sm active:scale-95 relative z-10"
                  >
                    + NEW EMPLOYMENT
                  </button>
@@ -216,7 +224,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                      <div className="flex items-start justify-between mb-10 relative z-10">
                         <div className="flex items-center space-x-6">
                            <div className={`w-20 h-20 rounded-[28px] flex items-center justify-center shadow-inner ${entity.type === 'Business' ? 'bg-secondary-sage/30 text-accent-sage' : 'bg-primary-sage text-accent-sage dark:bg-white/5'}`}>
-                              <MinimalIcon icon={entity.type === 'Business' ? 'briefcase' : 'employment'} size={32} color="inherit" />
+                              <MinimalIcon icon={entity.type === 'Business' ? 'briefcase' : 'suit'} size={32} color="inherit" />
                            </div>
                            <div className="space-y-1">
                               <h4 className="text-xl font-black text-text-sage dark:text-stone-light uppercase tracking-widest leading-tight">{entity.name}</h4>
@@ -286,17 +294,16 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
           
           <div className="flex flex-col items-center md:items-end space-y-6">
             <div className="space-y-3 w-full md:w-auto">
-              <label className="text-[9px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em] ml-2 block md:text-right">Intention Status</label>
+              <label className="text-[9px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em] ml-2 block md:text-right">Future Self Horizon</label>
               <div className="flex items-center bg-white dark:bg-stone-dark border border-secondary-sage/40 rounded-full p-1 shadow-sm gap-1">
-                {(['on-track', 'attention', 'delayed', 'completed'] as ItemStatus[]).map((status) => (
+                {(['proximity', 'emerging', 'ultimate'] as TimeHorizon[]).map((horizon) => (
                   <button
-                    key={status}
+                    key={horizon}
                     type="button"
-                    onClick={() => setFormItem(prev => ({ ...prev, status }))}
-                    className={`flex items-center space-x-2 px-3 py-1.5 rounded-full transition-all duration-300 ${formItem.status === status ? `${getRAGColor(status)} text-white shadow-md font-bold` : 'text-text-sage/20 dark:text-stone-light/10 hover:text-text-sage/40'}`}
+                    onClick={() => setFormItem(prev => ({ ...prev, targetHorizon: horizon }))}
+                    className={`px-4 py-1.5 rounded-full transition-all duration-300 ${formItem.targetHorizon === horizon ? 'bg-accent-sage text-white shadow-md font-bold' : 'text-text-sage/20 dark:text-stone-light/10 hover:text-text-sage/40'}`}
                   >
-                    <div className={`w-2 h-2 rounded-full ${formItem.status === status ? 'bg-white' : getRAGColor(status)}`} />
-                    <span className="text-[8px] uppercase tracking-widest font-black">{status.replace('-', ' ')}</span>
+                    <span className="text-[8px] uppercase tracking-widest font-black">{horizon}</span>
                   </button>
                 ))}
               </div>
@@ -491,9 +498,12 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                    <div className="space-y-4">
                       <h4 className="text-[17px] sm:text-xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.05em] leading-tight max-w-3xl">{item.result}</h4>
                       
-                      <div className="flex items-center">
+                      <div className="flex flex-wrap items-center gap-3">
                          <div className="bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/30 rounded-full px-6 py-2 shadow-inner">
                             <span className="text-[9px] font-black uppercase tracking-[0.25em] text-text-sage/40 dark:text-stone-light/30">Target: {item.goalDate}</span>
+                         </div>
+                         <div className="bg-accent-sage/10 border border-accent-sage/30 rounded-full px-6 py-2 shadow-inner">
+                            <span className="text-[9px] font-black uppercase tracking-[0.25em] text-accent-sage">{getHorizonLabel(item.targetHorizon || 'proximity')}</span>
                          </div>
                       </div>
                    </div>
@@ -506,16 +516,16 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
                 <div className="flex flex-col gap-4 justify-center pl-8 shrink-0 relative z-30">
                    <button 
                      type="button"
-                     onClick={() => handleEditItem(item)} 
-                     className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-accent-sage shadow-xl transition-all hover:scale-110 active:scale-95"
+                     onClick={(e) => { e.stopPropagation(); handleEditItem(item); }} 
+                     className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-accent-sage shadow-xl transition-all hover:scale-110 active:scale-95 relative z-40"
                      title="Edit Record"
                    >
                      <MinimalIcon icon="edit" size={20} color="inherit" />
                    </button>
                    <button 
                      type="button"
-                     onClick={() => handleDeleteItem(item.id)} 
-                     className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-rose-500 shadow-xl transition-all hover:scale-110 active:scale-95"
+                     onClick={(e) => { e.stopPropagation(); handleDeleteItem(item.id); }} 
+                     className="w-14 h-14 bg-white dark:bg-stone-dark rounded-full border border-secondary-sage/30 flex items-center justify-center text-text-sage/30 hover:text-rose-500 shadow-xl transition-all hover:scale-110 active:scale-95 relative z-40"
                      title="Purge Record"
                    >
                      <MinimalIcon icon="trash" size={20} color="inherit" />

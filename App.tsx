@@ -35,10 +35,26 @@ const App: React.FC = () => {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        
+        // Robust merge for areas to ensure Career Path and CareerEntities exist
+        const mergedAreas = { ...INITIAL_AREAS };
+        if (parsed.areas) {
+          Object.keys(parsed.areas).forEach(id => {
+            mergedAreas[id] = {
+              ...INITIAL_AREAS[id], // Defaults
+              ...parsed.areas[id], // User data
+              // Ensure careerEntities is at least an empty array for the career area
+              careerEntities: id === CategoryId.CAREER 
+                ? (parsed.areas[id].careerEntities || INITIAL_AREAS[id].careerEntities || []) 
+                : parsed.areas[id].careerEntities
+            };
+          });
+        }
+
         return {
           ...parsed,
           user: parsed.user || null,
-          areas: parsed.areas || INITIAL_AREAS,
+          areas: mergedAreas,
           gratitudeEntries: Array.isArray(parsed.gratitudeEntries) ? parsed.gratitudeEntries : [],
           architectureLogs: Array.isArray(parsed.architectureLogs) ? parsed.architectureLogs : [],
           futureSelfVision: parsed.futureSelfVision || defaultVision,

@@ -1,4 +1,3 @@
-
 # Intention Architect: Master Architectural Specification
 
 This document serves as the technical and conceptual blueprint for the Intention Architect platform. Use this as a reference to restore, edit, or scale features.
@@ -24,25 +23,22 @@ The application is built on three pillars of human performance:
 
 ### B. Professional Empire Portfolio
 - **Direct Result Metrics:** Simplified tracking for high-performance careers and business ventures.
-- **Optimization Cards (Employment):** 
-    - **Value Wins:** Impact counter for professional achievements.
-    - **Income Target:** Progress toward financial benchmarks.
-    - **Expert Skill Bar:** 0-100% mastery slider for high-value skills.
-    - **Network Growth:** Counter for strategic professional connections.
 - **Growth Forge (Business):** Unified goal creation system supporting Fixed targets and Growth Percentages.
+- **Asset Calibration:** Manual control over metrics to ensure the "Empire" data is always current.
 
-### C. The Intention Blueprint & RAG Status
+### C. The Intention Blueprint & Horizon Mapping
 - **4-Quadrant Visioning:** Structural alignment across The Vision, Action Protocol, Mindset Alignment, and Target Emotion.
+- **Temporal Horizon Mapping (NEW):** Every intention is now tagged with a "Future Self Horizon" (Proximity, Emerging, or Ultimate). This creates a direct data link to the Future Self Tracker.
 - **Master RAG Status:** Traffic light indicators (On-Track, Attention, Delayed, Completed).
-- **Subjective Alignment Slider:** Manual calibration of internal alignment per area that feeds the Dashboard trajectory distributions.
 
-### D. The Manifestation Vault (Gratitude Journal)
+### D. Identity Architect (Future Self Tracker)
+- **Protocol Pipeline:** A dynamic cross-reference system that displays active intentions from Life Dimensions directly beneath their corresponding visionary goals.
+- **Temporal Timeline:** A serialized view of the user's identity evolution over 2, 5, and 10+ year spans.
+- **Time Vault:** Secure storage for manifestations meant for future self-retrieval.
+
+### E. The Manifestation Vault (Gratitude Journal)
 - **Vault Interface:** Searchable and filterable grid of anchored wins.
 - **Frequency Atlas:** Categorization via 200+ nuanced emotional frequencies.
-
-### E. Architecture Auditor (Daily Log)
-- **Daily Calibration:** Integrated tracking of physical load, capital velocity, and daily intentions.
-- **AI Linguistic Analysis:** Sentiment tracking using Gemini 3 Flash to detect identity shifts from scarcity to mastery.
 
 ---
 

@@ -1,4 +1,3 @@
-
 import React from 'react';
 import MinimalIcon from './MinimalIcon';
 
@@ -51,8 +50,16 @@ const SystemBlueprint: React.FC = () => {
                   <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-accent-sage">Blueprint Structure</h4>
                   <ul className="space-y-3 text-[13px] font-medium text-text-sage/60 dark:text-stone-light/50">
                     <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>4-Quadrant manifestation logic (Vision/Protocol/Mindset/Emotion)</span></li>
-                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Daily Protocol and High Impact asset toggles</span></li>
-                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Integrated Milestone Architecture for horizon mapping</span></li>
+                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Temporal Horizon Mapping: Linked Intentions across time scales</span></li>
+                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Integrated Milestone Architecture for kinetic anchoring</span></li>
+                  </ul>
+               </div>
+               <div className="space-y-4">
+                  <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-accent-sage">Identity Architecture</h4>
+                  <ul className="space-y-3 text-[13px] font-medium text-text-sage/60 dark:text-stone-light/50">
+                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Protocol Pipeline: Auto-cross reference of active intentions</span></li>
+                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Time Vault: Temporal manifest sealing and delivery protocols</span></li>
+                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Timeline View: Multi-area visionary mapping over 10+ years</span></li>
                   </ul>
                </div>
                <div className="space-y-4">
@@ -61,14 +68,6 @@ const SystemBlueprint: React.FC = () => {
                     <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Direct Result Metrics: Wins, Income, Skills, and Network</span></li>
                     <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Visual Stagnancy Logic: Deep Coral (#E28B85) after 7 days</span></li>
                     <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Growth Forge: Unified goal setting for Businesses and Jobs</span></li>
-                  </ul>
-               </div>
-               <div className="space-y-4">
-                  <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-accent-sage">Daily Auditor</h4>
-                  <ul className="space-y-3 text-[13px] font-medium text-text-sage/60 dark:text-stone-light/50">
-                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Identity Linguistics: Sentiment Analysis detects "Future Self" voice</span></li>
-                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Momentum Check: Interactive counters and sliders for rapid logging</span></li>
-                    <li className="flex items-start gap-2"><span className="text-accent-sage mt-1">•</span> <span>Discipline Matrix: Wake Horizon and Physical Load tracking</span></li>
                   </ul>
                </div>
                <div className="space-y-4">
@@ -102,8 +101,8 @@ const SystemBlueprint: React.FC = () => {
                       <p className="text-xs text-text-sage/60 dark:text-stone-light/50 font-medium">Multi-mode goal tracking (Fixed vs Growth %) with manual calibration support.</p>
                    </div>
                    <div className="space-y-2">
-                      <p className="text-sm font-bold text-accent-sage">Persistence</p>
-                      <p className="text-xs text-text-sage/60 dark:text-stone-light/50 font-medium">State-driven architecture utilizing browser localStorage for trajectory safety.</p>
+                      <p className="text-sm font-bold text-accent-sage">Temporal Sync</p>
+                      <p className="text-xs text-text-sage/60 dark:text-stone-light/50 font-medium">State-level cross-referencing between manifestation ledgers and visionary timelines.</p>
                    </div>
                    <div className="space-y-2">
                       <p className="text-sm font-bold text-accent-sage">UI Logic</p>

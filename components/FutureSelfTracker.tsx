@@ -97,25 +97,53 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {horizons.map((horizon) => (
-                    <div key={horizon.id} className="space-y-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center space-x-3">
-                          <div className={`p-2 rounded-xl ${horizon.bg} ${horizon.border} border`}>
-                            <MinimalIcon icon="✨" size={12} color={horizon.color} />
+                  {horizons.map((horizon) => {
+                    const activeLinkedProtocols = area.items.filter(item => item.targetHorizon === horizon.id);
+                    return (
+                      <div key={horizon.id} className="space-y-6">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center space-x-3">
+                            <div className={`p-2 rounded-xl ${horizon.bg} ${horizon.border} border`}>
+                              <MinimalIcon icon="✨" size={12} color={horizon.color} />
+                            </div>
+                            <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${horizon.color}`}>{horizon.title}</span>
                           </div>
-                          <span className={`text-[10px] font-black uppercase tracking-[0.2em] ${horizon.color}`}>{horizon.title}</span>
+                          <span className="text-[8px] font-black text-text-sage/20 uppercase tracking-widest">{horizon.period}</span>
                         </div>
-                        <span className="text-[8px] font-black text-text-sage/20 uppercase tracking-widest">{horizon.period}</span>
+                        
+                        <div className="space-y-4">
+                           <textarea 
+                            value={currentVisions[horizon.id] || ''}
+                            onChange={(e) => handleUpdateAreaVision(area.id, horizon.id, e.target.value)}
+                            placeholder={`Describe your ${horizon.title.toLowerCase()}...`}
+                            className={`w-full h-48 p-8 rounded-[32px] bg-primary-sage/60 dark:bg-[#1a1c1a]/60 border border-transparent focus:border-accent-sage/30 text-sm font-medium focus:bg-white dark:focus:bg-stone-dark outline-none resize-none leading-relaxed transition-all shadow-inner custom-scrollbar text-text-sage dark:text-stone-light`}
+                          />
+                          
+                          {/* Protocol Pipeline - AUTOMATIC CROSS REFERENCE */}
+                          <div className="px-4">
+                             <div className="flex items-center space-x-2 mb-3">
+                                <div className="w-1 h-1 rounded-full bg-accent-sage/40"></div>
+                                <p className="text-[8px] font-black text-text-sage/30 uppercase tracking-[0.3em]">Protocol Pipeline</p>
+                             </div>
+                             {activeLinkedProtocols.length > 0 ? (
+                                <div className="space-y-2">
+                                   {activeLinkedProtocols.map(prot => (
+                                      <div key={prot.id} className="p-3 bg-white dark:bg-black/20 rounded-2xl border border-secondary-sage/10 flex items-center justify-between shadow-sm">
+                                         <span className="text-[9px] font-black text-text-sage dark:text-stone-light/60 uppercase truncate">{prot.result}</span>
+                                         {prot.goalDate === 'Daily' && <MinimalIcon icon="sparkle" size={10} color="text-accent-sage/40" />}
+                                      </div>
+                                   ))}
+                                </div>
+                             ) : (
+                                <div className="py-4 border border-dashed border-secondary-sage/20 rounded-2xl text-center">
+                                   <p className="text-[8px] font-bold text-text-sage/20 uppercase tracking-widest">No Linked Intentions</p>
+                                </div>
+                             )}
+                          </div>
+                        </div>
                       </div>
-                      <textarea 
-                        value={currentVisions[horizon.id] || ''}
-                        onChange={(e) => handleUpdateAreaVision(area.id, horizon.id, e.target.value)}
-                        placeholder={`Describe your ${horizon.title.toLowerCase()}...`}
-                        className={`w-full h-48 p-8 rounded-[32px] bg-primary-sage/60 dark:bg-[#1a1c1a]/60 border border-transparent focus:border-accent-sage/30 text-sm font-medium focus:bg-white dark:focus:bg-stone-dark outline-none resize-none leading-relaxed transition-all shadow-inner custom-scrollbar text-text-sage dark:text-stone-light`}
-                      />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -137,7 +165,6 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
 
               {horizons.map((horizon) => (
                 <div key={horizon.id} className="space-y-12">
-                  {/* Header Block exactly like requested */}
                   <div className="flex flex-col items-center text-center space-y-6">
                     <div className={`w-20 h-20 rounded-full ${horizon.bg} ${horizon.border} border-2 flex items-center justify-center text-3xl shadow-md transition-transform hover:scale-110`}>
                       <span className="opacity-80 grayscale group-hover:grayscale-0 transition-all">{horizon.icon}</span>
