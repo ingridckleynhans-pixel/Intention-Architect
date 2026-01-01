@@ -18,9 +18,16 @@ export const PERSONA_DATA = [
     commitment: "I commit to the structural integrity of my daily growth, honoring the brick-by-brick process of evolution.",
     intro_message: "Foundation Calibrated.",
     first_voice_script: "Blueprint accessed. I am the Master Architect. I am here to ensure your foundation is unshakeable. What brick shall we lay today?",
+    calibration_script: "Architectural frequency test. I am the Master Architect. Vocal parameters are set to British Neural Ryan. Foundation secured.",
     daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
     color: "#7B8C7E",
-    vocal_profile: { pitch: 0.9, rate: 1.0, gender: 'male', keywords: ['british', 'google', 'neural'] }
+    vocal_profile: { 
+      pitch: 0.9, 
+      rate: 1.0, 
+      gender: 'male', 
+      lang: 'en-GB', 
+      keywords: ['ryan', 'british', 'google', 'neural'] 
+    }
   },
   {
     id: "visionary",
@@ -30,10 +37,17 @@ export const PERSONA_DATA = [
     bestUsedWhen: "You are ready for rapid expansion and need to anchor your daily actions in your ultimate identity.",
     commitment: "I commit to the collapse of time and the total embodiment of my highest self in the present moment.",
     intro_message: "Horizon Unified.",
-    first_voice_script: "Temporal horizons aligned. I am the Evolved Visionary. I see the version of you that already exists in the ultimate timeline. Let us collapse the distance. What is your vision?",
+    first_voice_script: "Temporal horizons aligned. I am the Evolved Visionary. I see the version of you that already exists in the ultimate timeline. Let us collapse the distance.",
+    calibration_script: "Temporal frequency test. I am the Evolved Visionary. Vocal parameters are set to US Neural Aria. Horizon unified.",
     daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
     color: "#D4AF37",
-    vocal_profile: { pitch: 1.1, rate: 1.0, gender: 'female', keywords: ['expressive', 'warm', 'neural', 'google'] }
+    vocal_profile: { 
+      pitch: 1.1, 
+      rate: 1.0, 
+      gender: 'female', 
+      lang: 'en-US', 
+      keywords: ['aria', 'expressive', 'warm', 'neural', 'google'] 
+    }
   },
   {
     id: "guardian",
@@ -43,10 +57,17 @@ export const PERSONA_DATA = [
     bestUsedWhen: "You feel overwhelmed by external noise and need to return to your core intentional frequency.",
     commitment: "I commit to the protection of my essence and the radical removal of all friction that delays my true growth.",
     intro_message: "Presence Secured.",
-    first_voice_script: "Essence secured. I am the Presence Guardian. I protect the sanctuary of your intent. Let us remove the noise and find the silence. What feels non-essential today?",
+    first_voice_script: "Essence secured. I am the Presence Guardian. I protect the sanctuary of your intent. Let us find the silence.",
+    calibration_script: "Essence frequency test. I am the Presence Guardian. Vocal parameters are set to AU Neural Natasha. Presence secured.",
     daily_prompt: "What can you remove from your day to create more space for your true growth?",
     color: "#E76F51",
-    vocal_profile: { pitch: 0.8, rate: 1.0, gender: 'female', keywords: ['calm', 'soft', 'natural', 'neural'] }
+    vocal_profile: { 
+      pitch: 0.8, 
+      rate: 1.0, 
+      gender: 'female', 
+      lang: 'en-AU', 
+      keywords: ['natasha', 'calm', 'soft', 'natural', 'neural'] 
+    }
   }
 ];
 
@@ -92,7 +113,7 @@ export const EMOTION_DICTIONARY: Record<string, string> = {
   "Radiant": "Glowing with inner light, health, and happiness.",
   "Resolute": "Admirably purposeful, determined, and unwavering.",
   "Successful": "Accomplishing your desired aims and results.",
-  "Wealthy": "A mindset of having more than enough of everything.",
+  "Wealthy": "A mindset of having more than enough of enough of everything.",
   "Wise": "Having the experience and knowledge to act rightly.",
   "Worthy": "Knowing deep in your soul that you deserve the best."
 };

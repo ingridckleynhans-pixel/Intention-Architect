@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
-import { FutureSelfVision, FutureSelfLetter, IntentionArea, TimeHorizon, IntentionItem, ItemStatus } from '../types';
+import { FutureSelfVision, FutureSelfLetter, IntentionArea, TimeHorizon, IntentionItem, ItemStatus, VaultNote } from '../types';
 import MinimalIcon from './MinimalIcon';
 
 interface FutureSelfTrackerProps {
@@ -10,6 +10,9 @@ interface FutureSelfTrackerProps {
   onAddLetter: (content: string, deliveryDate: string) => void;
   areas: Record<string, IntentionArea>;
   onAddIntention: (areaId: string, item: Partial<IntentionItem>) => void;
+  vaultNotes?: VaultNote[];
+  onSaveVaultNote?: (note: VaultNote) => void;
+  onDeleteVaultNote?: (id: string) => void;
 }
 
 const getRAGStatusColor = (status?: ItemStatus) => {
@@ -28,14 +31,21 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
   letters, 
   onAddLetter,
   areas,
-  onAddIntention
+  onAddIntention,
+  vaultNotes = [],
+  onSaveVaultNote,
+  onDeleteVaultNote
 }) => {
-  const [activeTab, setActiveTab] = useState<'blueprint' | 'horizons' | 'letters'>('blueprint');
+  const [activeTab, setActiveTab] = useState<'blueprint' | 'horizons' | 'letters' | 'vault'>('blueprint');
   const [newLetterContent, setNewLetterContent] = useState('');
   const [deliveryDate, setDeliveryDate] = useState('');
   const [showWriteModal, setShowWriteModal] = useState(false);
   const [readingLetter, setReadingLetter] = useState<FutureSelfLetter | null>(null);
   
+  // Vault Note State
+  const [isAddingNote, setIsAddingNote] = useState(false);
+  const [noteForm, setNoteForm] = useState({ title: '', content: '', category: 'General' });
+
   const [isSyncing, setIsSyncing] = useState<string | null>(null);
   const [syncForm, setSyncForm] = useState<{ areaId: string; horizon: TimeHorizon; result: string; action: string } | null>(null);
 
@@ -66,13 +76,15 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
     }
   };
 
-  const handleSaveLetter = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newLetterContent.trim() && deliveryDate) {
-      onAddLetter(newLetterContent, deliveryDate);
-      setNewLetterContent('');
-      setDeliveryDate('');
-      setShowWriteModal(false);
+  const handleSaveNote = () => {
+    if (noteForm.title.trim() && onSaveVaultNote) {
+      onSaveVaultNote({
+        id: Date.now().toString(),
+        ...noteForm,
+        dateAdded: new Date().toISOString()
+      });
+      setNoteForm({ title: '', content: '', category: 'General' });
+      setIsAddingNote(false);
     }
   };
 
@@ -91,7 +103,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
           <div className="w-14 h-14 sm:w-16 sm:h-16 bg-accent-gold/10 rounded-2xl sm:rounded-[28px] flex items-center justify-center mb-6 sm:mb-8 shadow-2xl animate-gold-glow border border-accent-gold/20">
              <MinimalIcon icon="futureself" size={32} color="text-accent-gold" title="Identity Architecture Icon" />
           </div>
-          <h2 className="text-3xl sm:text-7xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-none mb-3 sm:mb-4">Future Self Tracker</h2>
+          <h2 className="text-3xl sm:text-7xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-none mb-3 sm:mb-4">Identity Hub</h2>
           <div className="flex items-center gap-2">
             <p className="text-accent-gold font-black uppercase tracking-[0.4em] sm:tracking-[0.6em] text-[9px] sm:text-[12px] opacity-60">Mapping the Evolution of Your Higher Self</p>
           </div>
@@ -103,7 +115,8 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
           {[
             { id: 'blueprint', label: 'Identities' },
             { id: 'horizons', label: 'Timeline' },
-            { id: 'letters', label: 'Vault' }
+            { id: 'letters', label: 'Vault' },
+            { id: 'vault', label: 'Knowledge' }
           ].map((tab) => (
             <button 
               key={tab.id}
@@ -232,6 +245,80 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {activeTab === 'vault' && (
+        <div className="space-y-12 animate-in slide-in-from-bottom-8 duration-500 max-w-7xl mx-auto px-4">
+           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 px-2">
+            <div className="space-y-3 sm:space-y-4 text-center md:text-left">
+              <h3 className="text-3xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">Knowledge Vault</h3>
+              <p className="text-[10px] sm:text-[12px] font-black text-accent-gold uppercase tracking-[0.4em] opacity-60">Factual Repository for AI Awareness</p>
+            </div>
+            <button 
+              onClick={() => setIsAddingNote(true)}
+              className="bg-accent-sage text-white px-8 py-5 sm:px-12 sm:py-6 rounded-full sm:rounded-[40px] text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] shadow-2xl hover:scale-105 transition-all group w-full md:w-auto"
+            >
+              Anchor New Fact
+            </button>
+          </div>
+
+          {isAddingNote && (
+            <div className="bg-white dark:bg-stone-dark p-8 sm:p-12 rounded-[40px] border-2 border-accent-sage/20 shadow-2xl space-y-6 animate-in zoom-in-95 duration-300">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                     <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Title</label>
+                     <input value={noteForm.title} onChange={e => setNoteForm({...noteForm, title: e.target.value})} className="w-full bg-primary-sage dark:bg-black/20 p-4 rounded-2xl outline-none font-bold" placeholder="e.g. Flight to Fiji" />
+                  </div>
+                  <div className="space-y-2">
+                     <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Category</label>
+                     <select value={noteForm.category} onChange={e => setNoteForm({...noteForm, category: e.target.value})} className="w-full bg-primary-sage dark:bg-black/20 p-4 rounded-2xl outline-none font-bold">
+                        <option>Travel</option>
+                        <option>Templates</option>
+                        <option>General</option>
+                        <option>Commercial</option>
+                     </select>
+                  </div>
+               </div>
+               <div className="space-y-2">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Content (Available to Bot)</label>
+                  <textarea value={noteForm.content} onChange={e => setNoteForm({...noteForm, content: e.target.value})} className="w-full h-32 bg-primary-sage dark:bg-black/20 p-6 rounded-2xl outline-none font-medium resize-none" placeholder="Enter details..." />
+               </div>
+               <div className="flex gap-4">
+                  <button onClick={() => setIsAddingNote(false)} className="flex-1 py-4 text-[10px] font-black uppercase tracking-widest text-text-sage/40">Discard</button>
+                  <button onClick={handleSaveNote} className="flex-2 py-4 bg-accent-sage text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg">Save to Vault</button>
+               </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {vaultNotes.length === 0 && !isAddingNote ? (
+              <div className="col-span-full py-20 text-center bg-white dark:bg-stone-dark/40 rounded-[48px] border-2 border-dashed border-secondary-sage/30">
+                 <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-20">The vault of knowledge is empty.</p>
+              </div>
+            ) : (
+              vaultNotes.map(note => (
+                <div key={note.id} className="bg-white dark:bg-stone-dark p-10 rounded-[48px] border border-secondary-sage/20 shadow-sm hover:shadow-xl transition-all relative group overflow-hidden">
+                   <div className="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button onClick={() => onDeleteVaultNote?.(note.id)} className="p-2 text-rose-300 hover:text-rose-500 transition-colors"><MinimalIcon icon="trash" size={16} /></button>
+                   </div>
+                   <div className="space-y-6">
+                      <div className="flex items-center gap-3">
+                         <div className="w-2 h-2 rounded-full bg-accent-sage"></div>
+                         <span className="text-[8px] font-black uppercase tracking-widest text-accent-sage">{note.category}</span>
+                      </div>
+                      <div>
+                         <h4 className="text-xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tight">{note.title}</h4>
+                         <p className="text-[8px] font-bold text-text-sage/20 uppercase tracking-widest mt-1">Saved: {new Date(note.dateAdded).toLocaleDateString()}</p>
+                      </div>
+                      <p className="text-sm font-medium text-text-sage/60 dark:text-stone-light/60 leading-relaxed italic border-l-2 border-secondary-sage/20 pl-4 line-clamp-3">
+                         "{note.content}"
+                      </p>
+                   </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
 

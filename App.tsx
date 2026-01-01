@@ -12,7 +12,8 @@ import ProfileSetup from './components/ProfileSetup';
 import ProfileEdit from './components/ProfileEdit';
 import VerificationScreen from './components/VerificationScreen';
 import ArchitectInbox from './components/ArchitectInbox';
-import { AppState, CategoryId, IntentionArea, GratitudeEntry, NotificationSettings, FutureSelfVision, FutureSelfLetter, UserProfile, IntentionItem, ArchitectureLog, NotificationMessage, TimeHorizon } from './types';
+import VoiceCalibration from './components/VoiceCalibration';
+import { AppState, CategoryId, IntentionArea, GratitudeEntry, NotificationSettings, FutureSelfVision, FutureSelfLetter, UserProfile, IntentionItem, ArchitectureLog, NotificationMessage, TimeHorizon, VaultNote } from './types';
 import { INITIAL_AREAS } from './constants';
 
 const App: React.FC = () => {
@@ -60,6 +61,7 @@ const App: React.FC = () => {
           architectureLogs: Array.isArray(parsed.architectureLogs) ? parsed.architectureLogs : [],
           futureSelfVision: parsed.futureSelfVision || defaultVision,
           futureSelfLetters: Array.isArray(parsed.futureSelfLetters) ? parsed.futureSelfLetters : [],
+          vaultNotes: Array.isArray(parsed.vaultNotes) ? parsed.vaultNotes : [],
           notificationSettings: {
             ...defaultNotificationSettings,
             ...(parsed.notificationSettings || {})
@@ -67,7 +69,8 @@ const App: React.FC = () => {
           activePersonaId: parsed.activePersonaId || initialPersona,
           alignmentStreak: parsed.alignmentStreak || 0,
           coherentDates: parsed.coherentDates || [],
-          voiceIntroductionsSeen: parsed.voiceIntroductionsSeen || []
+          voiceIntroductionsSeen: parsed.voiceIntroductionsSeen || [],
+          isVoiceCalibrated: parsed.isVoiceCalibrated || false
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -80,12 +83,14 @@ const App: React.FC = () => {
       architectureLogs: [],
       futureSelfVision: defaultVision,
       futureSelfLetters: [],
+      vaultNotes: [],
       lastUpdated: new Date().toISOString(),
       notificationSettings: defaultNotificationSettings,
       activePersonaId: initialPersona,
       alignmentStreak: 0,
       coherentDates: [],
-      voiceIntroductionsSeen: []
+      voiceIntroductionsSeen: [],
+      isVoiceCalibrated: false
     };
   });
 
@@ -386,6 +391,24 @@ const App: React.FC = () => {
     }));
   };
 
+  const handleConfirmCalibration = () => {
+    setState(prev => ({ ...prev, isVoiceCalibrated: true }));
+  };
+
+  const handleSaveVaultNote = (note: VaultNote) => {
+    setState(prev => {
+      const exists = prev.vaultNotes.find(n => n.id === note.id);
+      const newNotes = exists 
+        ? prev.vaultNotes.map(n => n.id === note.id ? note : n)
+        : [...prev.vaultNotes, note];
+      return { ...prev, vaultNotes: newNotes, lastUpdated: new Date().toISOString() };
+    });
+  };
+
+  const handleDeleteVaultNote = (id: string) => {
+    setState(prev => ({ ...prev, vaultNotes: prev.vaultNotes.filter(n => n.id !== id) }));
+  };
+
   if (!state.user) return <ProfileSetup onComplete={handleProfileComplete} />;
   if (!state.user.isVerified) return <VerificationScreen email={state.user.email || ''} onVerify={handleVerify} onSignOut={handleSignOut} />;
 
@@ -406,13 +429,14 @@ const App: React.FC = () => {
       isDarkMode={darkMode}
       onToggleDarkMode={toggleDarkMode}
     >
+      {!state.isVoiceCalibrated && <VoiceCalibration onConfirm={handleConfirmCalibration} />}
       {showNotifications && <ArchitectInbox notifications={state.user.notifications || []} onRead={handleReadNotification} onNavigate={setActiveView} onClose={() => setShowNotifications(false)} />}
       {activeView === 'dashboard' ? (
         <Dashboard state={state} onNavigate={setActiveView} onToggleDarkMode={toggleDarkMode} isDarkMode={darkMode} onSaveLog={handleSaveArchitectureLog} onBatchDailyCommit={handleBatchDailyCommit} onIntegrateIntervention={handleIntegrateIntervention} onIncrementStreak={handleIncrementStreak} onMarkIntroSeen={handleMarkIntroSeen} />
       ) : activeView === 'gratitude' ? (
         <GratitudeJournal entries={state.gratitudeEntries} onAddEntry={addGratitudeEntry} onUpdateEntry={(id, c, d, i) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.map(e => e.id === id ? { ...e, content: c, date: d, feelingIcon: i } : e) }))} onDeleteEntry={(id) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.filter(e => e.id !== id) }))} notificationSettings={state.notificationSettings} onUpdateNotificationSettings={updateNotificationSettings} />
       ) : activeView === 'future-self' ? (
-        <FutureSelfTracker vision={state.futureSelfVision} onUpdateVision={updateVision} letters={state.futureSelfLetters} onAddLetter={addFutureSelfLetter} areas={state.areas} onAddIntention={handleAddIntention} />
+        <FutureSelfTracker vision={state.futureSelfVision} onUpdateVision={updateVision} letters={state.futureSelfLetters} onAddLetter={addFutureSelfLetter} areas={state.areas} onAddIntention={handleAddIntention} vaultNotes={state.vaultNotes} onSaveVaultNote={handleSaveVaultNote} onDeleteVaultNote={handleDeleteVaultNote} />
       ) : activeView === 'coherence-map' ? (
         <ConsistencyCalendar coherentDates={state.coherentDates} areas={state.areas} alignmentStreak={state.alignmentStreak} />
       ) : activeView === 'settings' ? (

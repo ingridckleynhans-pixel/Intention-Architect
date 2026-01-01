@@ -150,6 +150,14 @@ export interface IntentionItem {
   isHighImpact?: boolean;
 }
 
+export interface VaultNote {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  dateAdded: string;
+}
+
 export interface AppState {
   user: UserProfile | null;
   areas: Record<string, IntentionArea>;
@@ -157,12 +165,14 @@ export interface AppState {
   architectureLogs: ArchitectureLog[];
   futureSelfVision: FutureSelfVision;
   futureSelfLetters: FutureSelfLetter[];
+  vaultNotes: VaultNote[];
   lastUpdated: string;
   notificationSettings: NotificationSettings;
   activePersonaId: string;
   alignmentStreak: number;
   coherentDates: string[];
   voiceIntroductionsSeen: string[];
+  isVoiceCalibrated: boolean;
 }
 
 export interface IntentionArea {
