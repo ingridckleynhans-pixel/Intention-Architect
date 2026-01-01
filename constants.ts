@@ -8,6 +8,30 @@ export const PERFORMANCE_TARGETS = {
   INVESTMENT_TARGET: 500000,
 };
 
+export const PERSONA_DATA = [
+  {
+    id: "architect",
+    name: "The Master Architect",
+    tagline: "Build the Foundation",
+    daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
+    color: "#7B8C7E"
+  },
+  {
+    id: "visionary",
+    name: "The Evolved Visionary",
+    tagline: "See the Horizon",
+    daily_prompt: "Does your current action list reflect the person you intend to be in 3 years?",
+    color: "#D4AF37"
+  },
+  {
+    id: "guardian",
+    name: "The Presence Guardian",
+    tagline: "Protect the Intent",
+    daily_prompt: "What can you remove from your day to create more space for your true growth?",
+    color: "#E76F51"
+  }
+];
+
 export interface Emotion {
   name: string;
   description: string;

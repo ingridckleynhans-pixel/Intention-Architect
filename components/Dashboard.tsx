@@ -8,6 +8,7 @@ import { getGapAnalysis, getStrategicGuidance } from '../services/geminiService'
 import MinimalIcon from './MinimalIcon';
 import CoherenceDisplay from './CoherenceDisplay';
 import ArchitectureLogForm from './ArchitectureLog';
+import { PERSONA_DATA } from '../constants';
 
 interface DashboardProps {
   state: AppState;
@@ -26,6 +27,9 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
   const [gaps, setGaps] = useState<GapAnalysis[]>([]);
   const [interventions, setInterventions] = useState<StrategicIntervention[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const activePersonaId = state.activePersonaId || 'architect';
+  const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
 
   const areas = (Object.values(state.areas) as IntentionArea[]).filter(area => area.visible);
   const today = new Date().toISOString().split('T')[0];
@@ -61,7 +65,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
       }
     };
     runAudit();
-  }, [state.areas, state.futureSelfVision]);
+  }, [state.areas]);
 
   const handleLogArchitecture = async (
     logData: Omit<ArchitectureLog, 'id' | 'coherenceScore' | 'sentimentScore' | 'userId'>, 
@@ -106,22 +110,31 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
   return (
     <div className="space-y-12 sm:space-y-16 lg:space-y-24 animate-in fade-in duration-700">
       
-      {/* HEADER */}
+      {/* DYNAMIC PERSONA HEADER */}
       <header className="flex flex-col md:flex-row items-center md:items-start justify-between gap-10">
-        <div className="text-center md:text-left space-y-3 sm:space-y-5">
-          <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.85]">
-            {state.user?.name ? `HI, ${state.user.name.split(' ')[0].toUpperCase()}` : 'HELLO, ARCHITECT'}
-          </h2>
-          <div className="flex items-center justify-center md:justify-start space-x-6">
-            <div className="w-10 sm:w-16 h-[1.5px] bg-secondary-sage/40"></div>
-            <p className="text-[9px] sm:text-[11px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.5em]">Trajectory Protocol Active</p>
+        <div className="text-center md:text-left space-y-4 sm:space-y-6 flex-1">
+          <div className="space-y-2">
+            <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black uppercase tracking-tighter leading-[0.85]" style={{ color: activePersona.color }}>
+              {activePersona.tagline.toUpperCase()}
+            </h2>
+            <div className="flex items-center justify-center md:justify-start space-x-6">
+              <div className="w-10 sm:w-16 h-[1.5px]" style={{ backgroundColor: `${activePersona.color}40` }}></div>
+              <p className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.5em]" style={{ color: `${activePersona.color}90` }}>{activePersona.name} Active</p>
+            </div>
+          </div>
+          
+          <div className="bg-white/50 dark:bg-stone-dark/40 border-l-4 p-8 rounded-r-3xl shadow-sm" style={{ borderColor: activePersona.color }}>
+            <p className="text-lg sm:text-2xl font-accent italic leading-relaxed text-text-sage dark:text-stone-light">
+              "{activePersona.daily_prompt}"
+            </p>
           </div>
         </div>
         
-        <div className="w-full md:w-auto">
+        <div className="w-full md:w-auto shrink-0">
           <button 
             onClick={() => setShowLogForm(!showLogForm)} 
-            className="w-full sm:w-auto bg-[#2E332E] dark:bg-stone-light dark:text-text-sage text-white px-10 sm:px-16 py-6 sm:py-8 rounded-full shadow-xl transition-all font-black text-[11px] sm:text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center space-x-5"
+            className="w-full sm:w-auto text-white px-10 sm:px-16 py-6 sm:py-8 rounded-full shadow-xl transition-all font-black text-[11px] sm:text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center space-x-5"
+            style={{ backgroundColor: activePersona.color }}
           >
              <span className="opacity-40">{showLogForm ? 'X' : '+'}</span>
              <span>{showLogForm ? 'CLOSE AUDIT' : 'NEW AUDIT'}</span>
@@ -189,7 +202,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                              <div className="flex justify-between items-start mb-6">
                                 <div className="flex items-center gap-2">
                                   <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/40 dark:text-stone-light/30">{goal.label}</p>
-                                  <MinimalIcon icon="info" size={8} color="text-accent-sage/20" title={`Physical goal: Target of ${goal.target} ${goal.unit}.`} />
+                                  <MinimalIcon icon="info" size={8} color="text-accent-sage/20" title={`Goal Target: ${goal.target} ${goal.unit}.`} />
                                 </div>
                                 {goal.isHighImpact && <span className="text-accent-coral text-xs" title="High leverage priority goal.">★</span>}
                              </div>
@@ -214,7 +227,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         <div className="bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[48px] border border-secondary-sage/30 shadow-sm overflow-hidden">
           <div className="flex items-center gap-2 mb-12">
             <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em]">Trajectory Dist.</h3>
-            <MinimalIcon icon="info" size={10} color="text-accent-sage/20" title="The current weight of alignment across your active dimensions." />
+            <MinimalIcon icon="info" size={10} color="text-accent-sage/20" title="Alignment weights across active dimensions." />
           </div>
           <div className="h-[300px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -232,7 +245,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         <div className="bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[48px] border border-secondary-sage/30 shadow-sm overflow-hidden">
           <div className="flex items-center gap-2 mb-12">
             <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em]">Alignment Web</h3>
-            <MinimalIcon icon="info" size={10} color="text-accent-sage/20" title="A holistic visualization of life balance and dimensional maturity." />
+            <MinimalIcon icon="info" size={10} color="text-accent-sage/20" title="Holistic visualization of dimensional maturity." />
           </div>
           <div className="h-[300px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">

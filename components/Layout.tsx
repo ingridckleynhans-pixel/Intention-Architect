@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { IntentionArea, UserProfile, CategoryId } from '../types';
 import MinimalIcon from './MinimalIcon';
+import { PERSONA_DATA } from '../constants';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -9,6 +10,8 @@ interface LayoutProps {
   onNavigate: (id: string) => void;
   areas: Record<string, IntentionArea>;
   user: UserProfile | null;
+  activePersonaId: string;
+  onSetPersona: (id: string) => void;
   onSignOut: () => void;
   unreadNotifications?: number;
   onOpenNotifications?: () => void;
@@ -22,6 +25,8 @@ const Layout: React.FC<LayoutProps> = ({
   onNavigate, 
   areas, 
   user, 
+  activePersonaId,
+  onSetPersona,
   onSignOut,
   unreadNotifications = 0,
   onOpenNotifications,
@@ -29,8 +34,10 @@ const Layout: React.FC<LayoutProps> = ({
   onToggleDarkMode
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showMindsetMenu, setShowMindsetMenu] = useState(false);
   
   const coreDimensions = (Object.values(areas) as IntentionArea[]).filter(area => area.visible);
+  const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const handleNavigation = (id: string) => {
@@ -49,7 +56,7 @@ const Layout: React.FC<LayoutProps> = ({
   const strategicNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', tip: 'Performance Overview' },
     { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', tip: 'Abundance Archiving' },
-    { id: 'future-self', label: 'Future Self Tracker', icon: 'futureself', tip: 'Identity Architecture' }
+    { id: 'future-self', label: 'Future Self Tracker', icon: 'star', tip: 'Identity Architecture' }
   ];
 
   const foundationNavItems = [
@@ -86,6 +93,39 @@ const Layout: React.FC<LayoutProps> = ({
            </div>
         </div>
 
+        {/* Mindset Switcher (Internal Logic) */}
+        <div className="px-6 pb-6">
+          <div className="relative">
+            <button 
+              onClick={() => setShowMindsetMenu(!showMindsetMenu)}
+              className="w-full flex items-center justify-between px-5 py-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 hover:border-accent-sage transition-all group"
+            >
+              <div className="flex items-center space-x-3">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: activePersona.color }}></div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-text-sage dark:text-stone-light">Lens: {activePersona.id}</span>
+              </div>
+              <MinimalIcon icon="info" size={14} color="text-text-sage/30" />
+            </button>
+            {showMindsetMenu && (
+              <div className="absolute top-full left-0 w-full mt-2 bg-white dark:bg-stone-dark border border-secondary-sage/40 dark:border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                {PERSONA_DATA.map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => { onSetPersona(p.id); setShowMindsetMenu(false); }}
+                    className={`w-full flex items-center space-x-3 px-5 py-4 text-left hover:bg-primary-sage dark:hover:bg-white/5 transition-all ${activePersonaId === p.id ? 'bg-accent-sage/5' : ''}`}
+                  >
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color }}></div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-text-sage dark:text-stone-light">{p.name}</p>
+                      <p className="text-[8px] font-bold text-text-sage/40 uppercase truncate">{p.tagline}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="flex-1 overflow-y-auto px-6 custom-scrollbar space-y-10 pb-6">
           <nav className="space-y-1">
             {strategicNavItems.map((item) => {
@@ -102,14 +142,16 @@ const Layout: React.FC<LayoutProps> = ({
                 >
                   <div className="flex items-center space-x-4 min-w-0">
                     <div className={isVisionary ? 'animate-gold-glow p-0.5 rounded-md' : ''}>
-                      <MinimalIcon icon={item.icon} size={18} color={isVisionary ? "text-[var(--accent-gold)]" : undefined} title={item.tip} />
+                      <MinimalIcon 
+                        icon={item.icon} 
+                        size={18} 
+                        color={isVisionary ? "text-[var(--accent-gold)]" : undefined} 
+                        title={item.tip} 
+                      />
                     </div>
                     <span className={`text-[12px] font-bold tracking-tight truncate ${isActive ? 'text-text-sage dark:text-white' : 'text-text-sage/40 dark:text-stone-light/40 group-hover:text-text-sage dark:group-hover:text-stone-light'}`}>
                       {item.label}
                     </span>
-                  </div>
-                  <div className="opacity-0 group-hover:opacity-40 transition-opacity">
-                    <MinimalIcon icon="info" size={10} color="text-accent-sage/40" title={item.tip} />
                   </div>
                 </button>
               );
@@ -122,26 +164,47 @@ const Layout: React.FC<LayoutProps> = ({
               {coreDimensions.map((area) => {
                 const isActive = activeId === area.id;
                 const isSpiritual = area.id === CategoryId.SPIRITUAL;
+                const isCareer = area.id === CategoryId.CAREER;
+                
                 return (
-                  <button
-                    key={area.id}
-                    onClick={() => handleNavigation(area.id)}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
-                      isActive ? 'bg-accent-sage/10 dark:bg-accent-sage/20 border border-accent-sage/20 dark:border-accent-sage/40' : 'hover:bg-stone-50 dark:hover:bg-white/5'
-                    }`}
-                  >
-                    <div className="flex items-center space-x-4 min-w-0">
-                      <MinimalIcon 
-                        icon={area.icon} 
-                        size={18} 
-                        color={isSpiritual ? 'text-[var(--accent-gold)]' : undefined} 
-                        title={`Dimension: ${area.title}`} 
-                      />
-                      <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage dark:text-white' : 'text-text-sage/40 dark:text-stone-light/40 group-hover:text-text-sage dark:group-hover:text-stone-light'}`}>
-                        {area.title}
-                      </span>
-                    </div>
-                  </button>
+                  <div key={area.id} className="space-y-1">
+                    <button
+                      onClick={() => handleNavigation(area.id)}
+                      className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
+                        isActive ? 'bg-accent-sage/10 dark:bg-accent-sage/20 border border-accent-sage/20 dark:border-accent-sage/40' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-4 min-w-0">
+                        <MinimalIcon 
+                          icon={area.icon} 
+                          size={18} 
+                          color={isSpiritual ? 'text-[var(--accent-gold)]' : undefined} 
+                          title={`Dimension: ${area.title}`} 
+                        />
+                        <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage dark:text-white' : 'text-text-sage/40 dark:text-stone-light/40 group-hover:text-text-sage dark:group-hover:text-stone-light'}`}>
+                          {area.title}
+                        </span>
+                      </div>
+                      {isCareer && area.careerEntities && area.careerEntities.length > 0 && (
+                        <div className="w-1.5 h-1.5 rounded-full bg-accent-sage/40 group-hover:bg-accent-sage"></div>
+                      )}
+                    </button>
+                    
+                    {/* Nested Career Entities */}
+                    {isCareer && (isActive || activeId.includes('entity-')) && area.careerEntities && area.careerEntities.length > 0 && (
+                      <div className="pl-14 space-y-1 animate-in slide-in-from-left-2 duration-300">
+                        {area.careerEntities.map(entity => (
+                          <button
+                            key={entity.id}
+                            onClick={() => handleNavigation(area.id)}
+                            className="w-full text-left px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-text-sage/40 hover:text-accent-sage transition-colors truncate"
+                          >
+                            • {entity.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </nav>

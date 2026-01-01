@@ -32,6 +32,8 @@ const App: React.FC = () => {
       areaVisions: {}
     };
 
+    const initialPersona = localStorage.getItem('active-persona') || 'architect';
+
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -60,7 +62,8 @@ const App: React.FC = () => {
           notificationSettings: {
             ...defaultNotificationSettings,
             ...(parsed.notificationSettings || {})
-          }
+          },
+          activePersonaId: parsed.activePersonaId || initialPersona
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -74,12 +77,17 @@ const App: React.FC = () => {
       futureSelfVision: defaultVision,
       futureSelfLetters: [],
       lastUpdated: new Date().toISOString(),
-      notificationSettings: defaultNotificationSettings
+      notificationSettings: defaultNotificationSettings,
+      activePersonaId: initialPersona
     };
   });
 
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('active-persona', state.activePersonaId);
+  }, [state.activePersonaId]);
 
   useEffect(() => {
     const checkSystems = () => {
@@ -347,6 +355,10 @@ const App: React.FC = () => {
     }));
   };
 
+  const handleSetPersona = (id: string) => {
+    setState(prev => ({ ...prev, activePersonaId: id }));
+  };
+
   if (!state.user) return <ProfileSetup onComplete={handleProfileComplete} />;
   if (!state.user.isVerified) return <VerificationScreen email={state.user.email || ''} onVerify={handleVerify} onSignOut={handleSignOut} />;
 
@@ -359,6 +371,8 @@ const App: React.FC = () => {
       onNavigate={setActiveView} 
       areas={state.areas} 
       user={state.user} 
+      activePersonaId={state.activePersonaId}
+      onSetPersona={handleSetPersona}
       onSignOut={handleSignOut}
       unreadNotifications={unreadCount} 
       onOpenNotifications={() => setShowNotifications(true)}

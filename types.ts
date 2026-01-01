@@ -159,6 +159,7 @@ export interface AppState {
   futureSelfLetters: FutureSelfLetter[];
   lastUpdated: string;
   notificationSettings: NotificationSettings;
+  activePersonaId: string;
 }
 
 export interface IntentionArea {
