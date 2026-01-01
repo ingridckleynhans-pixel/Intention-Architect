@@ -105,7 +105,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
 
   return (
     <div className="space-y-12 sm:space-y-16 lg:space-y-24 animate-in fade-in duration-700">
-      {/* HEADER: Responsive Typography */}
+      {/* HEADER: Responsive Typography for professional mobile view */}
       <header className="flex flex-col md:flex-row items-center md:items-start justify-between gap-10">
         <div className="text-center md:text-left space-y-3 sm:space-y-5">
           <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.85]">
@@ -202,7 +202,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         </section>
       )}
 
-      {/* ANALYTICS GRID */}
+      {/* ANALYTICS GRID: Adjusted for mobile stacking */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
         <div className="bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[48px] border border-secondary-sage/30 shadow-sm overflow-hidden">
           <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em] mb-12">Trajectory Dist.</h3>

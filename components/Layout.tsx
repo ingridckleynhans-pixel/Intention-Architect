@@ -67,14 +67,14 @@ const Layout: React.FC<LayoutProps> = ({
 
   const userInitial = user?.name?.charAt(0).toUpperCase() || 'A';
 
-  // High-Frequency Strategic Items
+  // High-Frequency Strategic Items (Locked at top)
   const strategicNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', description: 'Overall Progress & Alignment Overview.' },
     { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', description: 'Wins & Abundance Vault.' },
     { id: 'future-self', label: 'Future Self Tracker', icon: 'futureself', description: 'Identity evolution & long-term vision.' }
   ];
 
-  // Foundation Utility Items (Now anchored at the bottom)
+  // Foundation Utility Items (Locked at bottom of scroll area)
   const foundationNavItems = [
     { id: 'notifications', label: 'Notifications', icon: 'info', description: 'System alerts and coaching tips.' },
     { id: 'profile', label: 'Identity Profile', icon: 'bolt', description: 'Calibrate your identity anchors.' },
@@ -83,7 +83,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className={`flex h-screen overflow-hidden transition-colors duration-500 relative ${isDarkMode ? 'bg-[#121412]' : 'bg-[#F8F9F8]'}`}>
-      {/* Mobile Backdrop Overlay */}
+      {/* Mobile Backdrop Overlay with professional blur */}
       {isSidebarOpen && (
         <div 
           className="fixed inset-0 bg-text-sage/40 backdrop-blur-md z-40 lg:hidden animate-in fade-in duration-300"
@@ -113,7 +113,7 @@ const Layout: React.FC<LayoutProps> = ({
         {/* Scrollable Nav Section */}
         <div className="flex-1 overflow-y-auto px-6 custom-scrollbar space-y-10 pb-6">
           <nav className="space-y-1">
-            {strategicNavItems.map((item, index) => {
+            {strategicNavItems.map((item) => {
               const isFutureSelf = item.id === 'future-self';
               const isActive = activeId === item.id;
               return (
@@ -160,7 +160,7 @@ const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        {/* Foundations Group (Bottom of the List) */}
+        {/* Foundations Group (Bottom of the List - Anchored Utility) */}
         <div className="px-6 py-4 border-t border-secondary-sage/10 dark:border-white/5 bg-white/50 dark:bg-[#1A1C1A]/50">
            <nav className="space-y-1">
             {foundationNavItems.map((item) => {
@@ -171,7 +171,7 @@ const Layout: React.FC<LayoutProps> = ({
                   key={item.id}
                   onClick={() => handleNavigation(item.id)}
                   className={`w-full flex items-center space-x-4 px-5 py-3 rounded-2xl transition-all duration-300 group ${
-                    isActive ? 'bg-secondary-sage/10 dark:bg-white/5' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                    isActive ? 'bg-secondary-sage/10 dark:bg-white/5 shadow-sm' : 'hover:bg-stone-50 dark:hover:bg-white/5'
                   }`}
                 >
                   <div className="relative">
@@ -192,7 +192,7 @@ const Layout: React.FC<LayoutProps> = ({
           </nav>
         </div>
 
-        {/* Static Footer (User + Sign Out) */}
+        {/* Fixed Sidebar Footer (User Identity + Sign Out) */}
         <div className="p-8 border-t border-secondary-sage/10 dark:border-white/5 bg-white dark:bg-[#1A1C1A]">
           <div className="flex items-center justify-between mb-6">
             <button onClick={() => handleNavigation('profile')} className="flex items-center space-x-3 text-left group">
@@ -219,7 +219,7 @@ const Layout: React.FC<LayoutProps> = ({
 
       {/* Main Content Hub */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        {/* Mobile Header Bar */}
+        {/* Mobile Header Bar - clean and responsive */}
         <header className="h-16 flex items-center justify-between px-6 lg:hidden bg-white/80 dark:bg-[#1A1C1A]/80 backdrop-blur-xl border-b border-secondary-sage/10 dark:border-white/5 shrink-0 z-30">
           <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors">
             <MinimalIcon icon="menu" size={24} />
