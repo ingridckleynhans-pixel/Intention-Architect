@@ -12,14 +12,14 @@
             theme: {
                 extend: {
                     colors: {
-                        'primary-sage': '#F8F9F8',
+                        'primary-sage': 'var(--bg-primary-sage)',
                         'secondary-sage': '#D1DCCF',
-                        'accent-sage': '#7B8C7E',
-                        'accent-coral': '#E76F51',
-                        'accent-gold': '#D4AF37',
+                        'accent-sage': 'var(--accent-sage)',
+                        'accent-coral': 'var(--deep-coral)',
+                        'accent-gold': 'var(--accent-gold)',
                         'text-sage': '#3A413A',
                         'stone-light': '#E5E7E5',
-                        'stone-dark': '#2A2C2A',
+                        'stone-dark': 'var(--bg-stone-dark)',
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -47,48 +47,65 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --accent-sage: #7B8C7E;
+            --accent-gold: #D4AF37;
+            --deep-coral: #E76F51;
+            --bg-primary-sage: #F4F7F5;
+            --bg-stone-dark: #1A1C1A;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #F8F9F8;
+            background-color: var(--bg-primary-sage);
             color: #3A413A;
             transition: background-color 0.3s ease;
         }
+
         .font-header {
             font-family: 'Montserrat', sans-serif;
             letter-spacing: 0.05em;
         }
+
         .font-accent {
             font-family: 'Quicksand', sans-serif;
         }
+
+        /* Icon Glow Protocol */
+        .icon-visionary {
+            filter: drop-shadow(0 0 5px rgba(212, 175, 55, 0.4));
+            stroke: var(--accent-gold);
+        }
+
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #F8F9F8;
+            background: var(--bg-primary-sage);
         }
         ::-webkit-scrollbar-thumb {
             background: #D1DCCF;
             border-radius: 10px;
         }
         .dark body {
-            background-color: #1a1c1a;
+            background-color: var(--bg-stone-dark);
             color: #F8F9F8;
         }
-        /* Refined scrollbar for dark mode */
         .dark ::-webkit-scrollbar-track {
-            background: #1a1c1a;
+            background: var(--bg-stone-dark);
         }
         .dark ::-webkit-scrollbar-thumb {
             background: #3A413A;
         }
+
         /* Custom range input styling */
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
             height: 24px;
             width: 24px;
             border-radius: 50%;
-            background: #7B8C7E;
+            background: var(--accent-sage);
             cursor: pointer;
             border: 3px solid white;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
@@ -100,10 +117,10 @@
         }
         .dark input[type=range]::-webkit-slider-thumb {
             background: #D1DCCF;
-            border-color: #2A2C2A;
+            border-color: var(--bg-stone-dark);
         }
         .blueprint-grid {
-            background-image: radial-gradient(circle, #7B8C7E 0.5px, transparent 0.5px);
+            background-image: radial-gradient(circle, var(--accent-sage) 0.5px, transparent 0.5px);
             background-size: 16px 16px;
         }
         .gold-gradient-bg {

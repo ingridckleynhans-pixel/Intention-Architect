@@ -371,9 +371,9 @@ const createImmediateItems = (): IntentionItem[] => [
 
 const createDefaultCareerEntities = (): CareerEntity[] => [
   { 
-    id: 'default-job', 
-    name: 'Primary Career', 
-    type: 'Employment', 
+    id: 'business-a', 
+    name: 'Business A', 
+    type: 'Business', 
     isPriority: true,
     metrics: { 
       alignmentScore: 50, 
@@ -381,8 +381,8 @@ const createDefaultCareerEntities = (): CareerEntity[] => [
     }
   },
   { 
-    id: 'default-venture', 
-    name: 'Legacy Venture', 
+    id: 'business-b', 
+    name: 'Business B', 
     type: 'Business', 
     isPriority: false,
     metrics: { 
