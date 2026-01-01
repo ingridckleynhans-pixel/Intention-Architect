@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { IntentionArea, UserProfile, CategoryId } from '../types';
 import MinimalIcon from './MinimalIcon';
 import { PERSONA_DATA } from '../constants';
+import LensSelectionScreen from './LensSelectionScreen';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -34,7 +35,7 @@ const Layout: React.FC<LayoutProps> = ({
   onToggleDarkMode
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [showMindsetMenu, setShowMindsetMenu] = useState(false);
+  const [showMindsetSelector, setShowMindsetSelector] = useState(false);
   
   const coreDimensions = (Object.values(areas) as IntentionArea[]).filter(area => area.visible);
   const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
@@ -55,6 +56,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   const strategicNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', tip: 'Performance Overview' },
+    { id: 'coherence-map', label: 'Coherence Map', icon: 'calendar', tip: 'Continuity Ledger' },
     { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', tip: 'Abundance Archiving' },
     { id: 'future-self', label: 'Future Self Tracker', icon: 'star', tip: 'Identity Architecture' }
   ];
@@ -67,6 +69,15 @@ const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className={`flex h-screen overflow-hidden transition-colors duration-500 relative ${isDarkMode ? 'bg-stone-dark' : 'bg-primary-sage'}`}>
+      
+      {showMindsetSelector && (
+        <LensSelectionScreen 
+          activePersonaId={activePersonaId} 
+          onSelect={(id) => { onSetPersona(id); setShowMindsetSelector(false); }}
+          onClose={() => setShowMindsetSelector(false)}
+        />
+      )}
+
       {/* Mobile Backdrop Overlay */}
       {isSidebarOpen && (
         <div 
@@ -93,37 +104,18 @@ const Layout: React.FC<LayoutProps> = ({
            </div>
         </div>
 
-        {/* Mindset Switcher (Internal Logic) */}
+        {/* Mindset Switcher Trigger */}
         <div className="px-6 pb-6">
-          <div className="relative">
-            <button 
-              onClick={() => setShowMindsetMenu(!showMindsetMenu)}
-              className="w-full flex items-center justify-between px-5 py-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 hover:border-accent-sage transition-all group"
-            >
-              <div className="flex items-center space-x-3">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: activePersona.color }}></div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-text-sage dark:text-stone-light">Lens: {activePersona.id}</span>
-              </div>
-              <MinimalIcon icon="info" size={14} color="text-text-sage/30" />
-            </button>
-            {showMindsetMenu && (
-              <div className="absolute top-full left-0 w-full mt-2 bg-white dark:bg-stone-dark border border-secondary-sage/40 dark:border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                {PERSONA_DATA.map(p => (
-                  <button
-                    key={p.id}
-                    onClick={() => { onSetPersona(p.id); setShowMindsetMenu(false); }}
-                    className={`w-full flex items-center space-x-3 px-5 py-4 text-left hover:bg-primary-sage dark:hover:bg-white/5 transition-all ${activePersonaId === p.id ? 'bg-accent-sage/5' : ''}`}
-                  >
-                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color }}></div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-text-sage dark:text-stone-light">{p.name}</p>
-                      <p className="text-[8px] font-bold text-text-sage/40 uppercase truncate">{p.tagline}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <button 
+            onClick={() => setShowMindsetSelector(true)}
+            className="w-full flex items-center justify-between px-5 py-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 hover:border-accent-sage transition-all group"
+          >
+            <div className="flex items-center space-x-3">
+              <div className="w-3 h-3 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-text-sage dark:text-stone-light">Lens: {activePersona.id}</span>
+            </div>
+            <MinimalIcon icon="info" size={14} color="text-text-sage/30" />
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 custom-scrollbar space-y-10 pb-6">
@@ -271,9 +263,9 @@ const Layout: React.FC<LayoutProps> = ({
           <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors">
             <MinimalIcon icon="menu" size={24} />
           </button>
-          <div className="flex flex-col items-center">
-            <h2 className="text-[10px] font-header font-black uppercase tracking-[0.5em] text-accent-sage leading-none mb-1">Architect</h2>
-            <p className="text-[7px] font-black uppercase text-text-sage/30 tracking-widest">Active Horizon</p>
+          <div className="flex items-center space-x-3">
+             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: activePersona.color }}></div>
+             <h2 className="text-[10px] font-header font-black uppercase tracking-[0.5em] text-accent-sage leading-none mb-1">Architect</h2>
           </div>
           <div className="w-8"></div>
         </header>

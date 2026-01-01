@@ -13,22 +13,40 @@ export const PERSONA_DATA = [
     id: "architect",
     name: "The Master Architect",
     tagline: "Build the Foundation",
+    description: "Focused on structural integrity and the sequential layering of daily habits. This lens views growth as a brick-by-brick construction project.",
+    bestUsedWhen: "You feel disorganized or need to stabilize your fundamental routines and core systems.",
+    commitment: "I commit to the structural integrity of my daily growth, honoring the brick-by-brick process of evolution.",
+    intro_message: "Foundation Calibrated.",
+    first_voice_script: "Blueprint accessed. I am the Master Architect. I am here to ensure your foundation is unshakeable. What brick shall we lay today?",
     daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
-    color: "#7B8C7E"
+    color: "#7B8C7E",
+    vocal_profile: { pitch: 0.9, rate: 1.0, gender: 'male', keywords: ['british', 'google', 'neural'] }
   },
   {
     id: "visionary",
     name: "The Evolved Visionary",
     tagline: "See the Horizon",
+    description: "Focused on temporal collapse and the embodiment of your Future Self identity. This lens targets the integration of Immediate, Emergent, and Legacy horizons.",
+    bestUsedWhen: "You are ready for rapid expansion and need to anchor your daily actions in your ultimate identity.",
+    commitment: "I commit to the collapse of time and the total embodiment of my highest self in the present moment.",
+    intro_message: "Horizon Unified.",
+    first_voice_script: "Temporal horizons aligned. I am the Evolved Visionary. I see the version of you that already exists in the ultimate timeline. Let us collapse the distance. What is your vision?",
     daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
-    color: "#D4AF37"
+    color: "#D4AF37",
+    vocal_profile: { pitch: 1.1, rate: 1.0, gender: 'female', keywords: ['expressive', 'warm', 'neural', 'google'] }
   },
   {
     id: "guardian",
     name: "The Presence Guardian",
     tagline: "Protect the Intent",
+    description: "Focused on energetic protection and the removal of non-essential friction. This lens prioritizes essence and clarity over pure volume.",
+    bestUsedWhen: "You feel overwhelmed by external noise and need to return to your core intentional frequency.",
+    commitment: "I commit to the protection of my essence and the radical removal of all friction that delays my true growth.",
+    intro_message: "Presence Secured.",
+    first_voice_script: "Essence secured. I am the Presence Guardian. I protect the sanctuary of your intent. Let us remove the noise and find the silence. What feels non-essential today?",
     daily_prompt: "What can you remove from your day to create more space for your true growth?",
-    color: "#E76F51"
+    color: "#E76F51",
+    vocal_profile: { pitch: 0.8, rate: 1.0, gender: 'female', keywords: ['calm', 'soft', 'natural', 'neural'] }
   }
 ];
 

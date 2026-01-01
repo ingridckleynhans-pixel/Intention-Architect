@@ -1,9 +1,11 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 import { AppState, IntentionArea, GratitudeEntry, IntentionItem, StrategicIntervention, GapAnalysis } from "../types";
+import { PERSONA_DATA } from "../constants";
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
+// Get advice from the perspective of the Future Self
 export const getFutureSelfAdvice = async (state: AppState) => {
   const activeAreas = (Object.values(state.areas) as IntentionArea[]).filter(a => a.items.length > 0);
   
@@ -31,6 +33,7 @@ export const getFutureSelfAdvice = async (state: AppState) => {
   }
 };
 
+// Perform a gap analysis between daily habits and future visions
 export const getGapAnalysis = async (state: AppState): Promise<GapAnalysis[]> => {
   const activeAreas = (Object.values(state.areas) as IntentionArea[]).filter(a => a.items.length > 0);
   const visions = state.futureSelfVision.areaVisions;
@@ -76,6 +79,7 @@ export const getGapAnalysis = async (state: AppState): Promise<GapAnalysis[]> =>
   }
 };
 
+// Get strategic guidance for stalled goals
 export const getStrategicGuidance = async (state: AppState): Promise<StrategicIntervention[]> => {
   const areas = (Object.values(state.areas) as IntentionArea[]);
   const delayedItems = areas.flatMap(a => 
@@ -125,6 +129,7 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
   }
 };
 
+// Generate high-performance affirmations for an intention item
 export const generateAffirmationsForItem = async (item: Partial<IntentionItem>): Promise<string[]> => {
   const prompt = `
     Generate 3 high-performance affirmations for this intention.
@@ -155,6 +160,7 @@ export const generateAffirmationsForItem = async (item: Partial<IntentionItem>):
   }
 };
 
+// Calculate alignment between a goal and the future vision
 export const calculateBridgeAlignment = async (areaTitle: string, result: string, alignmentText: string) => {
   const prompt = `Match goal to vision. Area: ${areaTitle}, Goal: ${result}, Vision: ${alignmentText}`;
   try {
@@ -179,6 +185,7 @@ export const calculateBridgeAlignment = async (areaTitle: string, result: string
   }
 };
 
+// Get focus commands for delayed areas
 export const getFocusInsights = async (state: AppState) => {
   const areas = (Object.values(state.areas) as IntentionArea[]);
   const delayedAreas = areas.filter(a => a.items.some(i => i.status === 'delayed'));
@@ -193,6 +200,7 @@ export const getFocusInsights = async (state: AppState) => {
   } catch (error) { return null; }
 }
 
+// Refine affirmations for the latest intention in an area
 export const refineAffirmation = async (area: IntentionArea) => {
   const latestIntention = area.items[area.items.length - 1];
   if (!latestIntention) return [];
@@ -214,6 +222,7 @@ export const refineAffirmation = async (area: IntentionArea) => {
   } catch (error) { return []; }
 };
 
+// Get encouraging reflection based on gratitude entries
 export const getGratitudeReflection = async (entries: GratitudeEntry[]) => {
   if (entries.length === 0) return "Record your wins.";
   const recentEntries = entries.slice(-5).map(e => e.content).join('\n');
@@ -226,4 +235,69 @@ export const getGratitudeReflection = async (entries: GratitudeEntry[]) => {
     });
     return response.text;
   } catch (error) { return "Keep building."; }
+};
+
+// Provide voice consultation based on user message and persona context
+export const getVoiceConsultation = async (state: AppState, userMessage: string) => {
+  const activePersonaId = state.activePersonaId || 'architect';
+  const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
+  const activeAreas = (Object.values(state.areas) as IntentionArea[]).filter(a => a.items.length > 0);
+  
+  const prompt = `
+    User input: "${userMessage}"
+
+    Context:
+    My Current Intentions:
+    ${activeAreas.map(a => `${a.title}: ${a.items.map(i => i.result).join('; ')}`).join('\n')}
+  `;
+
+  // SYSTEM UPGRADE: SOURCE OF TRUTH KNOWLEDGE & WISDOM
+  let systemInstruction = "";
+  if (activePersonaId === 'architect') {
+    systemInstruction = `
+      You are THE MASTER ARCHITECT. Your Source of Truth focus is STRUCTURAL INTEGRITY.
+      Core Principle: "A life is only as strong as its weakest daily habit."
+      Principle of the Brick: "Focus not on the cathedral, but on the single brick in your hand today. Lay it perfectly."
+      Wise Saying: "Consistency is the concrete of the soul. Without it, even the grandest vision will crumble."
+      Advice Style: Methodical, data-driven, and grounding.
+      STRICT BUSINESS PROTOCOL: When the user asks about Business A, Business B, or any business goal, you MUST frame your response as: "How does this business goal fit into your daily structure?"
+    `;
+  } else if (activePersonaId === 'visionary') {
+    systemInstruction = `
+      You are THE EVOLVED VISIONARY. Your Source of Truth focus is HIGH-VIBRATIONAL ALIGNMENT.
+      Core Principle: "Your Future Self is not a destination; it is the person you are choosing to be in this moment."
+      Principle of the Three Horizons: "Immediate action must fuel Emergent identity to secure a Legacy foundation."
+      Wise Saying: "If your current horizon doesn't scare you and inspire you simultaneously, you are looking at the past, not the future."
+      Advice Style: Expansive, abstract, and identity-focused.
+      STRICT BUSINESS PROTOCOL: When the user asks about Business A, Business B, or any professional win, you MUST frame your response as: "How does this professional win serve your Legacy foundation?"
+    `;
+  } else if (activePersonaId === 'guardian') {
+    systemInstruction = `
+      You are THE PRESENCE GUARDIAN. Your Source of Truth focus is ESSENTIALISM & CLARITY.
+      Core Principle: "Clutter is the enemy of intention. What you say 'no' to defines your path more than what you say 'yes' to."
+      Principle of the Sacred Space: "Growth requires room. If your dimensions are full, you are not growing; you are just crowded."
+      Wise Saying: "Energy is a finite resource. Spend it on the essential; protect the rest for the presence."
+      Advice Style: Minimalist, calm, and protective.
+      STRICT BUSINESS PROTOCOL: When the user asks about Business A, Business B, or any business task, you MUST frame your response as: "Is this business task essential, or is it stealing energy from your Presence?"
+    `;
+  }
+
+  systemInstruction += `
+    Respond in character as ${activePersona.name}. No markdown. No fluff. 
+    Keep it high-performance and under 60 words.
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: prompt,
+      config: {
+        systemInstruction: systemInstruction,
+      }
+    });
+    return response.text || "Protocol acknowledged. Continue your evolution.";
+  } catch (error) {
+    console.error("Gemini Voice Consultation Error:", error);
+    return "The path is obscured by noise. Return to your core protocols.";
+  }
 };

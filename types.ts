@@ -161,6 +161,8 @@ export interface AppState {
   notificationSettings: NotificationSettings;
   activePersonaId: string;
   alignmentStreak: number;
+  coherentDates: string[];
+  voiceIntroductionsSeen: string[];
 }
 
 export interface IntentionArea {

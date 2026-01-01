@@ -7,6 +7,7 @@ import IntentionForm from './components/IntentionForm';
 import GratitudeJournal from './components/GratitudeJournal';
 import AreaSettings from './components/AreaSettings';
 import FutureSelfTracker from './components/FutureSelfTracker';
+import ConsistencyCalendar from './components/ConsistencyCalendar';
 import ProfileSetup from './components/ProfileSetup';
 import ProfileEdit from './components/ProfileEdit';
 import VerificationScreen from './components/VerificationScreen';
@@ -64,7 +65,9 @@ const App: React.FC = () => {
             ...(parsed.notificationSettings || {})
           },
           activePersonaId: parsed.activePersonaId || initialPersona,
-          alignmentStreak: parsed.alignmentStreak || 0
+          alignmentStreak: parsed.alignmentStreak || 0,
+          coherentDates: parsed.coherentDates || [],
+          voiceIntroductionsSeen: parsed.voiceIntroductionsSeen || []
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -80,7 +83,9 @@ const App: React.FC = () => {
       lastUpdated: new Date().toISOString(),
       notificationSettings: defaultNotificationSettings,
       activePersonaId: initialPersona,
-      alignmentStreak: 0
+      alignmentStreak: 0,
+      coherentDates: [],
+      voiceIntroductionsSeen: []
     };
   });
 
@@ -362,7 +367,23 @@ const App: React.FC = () => {
   };
 
   const handleIncrementStreak = () => {
-    setState(prev => ({ ...prev, alignmentStreak: prev.alignmentStreak + 1 }));
+    const today = new Date().toISOString().split('T')[0];
+    setState(prev => {
+      const alreadyCoherent = prev.coherentDates.includes(today);
+      if (alreadyCoherent) return prev;
+      return { 
+        ...prev, 
+        alignmentStreak: prev.alignmentStreak + 1,
+        coherentDates: [...prev.coherentDates, today]
+      };
+    });
+  };
+
+  const handleMarkIntroSeen = (id: string) => {
+    setState(prev => ({
+      ...prev,
+      voiceIntroductionsSeen: [...new Set([...prev.voiceIntroductionsSeen, id])]
+    }));
   };
 
   if (!state.user) return <ProfileSetup onComplete={handleProfileComplete} />;
@@ -387,11 +408,13 @@ const App: React.FC = () => {
     >
       {showNotifications && <ArchitectInbox notifications={state.user.notifications || []} onRead={handleReadNotification} onNavigate={setActiveView} onClose={() => setShowNotifications(false)} />}
       {activeView === 'dashboard' ? (
-        <Dashboard state={state} onNavigate={setActiveView} onToggleDarkMode={toggleDarkMode} isDarkMode={darkMode} onSaveLog={handleSaveArchitectureLog} onBatchDailyCommit={handleBatchDailyCommit} onIntegrateIntervention={handleIntegrateIntervention} onIncrementStreak={handleIncrementStreak} />
+        <Dashboard state={state} onNavigate={setActiveView} onToggleDarkMode={toggleDarkMode} isDarkMode={darkMode} onSaveLog={handleSaveArchitectureLog} onBatchDailyCommit={handleBatchDailyCommit} onIntegrateIntervention={handleIntegrateIntervention} onIncrementStreak={handleIncrementStreak} onMarkIntroSeen={handleMarkIntroSeen} />
       ) : activeView === 'gratitude' ? (
         <GratitudeJournal entries={state.gratitudeEntries} onAddEntry={addGratitudeEntry} onUpdateEntry={(id, c, d, i) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.map(e => e.id === id ? { ...e, content: c, date: d, feelingIcon: i } : e) }))} onDeleteEntry={(id) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.filter(e => e.id !== id) }))} notificationSettings={state.notificationSettings} onUpdateNotificationSettings={updateNotificationSettings} />
       ) : activeView === 'future-self' ? (
         <FutureSelfTracker vision={state.futureSelfVision} onUpdateVision={updateVision} letters={state.futureSelfLetters} onAddLetter={addFutureSelfLetter} areas={state.areas} onAddIntention={handleAddIntention} />
+      ) : activeView === 'coherence-map' ? (
+        <ConsistencyCalendar coherentDates={state.coherentDates} areas={state.areas} alignmentStreak={state.alignmentStreak} />
       ) : activeView === 'settings' ? (
         <AreaSettings areas={state.areas} onUpdateArea={updateAreaPartial} onAddArea={addArea} onDeleteArea={deleteArea} />
       ) : activeView === 'profile' ? (
