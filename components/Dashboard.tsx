@@ -147,7 +147,10 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         <section className="space-y-10">
            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-secondary-sage/20 pb-8">
               <div className="flex items-center space-x-6">
-                 <h3 className="text-[10px] font-header font-black text-text-sage/30 uppercase tracking-[0.6em]">Empire Hub</h3>
+                 <div className="flex items-center gap-2">
+                    <h3 className="text-[10px] font-header font-black text-text-sage/30 uppercase tracking-[0.6em]">Empire Hub</h3>
+                    <MinimalIcon icon="info" size={10} color="text-accent-sage/30" title="The commercial and career architecture of your manifestations." />
+                 </div>
                  <div className="h-6 w-[1.5px] bg-secondary-sage/30"></div>
                  <p className="text-[11px] font-black text-accent-sage uppercase tracking-widest">{activeEntity?.name}</p>
               </div>
@@ -183,8 +186,11 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                         return (
                           <div key={goal.id} className="p-8 rounded-[40px] bg-primary-sage/40 dark:bg-white/5 border border-secondary-sage/30 shadow-sm transition-all hover:scale-[1.02]">
                              <div className="flex justify-between items-start mb-6">
-                                <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/30">{goal.label}</p>
-                                {goal.isHighImpact && <span className="text-accent-coral text-xs">★</span>}
+                                <div className="flex items-center gap-2">
+                                  <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/30">{goal.label}</p>
+                                  <MinimalIcon icon="info" size={8} color="text-accent-sage/20" title={`Physical goal: Target of ${goal.target} ${goal.unit}.`} />
+                                </div>
+                                {goal.isHighImpact && <span className="text-accent-coral text-xs" title="High leverage priority goal.">★</span>}
                              </div>
                              <div className="space-y-4">
                                 <span className="text-2xl font-black text-text-sage dark:text-stone-light">{goal.value}<span className="text-[10px] opacity-30 ml-2 uppercase tracking-widest">{goal.unit}</span></span>
@@ -205,7 +211,10 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
       {/* ANALYTICS GRID: Adjusted for mobile stacking */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
         <div className="bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[48px] border border-secondary-sage/30 shadow-sm overflow-hidden">
-          <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em] mb-12">Trajectory Dist.</h3>
+          <div className="flex items-center gap-2 mb-12">
+            <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em]">Trajectory Dist.</h3>
+            <MinimalIcon icon="info" size={10} color="text-accent-sage/20" title="The current weight of alignment across your active dimensions." />
+          </div>
           <div className="h-[300px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} layout="vertical" margin={{ left: -20, right: 20 }}>
@@ -220,7 +229,10 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
           </div>
         </div>
         <div className="bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[48px] border border-secondary-sage/30 shadow-sm overflow-hidden">
-          <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em] mb-12">Alignment Web</h3>
+          <div className="flex items-center gap-2 mb-12">
+            <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em]">Alignment Web</h3>
+            <MinimalIcon icon="info" size={10} color="text-accent-sage/20" title="A holistic visualization of life balance and dimensional maturity." />
+          </div>
           <div className="h-[300px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={chartData}>

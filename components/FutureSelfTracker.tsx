@@ -92,7 +92,10 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
              <MinimalIcon icon="futureself" size={32} color="text-accent-gold" title="Identity Architecture Icon: Symbolizes your higher, future self mastery." />
           </div>
           <h2 className="text-4xl sm:text-7xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-none mb-4">Future Self Tracker</h2>
-          <p className="text-accent-gold font-black uppercase tracking-[0.6em] text-[10px] sm:text-[12px] opacity-60">Mapping the Evolution of Your Higher Self</p>
+          <div className="flex items-center gap-2">
+            <p className="text-accent-gold font-black uppercase tracking-[0.6em] text-[10px] sm:text-[12px] opacity-60">Mapping the Evolution of Your Higher Self</p>
+            <MinimalIcon icon="info" size={10} color="text-accent-gold/30" title="Strategize your identity evolution across proximity, emerging, and ultimate horizons." />
+          </div>
         </div>
       </header>
 
@@ -145,6 +148,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                             <div className="flex items-center space-x-4">
                               <div className={`w-3 h-3 rounded-full bg-accent-gold ${horizon.id === 'ultimate' ? 'animate-pulse' : 'opacity-40'}`}></div>
                               <span className="text-[12px] font-black uppercase tracking-[0.3em] text-accent-gold">{horizon.title}</span>
+                              <MinimalIcon icon="info" size={10} color="text-accent-gold/40" title={`${horizon.title}: Targeted focus on your ${horizon.period} vision.`} />
                             </div>
                             <span className="text-[10px] font-bold text-text-sage/20 dark:text-stone-light/20 uppercase tracking-widest">{horizon.period}</span>
                           </div>
@@ -165,6 +169,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
                                    <div className="flex items-center space-x-3">
                                       <div className="w-1.5 h-[1px] bg-accent-gold/40"></div>
                                       <p className="text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em]">Protocol Pipeline</p>
+                                      <MinimalIcon icon="info" size={10} color="text-accent-gold/20" title="Active manifestations from your ledgers that are aligned with this vision." />
                                    </div>
                                    <button 
                                      onClick={() => {
@@ -240,9 +245,12 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
               <h3 className="text-5xl sm:text-8xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.9]">
                 The Life<br/>Architecture Map
               </h3>
-              <p className="text-[12px] sm:text-[14px] font-black text-accent-gold uppercase tracking-[0.6em] pt-6 opacity-70">
-                A Serialized View of Your Identity Evolution
-              </p>
+              <div className="flex items-center justify-center gap-3 pt-6">
+                <p className="text-[12px] sm:text-[14px] font-black text-accent-gold uppercase tracking-[0.6em] opacity-70">
+                  A Serialized View of Your Identity Evolution
+                </p>
+                <MinimalIcon icon="info" size={12} color="text-accent-gold/30" title="Collapses your dimensional visions into a single temporal timeline." />
+              </div>
            </div>
            
            <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 items-start relative pb-40">
@@ -346,7 +354,10 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = ({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 px-4">
             <div className="space-y-4">
               <h3 className="text-4xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">The Time Vault</h3>
-              <p className="text-[12px] font-black text-accent-gold uppercase tracking-[0.6em] opacity-60">Manifestations Sealed Across the Temporal Plane</p>
+              <div className="flex items-center gap-2">
+                <p className="text-[12px] font-black text-accent-gold uppercase tracking-[0.6em] opacity-60">Manifestations Sealed Across the Temporal Plane</p>
+                <MinimalIcon icon="info" size={10} color="text-accent-gold/30" title="Messages sealed in the present to be opened by your future self at a specific coordinate in time." />
+              </div>
             </div>
             <button 
               onClick={() => setShowWriteModal(true)}

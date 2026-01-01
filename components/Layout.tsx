@@ -49,11 +49,11 @@ const Layout: React.FC<LayoutProps> = ({
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
-  // Strict filter: Only show Career Path and other standard dimensions. Hide any legacy "Business A/B" areas.
+  // Refined Hierarchy Rule: Only show 'Core Dimensions'. Hide sub-components like Business entities.
   const visibleAreas = (Object.values(areas) as IntentionArea[]).filter(area => 
     area.visible && 
-    !area.id.toLowerCase().includes('businessa') && 
-    !area.id.toLowerCase().includes('businessb')
+    !area.id.toLowerCase().includes('business') && 
+    !area.id.toLowerCase().includes('custom-')
   );
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
@@ -73,13 +73,13 @@ const Layout: React.FC<LayoutProps> = ({
   const strategicNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', tip: 'Overview' },
     { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', tip: 'Abundance' },
-    { id: 'future-self', label: 'Future Self Tracker', icon: 'futureself', tip: 'Identity' }
+    { id: 'future-self', label: 'Future Self Tracker', icon: 'futureself', tip: 'Identity Architecture' }
   ];
 
   const foundationNavItems = [
-    { id: 'notifications', label: 'Notifications', icon: 'info', tip: 'Alerts' },
-    { id: 'profile', label: 'Identity Profile', icon: 'bolt', tip: 'Alignment' },
-    { id: 'settings', label: 'Area Settings', icon: 'settings', tip: 'Configure' }
+    { id: 'notifications', label: 'Notifications', icon: 'info', tip: 'Priority Alerts' },
+    { id: 'profile', label: 'Identity Profile', icon: 'bolt', tip: 'Core Alignment' },
+    { id: 'settings', label: 'Area Settings', icon: 'settings', tip: 'Dimension Config' }
   ];
 
   return (
@@ -114,7 +114,9 @@ const Layout: React.FC<LayoutProps> = ({
           <nav className="space-y-1">
             {strategicNavItems.map((item) => {
               const isActive = activeId === item.id;
-              const iconColor = ICON_COLOR_MAP[item.id] || 'text-accent-sage';
+              const isVisionary = item.id === 'future-self';
+              const iconColor = isVisionary ? 'text-accent-gold' : ICON_COLOR_MAP[item.id] || 'text-accent-sage';
+              
               return (
                 <button
                   key={item.id}
@@ -125,13 +127,15 @@ const Layout: React.FC<LayoutProps> = ({
                   }`}
                 >
                   <div className="flex items-center space-x-4 min-w-0">
-                    <MinimalIcon icon={item.icon} size={18} color={iconColor} title={item.tip} />
+                    <div className={isVisionary ? 'animate-gold-glow p-0.5 rounded-md' : ''}>
+                      <MinimalIcon icon={item.icon} size={18} color={iconColor} title={item.tip} />
+                    </div>
                     <span className={`text-[12px] font-bold tracking-tight truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
                       {item.label}
                     </span>
                   </div>
                   <div className="opacity-20 group-hover:opacity-60 transition-opacity">
-                    <MinimalIcon icon="info" size={10} color="inherit" title={item.tip} />
+                    <MinimalIcon icon="info" size={10} color="text-accent-sage/40" title={item.tip} />
                   </div>
                 </button>
               );
@@ -143,6 +147,7 @@ const Layout: React.FC<LayoutProps> = ({
             <nav className="space-y-1">
               {visibleAreas.map((area) => {
                 const isActive = activeId === area.id;
+                const isSpiritual = area.id === CategoryId.SPIRITUAL;
                 return (
                   <button
                     key={area.id}
@@ -153,13 +158,18 @@ const Layout: React.FC<LayoutProps> = ({
                     }`}
                   >
                     <div className="flex items-center space-x-4 min-w-0">
-                      <MinimalIcon icon={area.icon} size={18} color="text-accent-sage" title={area.title} />
+                      <MinimalIcon 
+                        icon={area.icon} 
+                        size={18} 
+                        color={isSpiritual ? 'text-accent-gold' : 'text-accent-sage'} 
+                        title={`Manifestation dimension: ${area.title}`} 
+                      />
                       <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
                         {area.title}
                       </span>
                     </div>
                     <div className="opacity-0 group-hover:opacity-40 transition-opacity">
-                      <MinimalIcon icon="info" size={10} color="inherit" title={`Manifestation dimension: ${area.title}`} />
+                      <MinimalIcon icon="info" size={10} color="text-accent-sage/40" title="Dimension details" />
                     </div>
                   </button>
                 );
@@ -173,6 +183,8 @@ const Layout: React.FC<LayoutProps> = ({
             {foundationNavItems.map((item) => {
               const isNotifications = item.id === 'notifications';
               const isActive = activeId === item.id;
+              const iconColor = isNotifications ? 'text-accent-coral' : ICON_COLOR_MAP[item.id];
+              
               return (
                 <button
                   key={item.id}
@@ -184,7 +196,7 @@ const Layout: React.FC<LayoutProps> = ({
                 >
                   <div className="flex items-center space-x-4 min-w-0">
                     <div className="relative">
-                      <MinimalIcon icon={item.icon} size={18} color={ICON_COLOR_MAP[item.id]} title={item.tip} />
+                      <MinimalIcon icon={item.icon} size={18} color={iconColor} title={item.tip} />
                       {isNotifications && unreadNotifications > 0 && (
                         <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-accent-coral rounded-full ring-2 ring-white dark:ring-[#1A1C1A]"></span>
                       )}
@@ -194,7 +206,7 @@ const Layout: React.FC<LayoutProps> = ({
                     </span>
                   </div>
                   <div className="opacity-20 group-hover:opacity-60 transition-opacity">
-                    <MinimalIcon icon="info" size={10} color="inherit" title={item.tip} />
+                    <MinimalIcon icon="info" size={10} color="text-accent-sage/40" title={item.tip} />
                   </div>
                 </button>
               );
