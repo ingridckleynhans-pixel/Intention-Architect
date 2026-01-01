@@ -78,12 +78,11 @@ const MinimalIcon: React.FC<MinimalIconProps> = ({ icon, className = "", size = 
             </>
           );
         case 'suit':
+        case 'briefcase':
           return (
             <>
-              <path d="M16 2v4" />
-              <path d="M8 2v4" />
-              <rect x="3" y="6" width="18" height="14" rx="2" />
-              <path d="M3 10h18" />
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
             </>
           );
         case 'settings':
@@ -128,8 +127,6 @@ const MinimalIcon: React.FC<MinimalIconProps> = ({ icon, className = "", size = 
           );
         case 'career':
         case 'careerpath':
-        case 'businessaprimary':
-        case 'briefcase':
           return (
             <>
               <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />

@@ -25,6 +25,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const isBalanced = weights.protocol === 0.33 && weights.emotion === 0.33 && weights.identity === 0.34;
   const sum = weights.protocol + weights.emotion + weights.identity;
 
   const handleWeightChange = (key: keyof CoherenceWeights, val: number) => {
@@ -88,10 +89,10 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
   };
 
   const professionalModes = [
-    { id: ProfessionalMode.SOLO_CAREER, title: 'SOLO CAREER', sub: 'EMPLOYED PROFESSIONAL', icon: 'quill' },
-    { id: ProfessionalMode.BUSINESS_OWNER, title: 'OWNER', sub: 'SINGLE VENTURE FOCUS', icon: 'briefcase' },
-    { id: ProfessionalMode.HYBRID_ARCHITECT, title: 'HYBRID', sub: 'EMPLOYED + BUSINESS', icon: 'bolt' },
-    { id: ProfessionalMode.VENTURE_ARCHITECT, title: 'ARCHITECT', sub: 'MULTIPLE BUSINESSES', icon: 'crown' },
+    { id: ProfessionalMode.SOLO_CAREER, title: 'SOLO CAREER', sub: 'EMPLOYED PROFESSIONAL', icon: 'quill', tip: 'Career' },
+    { id: ProfessionalMode.BUSINESS_OWNER, title: 'OWNER', sub: 'SINGLE VENTURE FOCUS', icon: 'briefcase', tip: 'Business' },
+    { id: ProfessionalMode.HYBRID_ARCHITECT, title: 'HYBRID', sub: 'EMPLOYED + BUSINESS', icon: 'bolt', tip: 'Hybrid' },
+    { id: ProfessionalMode.VENTURE_ARCHITECT, title: 'ARCHITECT', sub: 'MULTIPLE BUSINESSES', icon: 'crown', tip: 'Architect' },
   ];
 
   const getWeightPercentage = (val: number) => Math.round((val / (sum || 1)) * 100);
@@ -99,11 +100,12 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
   return (
     <div className="max-w-4xl mx-auto animate-in fade-in duration-500 pb-32 pt-8">
       <div className="mb-12 px-4">
-        <h2 className="text-3xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter">Identity Architecture</h2>
+        <h2 className="text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">Identity Architecture</h2>
         <p className="text-[10px] font-bold text-accent-sage/40 dark:text-stone-light/40 uppercase tracking-[0.2em] mt-1">Adjust your temporal and visual anchors.</p>
       </div>
 
       <div className="bg-white dark:bg-stone-dark rounded-[64px] shadow-2xl border border-secondary-sage/40 dark:border-white/5 p-12 sm:p-20 relative overflow-hidden">
+        <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
         <form onSubmit={handleSubmit} className="space-y-20 relative z-10">
           
           {/* Portrait Selection */}
@@ -111,6 +113,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
             <div 
               ref={containerRef}
               onMouseDown={handleMouseDown}
+              title="Identity Portrait"
               className="w-48 h-48 rounded-full border-2 border-dashed border-secondary-sage/60 flex items-center justify-center overflow-hidden relative cursor-pointer group"
               onClick={() => !pic && fileInputRef.current?.click()}
             >
@@ -123,7 +126,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                 />
               ) : (
                 <div className="opacity-40 group-hover:opacity-100 transition-opacity">
-                  <MinimalIcon icon="star" size={48} color="text-secondary-sage" />
+                  <MinimalIcon icon="star" size={48} color="text-secondary-sage" title="Placeholder" />
                 </div>
               )}
             </div>
@@ -155,10 +158,10 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
             </div>
           </section>
 
-          {/* Professional Configuration - UPDATED TO SAGE THEME */}
+          {/* Professional Configuration */}
           <section className="space-y-10">
             <div className="px-2">
-              <h3 className="text-[12px] font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-[0.3em]">Professional Configuration</h3>
+              <h3 className="text-[12px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.3em]">Professional Configuration</h3>
               <p className="text-[9px] font-bold text-accent-sage/40 dark:text-stone-light/40 uppercase tracking-[0.1em] mt-1">Define your core income architecture.</p>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -169,6 +172,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                     key={mode.id}
                     type="button"
                     onClick={() => setProfMode(mode.id)}
+                    title={mode.tip}
                     className={`p-10 rounded-[40px] border-2 transition-all flex flex-col items-center justify-center space-y-6 ${
                       isActive 
                         ? 'bg-white dark:bg-stone-dark border-accent-sage ring-1 ring-accent-sage shadow-2xl scale-105' 
@@ -176,7 +180,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                     }`}
                   >
                     <div className={`p-4 rounded-3xl ${isActive ? 'bg-accent-sage text-white' : 'bg-primary-sage dark:bg-white/5 text-accent-sage/20'}`}>
-                      <MinimalIcon icon={mode.icon} size={32} color="inherit" />
+                      <MinimalIcon icon={mode.icon} size={32} color="inherit" title={mode.tip} />
                     </div>
                     <div className="text-center">
                       <p className={`text-[11px] font-black uppercase tracking-widest leading-none ${isActive ? 'text-accent-sage' : 'text-text-sage'}`}>{mode.title}</p>
@@ -188,23 +192,28 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
             </div>
           </section>
 
-          {/* Coherence Calibration - UPDATED TO SAGE THEME */}
+          {/* Coherence Calibration */}
           <section className="space-y-12">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-6 px-2">
               <div className="flex flex-col">
-                <h3 className="text-[12px] font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-[0.3em]">Coherence Calibration</h3>
+                <h3 className="text-[12px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.3em]">Coherence Calibration</h3>
                 <p className="text-[9px] font-bold text-accent-sage/40 dark:text-stone-light/40 uppercase tracking-[0.1em] mt-1">Determine your future self trajectory focus.</p>
               </div>
               <div className="flex items-center space-x-3">
                 <button 
                   type="button" 
                   onClick={normalizeWeights}
-                  className="bg-accent-sage text-white px-10 py-3 rounded-full text-[9px] font-black uppercase tracking-[0.3em] flex items-center space-x-4 shadow-xl hover:brightness-105 transition-all"
+                  title="Recalibrate to standard balance"
+                  className={`px-10 py-3 rounded-full text-[9px] font-black uppercase tracking-[0.3em] flex items-center space-x-4 transition-all duration-500 ${
+                    isBalanced 
+                    ? 'bg-accent-sage text-white shadow-[0_0_25px_rgba(136,150,137,0.3)] scale-105' 
+                    : 'bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 text-accent-sage hover:bg-secondary-sage/20'
+                  }`}
                 >
-                  <MinimalIcon icon="check" size={14} color="text-white" />
-                  <span>HUD Balanced</span>
+                  <MinimalIcon icon="check" size={14} color={isBalanced ? "text-white" : "inherit"} title="Recalibrated" />
+                  <span>{isBalanced ? 'RECALIBRATED' : 'HUD BALANCED'}</span>
                 </button>
-                <div className="p-2.5 bg-primary-sage dark:bg-white/5 rounded-full text-accent-sage/20"><MinimalIcon icon="info" size={16} /></div>
+                <div className="p-2.5 bg-primary-sage dark:bg-white/5 rounded-full text-accent-sage/20" title="Help"><MinimalIcon icon="info" size={16} /></div>
               </div>
             </div>
 
@@ -215,7 +224,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                   <div className="flex items-center space-x-4">
                     <div className="w-3 h-3 rounded-full bg-accent-sage" />
                     <span className="text-[11px] font-black text-accent-sage/60 dark:text-stone-light/70 uppercase tracking-[0.4em]">Protocol Discipline</span>
-                    <div className="opacity-20"><MinimalIcon icon="info" size={14} /></div>
+                    <div className="opacity-20" title="Action Protocol"><MinimalIcon icon="info" size={14} /></div>
                   </div>
                   <span className="text-[11px] font-black text-accent-sage/40">{getWeightPercentage(weights.protocol)}%</span>
                 </div>
@@ -232,7 +241,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                   <div className="flex items-center space-x-4">
                     <div className="w-3 h-3 rounded-full bg-accent-sage opacity-60" />
                     <span className="text-[11px] font-black text-accent-sage/60 dark:text-stone-light/70 uppercase tracking-[0.4em]">Emotional Resonance</span>
-                    <div className="opacity-20"><MinimalIcon icon="info" size={14} /></div>
+                    <div className="opacity-20" title="Internal State"><MinimalIcon icon="info" size={14} /></div>
                   </div>
                   <span className="text-[11px] font-black text-accent-sage/40">{getWeightPercentage(weights.emotion)}%</span>
                 </div>
@@ -249,7 +258,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                   <div className="flex items-center space-x-4">
                     <div className="w-3 h-3 rounded-full bg-accent-sage opacity-30" />
                     <span className="text-[11px] font-black text-accent-sage/60 dark:text-stone-light/70 uppercase tracking-[0.4em]">Identity Archetype</span>
-                    <div className="opacity-20"><MinimalIcon icon="info" size={14} /></div>
+                    <div className="opacity-20" title="Mindset Frame"><MinimalIcon icon="info" size={14} /></div>
                   </div>
                   <span className="text-[11px] font-black text-accent-sage/40">{getWeightPercentage(weights.identity)}%</span>
                 </div>
@@ -267,7 +276,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
             <button type="button" onClick={onCancel} className="text-[11px] font-black uppercase tracking-[0.3em] text-accent-sage/30 hover:text-rose-400 transition-colors">Discard Changes</button>
             <button 
               type="submit" 
-              className="px-28 py-9 bg-[#2E332E] text-white rounded-[32px] text-[13px] font-black uppercase tracking-[0.4em] shadow-[0_32px_64px_rgba(0,0,0,0.2)] hover:bg-accent-sage transition-all"
+              className="px-28 py-9 bg-text-sage dark:bg-stone-light dark:text-text-sage text-white rounded-[32px] text-[13px] font-black uppercase tracking-[0.4em] shadow-[0_32px_64px_rgba(0,0,0,0.2)] hover:bg-accent-sage transition-all"
             >
               Verify & Re-Anchor Profile
             </button>
