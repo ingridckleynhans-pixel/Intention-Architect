@@ -30,7 +30,7 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false;
       recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US';
+      recognitionRef.current.lang = 'en-US'; // Hardcoded English
 
       recognitionRef.current.onresult = (event: any) => {
         const result = event.results[0][0].transcript;
@@ -64,17 +64,23 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
 
     const { keywords, lang } = activePersona.vocal_profile;
     
-    let filtered = voices.filter(v => 
+    // Strictly filter for English voices first
+    let englishVoices = voices.filter(v => v.lang.startsWith('en'));
+    if (englishVoices.length === 0) englishVoices = voices;
+
+    let filtered = englishVoices.filter(v => 
       keywords.some(k => v.name.toLowerCase().includes(k.toLowerCase())) || 
       v.name.toLowerCase().includes('neural') || 
       v.name.toLowerCase().includes('natural') ||
       v.name.toLowerCase().includes('google')
     );
 
+    // Filter by the English dialect specified in persona
     const langFiltered = filtered.filter(v => v.lang.startsWith(lang));
     if (langFiltered.length > 0) return langFiltered[0];
 
-    return filtered[0] || voices.find(v => v.lang.startsWith('en')) || voices[0];
+    // Final fallback to any English voice
+    return filtered[0] || englishVoices[0] || voices[0];
   };
 
   const handleProcessSpeech = async (text: string) => {
@@ -94,7 +100,6 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
     
     synthRef.current.cancel();
 
-    // The 'Breathe' Patch
     setTimeout(() => {
       const utterance = new SpeechSynthesisUtterance(text);
       utteranceRef.current = utterance;
@@ -148,8 +153,6 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
   };
 
   const toggleListening = () => {
-    if (!state.isVoiceCalibrated) return;
-
     if (isSpeaking) {
       synthRef.current.cancel();
       setIsSpeaking(false);
@@ -160,14 +163,11 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
 
     const hasSeenIntro = (state.voiceIntroductionsSeen || []).includes(activePersona.id);
 
-    // ANTI-REPETITION SPEECH GUARD:
-    // Only play intro if user hasn't seen it yet for this persona.
     if (!hasSeenIntro && !isProcessing) {
       speakResponse(activePersona.first_voice_script, true);
       return;
     }
 
-    // Move directly to listening mode if intro has been played before.
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
@@ -212,7 +212,6 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
         onClick={toggleListening}
         className={`w-16 h-16 sm:w-24 sm:h-24 rounded-full border-2 transition-all duration-500 flex items-center justify-center relative group shadow-2xl
           ${isListening ? 'scale-110' : 'hover:scale-105 active:scale-95'}
-          ${!state.isVoiceCalibrated ? 'opacity-30 cursor-not-allowed' : ''}
         `}
         style={{ 
           borderColor: isListening ? activePersona.color : 'transparent',

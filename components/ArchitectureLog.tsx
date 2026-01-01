@@ -26,24 +26,11 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
     );
   }, [state.areas]);
 
-  const activeGrowthGoals = useMemo(() => {
-    const careerArea = state.areas[CategoryId.CAREER];
-    if (!careerArea?.careerEntities) return [];
-    return careerArea.careerEntities.flatMap(e => 
-      e.metrics.growthGoals.filter(m => m.enabled).map(m => ({ ...m, entityName: e.name, entityType: e.type }))
-    );
-  }, [state.areas]);
-
   const [completedIds, setCompletedIds] = useState<string[]>(() => 
     dailyIntentions.filter(i => i.dailyCompletions?.includes(today)).map(i => i.id)
   );
 
-  const [localGoals, setLocalGoals] = useState<AugmentedMetricGauge[]>(activeGrowthGoals);
   const [physicalActivities, setPhysicalActivities] = useState<PhysicalActivity[]>([]);
-  const [showAddActivity, setShowAddActivity] = useState(false);
-  const [newActivityLabel, setNewActivityLabel] = useState('');
-  const [newActivityUnit, setNewActivityUnit] = useState('reps');
-  
   const [showAtlas, setShowAtlas] = useState(false);
   const [atlasSearch, setAtlasSearch] = useState('');
   
@@ -62,31 +49,6 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
 
   const toggleIntention = (id: string) => {
     setCompletedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
-  };
-
-  const updateLocalGoal = (id: string, deltaOrVal: number, isDirect = false) => {
-    setLocalGoals(prev => prev.map(g => {
-      if (g.id !== id) return g;
-      const newVal = isDirect ? deltaOrVal : Math.max(0, g.value + deltaOrVal);
-      const isComplete = g.type === 'fixed' 
-        ? newVal >= g.target 
-        : newVal >= (g.baseline || 0) * (1 + g.target/100);
-      
-      if (isComplete && (!g.value || newVal > g.value)) {
-        setFieroMessage(`EMBODIED: ${g.label}`);
-        setTimeout(() => setFieroMessage(null), 3000);
-      }
-      return { ...g, value: newVal, lastUpdated: new Date().toISOString() };
-    }));
-  };
-
-  const addPhysicalActivity = () => {
-    if (!newActivityLabel.trim()) return;
-    const newAct: PhysicalActivity = { id: Date.now().toString(), label: newActivityLabel.trim(), value: 0, unit: newActivityUnit || 'reps' };
-    setPhysicalActivities(prev => [...prev, newAct]);
-    setNewActivityLabel('');
-    setNewActivityUnit('reps');
-    setShowAddActivity(false);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -116,6 +78,20 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
     ).sort(([a], [b]) => a.localeCompare(b));
   }, [atlasSearch]);
 
+  const renderCurrentFeelingTags = () => {
+    if (!formData.emotionalState.actual) return null;
+    return formData.emotionalState.actual.split(',').map((f, i) => {
+      const trimmed = f.trim();
+      const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+      const def = EMOTION_DICTIONARY[capitalized] || EMOTION_DICTIONARY[trimmed] || 'Current vibrational state.';
+      return (
+        <span key={i} title={def} className="px-4 py-1.5 bg-accent-sage/10 text-accent-sage rounded-full text-[10px] font-black uppercase tracking-widest border border-accent-sage/20 cursor-help transition-all hover:bg-accent-sage hover:text-white">
+          {trimmed}
+        </span>
+      );
+    });
+  };
+
   return (
     <div className="bg-white dark:bg-stone-dark rounded-[56px] p-8 sm:p-14 border-2 border-secondary-sage/40 shadow-2xl animate-in zoom-in-95 duration-500 max-w-6xl mx-auto relative overflow-hidden">
       <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
@@ -130,8 +106,8 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
                 <button onClick={() => setShowAtlas(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 transition-all"><MinimalIcon icon="close" size={20} /></button>
               </header>
               <div className="flex-1 overflow-y-auto p-10 custom-scrollbar grid grid-cols-2 md:grid-cols-4 gap-3">
-                {atlasEmotions.map(([name]) => (
-                  <button key={name} onClick={() => {
+                {atlasEmotions.map(([name, definition]) => (
+                  <button key={name} title={definition} onClick={() => {
                     const currentActual = formData.emotionalState.actual;
                     const next = currentActual ? `${currentActual}, ${name}` : name;
                     setFormData(prev => ({ ...prev, emotionalState: { ...prev.emotionalState, actual: next } }));
@@ -143,18 +119,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
         </div>
       )}
 
-      {fieroMessage && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-text-sage/80 backdrop-blur-md animate-in fade-in duration-300">
-           <div className="text-center space-y-6">
-              <div className="text-8xl animate-bounce">🏛️</div>
-              <h2 className="text-4xl font-header font-black text-white uppercase tracking-tighter">{fieroMessage}</h2>
-              <p className="text-accent-sage font-black uppercase tracking-[0.4em] text-xs">Identity Alignment Locked</p>
-           </div>
-        </div>
-      )}
-
       <header className="text-center mb-16 relative z-10">
-        <div className="w-12 h-1 bg-accent-sage/20 mx-auto mb-8 rounded-full"></div>
         <h2 className="text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Master Audit HUD</h2>
         <p className="text-[10px] font-bold text-accent-sage uppercase tracking-widest mt-2">Daily Trajectory Calibration Protocol</p>
       </header>
@@ -166,7 +131,6 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
               <div className="w-1.5 h-10 bg-emerald-400 rounded-full"></div>
               <div>
                 <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Protocol Adherence</h3>
-                <p className="text-[9px] font-bold text-text-sage/30 uppercase">Daily Manifestations</p>
               </div>
             </div>
             <div className="space-y-4">
@@ -194,14 +158,13 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
                <div className="w-1.5 h-10 bg-accent-sage rounded-full"></div>
                <div>
                  <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Biological Baseline</h3>
-                 <p className="text-[9px] font-bold text-text-sage/30 uppercase">Human Performance Metrics</p>
                </div>
              </div>
              
              <div className="space-y-6">
                 <div className="bg-primary-sage dark:bg-white/5 p-6 rounded-[32px] border border-secondary-sage/30 space-y-3">
                    <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Wake Horizon</label>
-                   <input type="time" name="wakeUpTime" value={formData.wakeUpTime} onChange={handleChange} className="w-full bg-white dark:bg-stone-dark p-4 rounded-2xl text-xl font-black text-accent-sage focus:ring-1 focus:ring-accent-sage outline-none shadow-sm" />
+                   <input type="time" name="wakeUpTime" value={formData.wakeUpTime} onChange={handleChange} className="w-full bg-white dark:bg-stone-dark p-4 rounded-2xl text-xl font-black text-accent-sage outline-none shadow-sm" />
                 </div>
 
                 <div className="space-y-4">
@@ -211,9 +174,12 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
                       <button type="button" onClick={() => setShowAtlas(true)} className="text-[8px] font-black text-accent-sage uppercase tracking-widest hover:text-text-sage block">✨ Open Atlas</button>
                     </div>
                   </div>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    {renderCurrentFeelingTags()}
+                  </div>
                   <input 
                     type="text" name="emotionalState.actual" value={formData.emotionalState.actual} onChange={handleChange} 
-                    placeholder="Enter current frequency..."
+                    placeholder="Anchor current frequency..."
                     className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-sm font-bold outline-none focus:border-accent-sage" 
                   />
                 </div>
@@ -229,16 +195,15 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
           </section>
         </div>
 
-        {/* BOTTOM ACTION */}
         <div className="pt-16 border-t border-secondary-sage/20 flex flex-col items-center relative z-10">
            <textarea 
              name="brainDump" value={formData.brainDump} onChange={handleChange}
-             placeholder="Narrate today as your high-performance Future Self: 'I moved with mastery when...'"
-             className="w-full h-40 bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-[40px] p-10 text-base font-medium outline-none focus:ring-1 focus:ring-accent-sage resize-none shadow-inner leading-relaxed text-text-sage dark:text-stone-light italic mb-10"
+             placeholder="Narrate today as your Future Self: 'I moved with mastery when...'"
+             className="w-full h-40 bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-[40px] p-10 text-base font-medium outline-none focus:ring-1 focus:ring-accent-sage resize-none shadow-inner text-text-sage dark:text-stone-light italic mb-10 leading-relaxed"
            />
           <button 
             type="submit" disabled={isSaving}
-            className="px-24 py-8 bg-text-sage dark:bg-stone-light text-white dark:text-text-sage rounded-full font-black text-[14px] uppercase tracking-[0.5em] shadow-[0_32px_64px_rgba(0,0,0,0.15)] hover:scale-105 active:scale-95 transition-all"
+            className="px-24 py-8 bg-text-sage dark:bg-stone-light text-white dark:text-text-sage rounded-full font-black text-[14px] uppercase tracking-[0.5em] shadow-xl hover:scale-105 active:scale-95 transition-all"
           >
             {isSaving ? 'Establishing Alignment...' : 'Seal Daily Audit'}
           </button>

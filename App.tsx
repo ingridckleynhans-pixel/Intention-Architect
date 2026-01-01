@@ -12,7 +12,6 @@ import ProfileSetup from './components/ProfileSetup';
 import ProfileEdit from './components/ProfileEdit';
 import VerificationScreen from './components/VerificationScreen';
 import ArchitectInbox from './components/ArchitectInbox';
-import VoiceCalibration from './components/VoiceCalibration';
 import { AppState, CategoryId, IntentionArea, GratitudeEntry, NotificationSettings, FutureSelfVision, FutureSelfLetter, UserProfile, IntentionItem, ArchitectureLog, NotificationMessage, TimeHorizon, VaultNote } from './types';
 import { INITIAL_AREAS } from './constants';
 
@@ -70,7 +69,7 @@ const App: React.FC = () => {
           alignmentStreak: parsed.alignmentStreak || 0,
           coherentDates: parsed.coherentDates || [],
           voiceIntroductionsSeen: parsed.voiceIntroductionsSeen || [],
-          isVoiceCalibrated: parsed.isVoiceCalibrated || false
+          isVoiceCalibrated: true // Skip test prompt globally
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -90,7 +89,7 @@ const App: React.FC = () => {
       alignmentStreak: 0,
       coherentDates: [],
       voiceIntroductionsSeen: [],
-      isVoiceCalibrated: false
+      isVoiceCalibrated: true // Skip test prompt globally
     };
   });
 
@@ -391,10 +390,6 @@ const App: React.FC = () => {
     }));
   };
 
-  const handleConfirmCalibration = () => {
-    setState(prev => ({ ...prev, isVoiceCalibrated: true }));
-  };
-
   const handleSaveVaultNote = (note: VaultNote) => {
     setState(prev => {
       const exists = prev.vaultNotes.find(n => n.id === note.id);
@@ -429,7 +424,6 @@ const App: React.FC = () => {
       isDarkMode={darkMode}
       onToggleDarkMode={toggleDarkMode}
     >
-      {!state.isVoiceCalibrated && <VoiceCalibration onConfirm={handleConfirmCalibration} />}
       {showNotifications && <ArchitectInbox notifications={state.user.notifications || []} onRead={handleReadNotification} onNavigate={setActiveView} onClose={() => setShowNotifications(false)} />}
       {activeView === 'dashboard' ? (
         <Dashboard state={state} onNavigate={setActiveView} onToggleDarkMode={toggleDarkMode} isDarkMode={darkMode} onSaveLog={handleSaveArchitectureLog} onBatchDailyCommit={handleBatchDailyCommit} onIntegrateIntervention={handleIntegrateIntervention} onIncrementStreak={handleIncrementStreak} onMarkIntroSeen={handleMarkIntroSeen} />

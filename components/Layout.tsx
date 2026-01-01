@@ -147,7 +147,6 @@ const Layout: React.FC<LayoutProps> = ({
             <nav className="space-y-1">
               {coreDimensions.map((area) => {
                 const isActive = activeId === area.id;
-                const isCareer = area.id === CategoryId.CAREER;
                 return (
                   <div key={area.id} className="space-y-1">
                     <button
@@ -162,24 +161,7 @@ const Layout: React.FC<LayoutProps> = ({
                           {area.title}
                         </span>
                       </div>
-                      {isCareer && <div className="w-1.5 h-1.5 rounded-full bg-accent-sage/40 group-hover:bg-accent-sage"></div>}
                     </button>
-                    
-                    {isCareer && (isActive || activeId.includes('entity-')) && (
-                      <div className="pl-14 space-y-1 animate-in slide-in-from-left-2 duration-300">
-                        {user?.professionalMode === ProfessionalMode.VENTURE_ARCHITECT ? (
-                          <>
-                            <button onClick={() => handleNavigation(area.id)} className="w-full text-left px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-text-sage/40 hover:text-accent-sage transition-colors truncate">• Employment</button>
-                            <button onClick={() => handleNavigation(area.id)} className="w-full text-left px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-text-sage/40 hover:text-accent-sage transition-colors truncate">• Business A</button>
-                            <button onClick={() => handleNavigation(area.id)} className="w-full text-left px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-text-sage/40 hover:text-accent-sage transition-colors truncate">• Business B</button>
-                          </>
-                        ) : (
-                          area.careerEntities?.map(entity => (
-                            <button key={entity.id} onClick={() => handleNavigation(area.id)} className="w-full text-left px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-text-sage/40 hover:text-accent-sage transition-colors truncate">• {entity.name}</button>
-                          ))
-                        )}
-                      </div>
-                    )}
                   </div>
                 );
               })}
@@ -232,11 +214,21 @@ const Layout: React.FC<LayoutProps> = ({
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         <header className="h-16 flex items-center justify-between px-6 lg:hidden bg-white/90 dark:bg-stone-dark/90 backdrop-blur-xl border-b border-secondary-sage/20 dark:border-white/10 shrink-0 z-30">
-          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors"><MinimalIcon icon="menu" size={24} /></button>
-          <div className="flex items-center space-x-3">
-             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: activePersona.color }}></div>
-             <h2 className="text-[10px] font-header font-black uppercase tracking-[0.5em] text-accent-sage leading-none mb-1">Architect</h2>
-          </div>
+          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors">
+            <MinimalIcon icon="menu" size={24} />
+          </button>
+          
+          <button 
+            onClick={() => setShowMindsetSelector(true)} 
+            className="flex items-center space-x-3 px-4 py-2 rounded-full hover:bg-primary-sage dark:hover:bg-white/5 active:scale-95 transition-all border border-transparent active:border-secondary-sage/20"
+          >
+             <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
+             <div className="flex flex-col items-center">
+               <h2 className="text-[9px] font-header font-black uppercase tracking-[0.4em] text-accent-sage leading-none mb-0.5">{activePersona.id}</h2>
+               <p className="text-[7px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.2em]">Switch Lens</p>
+             </div>
+          </button>
+          
           <div className="w-8"></div>
         </header>
 

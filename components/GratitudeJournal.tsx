@@ -53,18 +53,11 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
   const [newEntry, setNewEntry] = useState('');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedFeeling, setSelectedFeeling] = useState('RADIANT');
-  const [viewingEntry, setViewingEntry] = useState<GratitudeEntry | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editContent, setEditContent] = useState('');
-  const [editDate, setEditDate] = useState('');
-  const [editFeeling, setEditFeeling] = useState('');
   const [isSuccessfullyAdded, setIsSuccessfullyAdded] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'ledger'>('grid');
   
   const [showAtlas, setShowAtlas] = useState(false);
   const [atlasMode, setAtlasMode] = useState<'entry' | 'filter' | 'edit'>('entry');
   const [atlasSearch, setAtlasSearch] = useState('');
-  const [hoveredAtlasEmotion, setHoveredAtlasEmotion] = useState<string | null>(null);
 
   const [particles, setParticles] = useState<Particle[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -73,8 +66,6 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
   
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [reflection, setReflection] = useState<string | null>(null);
-  const [isReflecting, setIsReflecting] = useState(false);
   const [showReminderSettings, setShowReminderSettings] = useState(false);
 
   const filteredEntries = useMemo(() => {
@@ -141,20 +132,8 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
     }, 800);
   };
 
-  const handleReflect = async () => {
-    if (entries.length === 0) return;
-    setIsReflecting(true);
-    try {
-      const result = await getGratitudeReflection(entries);
-      setReflection(result);
-    } finally {
-      setIsReflecting(false);
-    }
-  };
-
   const handleAtlasSelection = (name: string) => {
     if (atlasMode === 'entry') setSelectedFeeling(name.toUpperCase());
-    else if (atlasMode === 'edit') setEditFeeling(name.toUpperCase());
     else setSelectedFilter(name.toUpperCase());
     setShowAtlas(false);
   };
@@ -174,10 +153,11 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
               <header className="p-10 border-b border-secondary-sage/10 flex flex-col sm:flex-row items-center justify-between gap-6">
                 <h3 className="text-[12px] font-header font-black uppercase tracking-[0.4em]">Emotional Atlas</h3>
                 <input type="text" placeholder="SEARCH..." value={atlasSearch} onChange={(e) => setAtlasSearch(e.target.value)} className="bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-2xl px-6 py-2 text-[10px] outline-none" />
+                <button onClick={() => setShowAtlas(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 transition-all"><MinimalIcon icon="close" size={20} /></button>
               </header>
               <div className="flex-1 overflow-y-auto p-10 custom-scrollbar grid grid-cols-2 md:grid-cols-4 gap-3">
-                {atlasEmotions.map(([name]) => (
-                  <button key={name} onClick={() => handleAtlasSelection(name)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 hover:border-accent-sage text-left text-[10px] font-black uppercase tracking-widest">{name}</button>
+                {atlasEmotions.map(([name, definition]) => (
+                  <button key={name} title={definition} onClick={() => handleAtlasSelection(name)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 hover:border-accent-sage text-left text-[10px] font-black uppercase tracking-widest">{name}</button>
                 ))}
               </div>
            </div>
@@ -206,40 +186,61 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
               <h3 className="text-[14px] font-header font-black uppercase tracking-[0.6em]">Seed of Thanks</h3>
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <div className="flex bg-primary-sage/60 dark:bg-black/30 p-1.5 rounded-full border border-secondary-sage/40 shadow-inner">
+              <div className="flex items-center bg-primary-sage/60 dark:bg-black/30 p-1.5 rounded-full border border-secondary-sage/40 shadow-inner">
                 {QUICK_SELECT_FEELINGS.map(f => (
-                  <button key={f} type="button" onClick={() => setSelectedFeeling(f)} className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${selectedFeeling === f ? 'bg-accent-sage text-white' : 'text-accent-sage/40 hover:text-accent-sage'}`}>
+                  <button key={f} type="button" title={EMOTION_DICTIONARY[f.charAt(0).toUpperCase() + f.slice(1).toLowerCase()] || f} onClick={() => setSelectedFeeling(f)} className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${selectedFeeling === f ? 'bg-accent-sage text-white shadow-md' : 'text-text-sage/40 hover:text-accent-sage'}`}>
                     <MinimalIcon icon={FEELING_ICON_MAP[f] || 'target'} size={18} color="inherit" />
                   </button>
                 ))}
+                <div className="w-[1.2px] h-6 bg-secondary-sage/40 mx-2"></div>
+                <button 
+                  type="button" 
+                  onClick={() => { setAtlasMode('entry'); setShowAtlas(true); }}
+                  title="Open Emotional Atlas"
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-accent-gold hover:bg-accent-gold/10 transition-all animate-discovery-pulse"
+                >
+                  <MinimalIcon icon="search" size={18} color="inherit" />
+                </button>
               </div>
-              <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="bg-primary-sage dark:bg-black/30 px-6 py-4 rounded-full text-[10px] font-black outline-none border border-secondary-sage/40" />
+              <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="bg-primary-sage dark:bg-black/30 px-6 py-4 rounded-full text-[10px] font-black outline-none border border-secondary-sage/40 h-12" />
             </div>
           </div>
           <textarea ref={textareaRef} value={newEntry} onChange={(e) => setNewEntry(e.target.value)} disabled={isSuccessfullyAdded} className="w-full h-64 p-10 rounded-[48px] bg-primary-sage/30 dark:bg-black/20 text-xl font-accent italic leading-relaxed shadow-inner outline-none focus:border-accent-sage/20 border-2 border-transparent" placeholder="I am grateful for..." />
-          <div className="flex justify-between items-center">
-            <button type="button" onClick={() => setShowAtlas(true)} className="text-[10px] font-black uppercase tracking-widest text-accent-sage">Atlas: {selectedFeeling}</button>
-            <button type="submit" disabled={!newEntry.trim()} className="bg-accent-sage text-white px-16 py-6 rounded-[40px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">ANCHOR THANKS</button>
+          <div className="flex justify-between items-center px-4">
+            <div className="flex items-center gap-3">
+               <span className="text-[10px] font-black uppercase tracking-widest text-text-sage/30">Vibration:</span>
+               <span className="text-[10px] font-black uppercase tracking-widest text-accent-sage bg-accent-sage/5 px-4 py-1.5 rounded-full border border-accent-sage/20" title={EMOTION_DICTIONARY[selectedFeeling.charAt(0).toUpperCase() + selectedFeeling.slice(1).toLowerCase()] || 'Selected Frequency'}>{selectedFeeling}</span>
+            </div>
+            <button type="submit" disabled={!newEntry.trim()} className="bg-accent-sage text-white px-16 py-6 rounded-[40px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl">ANCHOR THANKS</button>
           </div>
         </form>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 px-4" ref={vaultRef}>
-        {filteredEntries.map(entry => (
-          <div key={entry.id} className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/20 shadow-sm flex flex-col justify-between h-[360px] relative group overflow-hidden">
-             <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
-             <div>
-                <span className="text-[12px] font-black text-text-sage/20 uppercase tracking-[0.5em]">{new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-                <p className="text-text-sage/80 dark:text-stone-light/80 text-lg font-medium leading-relaxed italic mt-6 line-clamp-4">"{entry.content}"</p>
-             </div>
-             <div className="flex items-center justify-between pt-8 border-t border-secondary-sage/10">
-                <MinimalIcon icon={FEELING_ICON_MAP[entry.feelingIcon || 'RADIANT'] || 'target'} size={18} color="text-accent-sage/30" />
-                <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                   <button onClick={() => onDeleteEntry(entry.id)} className="text-accent-coral/40 hover:text-accent-coral"><MinimalIcon icon="trash" size={16} color="inherit" /></button>
-                </div>
-             </div>
-          </div>
-        ))}
+        {filteredEntries.map(entry => {
+          const rawFeeling = entry.feelingIcon || 'RADIANT';
+          const capitalized = rawFeeling.charAt(0).toUpperCase() + rawFeeling.slice(1).toLowerCase();
+          const definition = EMOTION_DICTIONARY[capitalized] || EMOTION_DICTIONARY[rawFeeling] || 'Vibrational anchor.';
+          
+          return (
+            <div key={entry.id} className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/20 shadow-sm flex flex-col justify-between h-[360px] relative group overflow-hidden">
+               <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
+               <div>
+                  <span className="text-[12px] font-black text-text-sage/20 uppercase tracking-[0.5em]">{new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                  <p className="text-text-sage/80 dark:text-stone-light/80 text-lg font-medium leading-relaxed italic mt-6 line-clamp-4">"{entry.content}"</p>
+               </div>
+               <div className="flex items-center justify-between pt-8 border-t border-secondary-sage/10">
+                  <div className="flex items-center gap-2 cursor-help" title={definition}>
+                     <MinimalIcon icon={FEELING_ICON_MAP[rawFeeling] || 'target'} size={18} color="text-accent-sage/30" />
+                     <span className="text-[8px] font-black uppercase tracking-widest text-text-sage/20">{rawFeeling}</span>
+                  </div>
+                  <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                     <button onClick={() => onDeleteEntry(entry.id)} className="text-accent-coral/40 hover:text-accent-coral"><MinimalIcon icon="trash" size={16} color="inherit" /></button>
+                  </div>
+               </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
