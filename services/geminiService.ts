@@ -125,6 +125,36 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
   }
 };
 
+export const generateAffirmationsForItem = async (item: Partial<IntentionItem>): Promise<string[]> => {
+  const prompt = `
+    Generate 3 high-performance affirmations for this intention.
+    Focus on "Future Self" identity. Use present tense.
+    
+    Intention: ${item.result}
+    Action: ${item.action}
+    Target Emotion: ${item.feeling}
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: prompt,
+      config: {
+        systemInstruction: "Create 3 high-frequency, present-tense affirmations. No jargon. Professional and powerful. Return JSON array of strings.",
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING }
+        }
+      }
+    });
+    return JSON.parse(response.text || '[]');
+  } catch (error) {
+    console.error("Gemini Affirmation Error:", error);
+    return [];
+  }
+};
+
 export const calculateBridgeAlignment = async (areaTitle: string, result: string, alignmentText: string) => {
   const prompt = `Match goal to vision. Area: ${areaTitle}, Goal: ${result}, Vision: ${alignmentText}`;
   try {

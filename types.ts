@@ -139,6 +139,7 @@ export interface IntentionItem {
   thought: string;
   feeling: string;
   action: string;
+  affirmations?: string[];
   subType?: string;
   targetHorizon?: TimeHorizon;
   status: ItemStatus;

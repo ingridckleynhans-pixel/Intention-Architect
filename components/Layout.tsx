@@ -120,14 +120,19 @@ const Layout: React.FC<LayoutProps> = ({
                   key={item.id}
                   onClick={() => handleNavigation(item.id)}
                   title={item.tip}
-                  className={`w-full flex items-center space-x-4 px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
+                  className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
                     isActive ? 'bg-primary-sage dark:bg-white/5 border border-secondary-sage/30 shadow-sm' : 'hover:bg-stone-50 dark:hover:bg-white/5'
                   }`}
                 >
-                  <MinimalIcon icon={item.icon} size={18} color={iconColor} title={item.tip} />
-                  <span className={`text-[12px] font-bold tracking-tight ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
-                    {item.label}
-                  </span>
+                  <div className="flex items-center space-x-4 min-w-0">
+                    <MinimalIcon icon={item.icon} size={18} color={iconColor} title={item.tip} />
+                    <span className={`text-[12px] font-bold tracking-tight truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
+                      {item.label}
+                    </span>
+                  </div>
+                  <div className="opacity-20 group-hover:opacity-60 transition-opacity">
+                    <MinimalIcon icon="info" size={10} color="inherit" title={item.tip} />
+                  </div>
                 </button>
               );
             })}
@@ -143,14 +148,19 @@ const Layout: React.FC<LayoutProps> = ({
                     key={area.id}
                     onClick={() => handleNavigation(area.id)}
                     title={area.title}
-                    className={`w-full flex items-center space-x-4 px-5 py-3 rounded-2xl transition-all duration-300 group ${
+                    className={`w-full flex items-center justify-between px-5 py-3 rounded-2xl transition-all duration-300 group ${
                       isActive ? 'bg-accent-sage/10 dark:bg-white/5 border border-accent-sage/20' : 'hover:bg-stone-50 dark:hover:bg-white/5'
                     }`}
                   >
-                    <MinimalIcon icon={area.icon} size={18} color="text-accent-sage" title={area.title} />
-                    <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
-                      {area.title}
-                    </span>
+                    <div className="flex items-center space-x-4 min-w-0">
+                      <MinimalIcon icon={area.icon} size={18} color="text-accent-sage" title={area.title} />
+                      <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
+                        {area.title}
+                      </span>
+                    </div>
+                    <div className="opacity-0 group-hover:opacity-40 transition-opacity">
+                      <MinimalIcon icon="info" size={10} color="inherit" title={`Manifestation dimension: ${area.title}`} />
+                    </div>
                   </button>
                 );
               })}
@@ -168,19 +178,24 @@ const Layout: React.FC<LayoutProps> = ({
                   key={item.id}
                   onClick={() => handleNavigation(item.id)}
                   title={item.tip}
-                  className={`w-full flex items-center space-x-4 px-5 py-3 rounded-2xl transition-all duration-300 group ${
+                  className={`w-full flex items-center justify-between px-5 py-3 rounded-2xl transition-all duration-300 group ${
                     isActive ? 'bg-secondary-sage/20 dark:bg-white/5' : 'hover:bg-stone-50 dark:hover:bg-white/5'
                   }`}
                 >
-                  <div className="relative">
-                    <MinimalIcon icon={item.icon} size={18} color={ICON_COLOR_MAP[item.id]} title={item.tip} />
-                    {isNotifications && unreadNotifications > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-accent-coral rounded-full ring-2 ring-white dark:ring-[#1A1C1A]"></span>
-                    )}
+                  <div className="flex items-center space-x-4 min-w-0">
+                    <div className="relative">
+                      <MinimalIcon icon={item.icon} size={18} color={ICON_COLOR_MAP[item.id]} title={item.tip} />
+                      {isNotifications && unreadNotifications > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-accent-coral rounded-full ring-2 ring-white dark:ring-[#1A1C1A]"></span>
+                      )}
+                    </div>
+                    <span className={`text-[12px] font-bold tracking-tight truncate ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
+                      {item.label}
+                    </span>
                   </div>
-                  <span className={`text-[12px] font-bold tracking-tight ${isActive ? 'text-text-sage' : 'text-text-sage/40 group-hover:text-text-sage'}`}>
-                    {item.label}
-                  </span>
+                  <div className="opacity-20 group-hover:opacity-60 transition-opacity">
+                    <MinimalIcon icon="info" size={10} color="inherit" title={item.tip} />
+                  </div>
                 </button>
               );
             })}
@@ -189,7 +204,7 @@ const Layout: React.FC<LayoutProps> = ({
 
         <div className="p-8 border-t border-secondary-sage/20 dark:border-white/5 bg-white dark:bg-[#1A1C1A]">
           <div className="flex items-center justify-between mb-6">
-            <button onClick={() => handleNavigation('profile')} className="flex items-center space-x-3 text-left group" title="Identity">
+            <button onClick={() => handleNavigation('profile')} className="flex items-center space-x-3 text-left group" title="Identity Architecture">
               <div className="w-10 h-10 rounded-xl bg-accent-sage/10 flex items-center justify-center text-accent-sage text-xs font-black border border-accent-sage/20 group-hover:bg-accent-sage group-hover:text-white transition-all">
                 {userInitial}
               </div>
@@ -198,7 +213,7 @@ const Layout: React.FC<LayoutProps> = ({
                  <p className="text-[8px] font-black text-accent-sage/40 uppercase tracking-widest">Architect</p>
               </div>
             </button>
-            <button onClick={onToggleDarkMode} className="p-2 text-accent-sage/30 hover:text-accent-gold transition-colors" title="Toggle Appearance">
+            <button onClick={onToggleDarkMode} className="p-2 text-accent-sage/30 hover:text-accent-gold transition-colors" title="Toggle Appearance Shell">
               <MinimalIcon icon="star" size={16} color="inherit" />
             </button>
           </div>
@@ -213,7 +228,7 @@ const Layout: React.FC<LayoutProps> = ({
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         <header className="h-16 flex items-center justify-between px-6 lg:hidden bg-white/90 dark:bg-[#1A1C1A]/90 backdrop-blur-xl border-b border-secondary-sage/20 dark:border-white/5 shrink-0 z-30">
-          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors" title="Open Menu">
+          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors" title="Toggle Sidebar">
             <MinimalIcon icon="menu" size={24} />
           </button>
           <div className="flex flex-col items-center">
