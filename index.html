@@ -30,6 +30,7 @@
                     animation: {
                         'discovery-pulse': 'discovery-pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                         'gold-glow': 'gold-glow 4s ease-in-out infinite',
+                        'bloom-pulse': 'bloom-pulse 2s cubic-bezier(0.4, 0, 0.2, 1) forwards',
                     },
                     keyframes: {
                         'discovery-pulse': {
@@ -39,6 +40,11 @@
                         'gold-glow': {
                             '0%, 100%': { boxShadow: '0 0 20px rgba(212, 175, 55, 0.1)', borderColor: 'rgba(212, 175, 55, 0.2)' },
                             '50%': { boxShadow: '0 0 40px rgba(212, 175, 55, 0.3)', borderColor: 'rgba(212, 175, 55, 0.6)' },
+                        },
+                        'bloom-pulse': {
+                            '0%': { boxShadow: 'inset 0 0 0 0px rgba(212, 175, 55, 0)' },
+                            '50%': { boxShadow: 'inset 0 0 0 8px rgba(212, 175, 55, 0.4)' },
+                            '100%': { boxShadow: 'inset 0 0 0 0px rgba(212, 175, 55, 0)' },
                         }
                     }
                 }

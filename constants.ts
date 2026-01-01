@@ -20,7 +20,7 @@ export const PERSONA_DATA = [
     id: "visionary",
     name: "The Evolved Visionary",
     tagline: "See the Horizon",
-    daily_prompt: "Does your current action list reflect the person you intend to be in 3 years?",
+    daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
     color: "#D4AF37"
   },
   {

@@ -160,6 +160,7 @@ export interface AppState {
   lastUpdated: string;
   notificationSettings: NotificationSettings;
   activePersonaId: string;
+  alignmentStreak: number;
 }
 
 export interface IntentionArea {

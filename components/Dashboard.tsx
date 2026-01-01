@@ -19,17 +19,28 @@ interface DashboardProps {
   onToggleDailyCommit?: (areaId: string, itemId: string) => void;
   onBatchDailyCommit?: (areaIds: string[], itemIds: string[]) => void;
   onIntegrateIntervention?: (areaId: string, itemId: string, text: string) => void;
+  onIncrementStreak?: () => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMode, isDarkMode, onSaveLog, onBatchDailyCommit, onIntegrateIntervention }) => {
+const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMode, isDarkMode, onSaveLog, onBatchDailyCommit, onIntegrateIntervention, onIncrementStreak }) => {
   const [showLogForm, setShowLogForm] = useState(false);
   const [isCalculating, setIsCalculating] = useState(false);
   const [gaps, setGaps] = useState<GapAnalysis[]>([]);
   const [interventions, setInterventions] = useState<StrategicIntervention[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
+  // Debrief States
+  const [debriefResponse, setDebriefResponse] = useState<boolean | null>(null);
+  const [visionaryMilestones, setVisionaryMilestones] = useState<string[]>([]);
+  const [showBloom, setShowBloom] = useState(false);
+  const [celebrationAcknowledged, setCelebrationAcknowledged] = useState(false);
+
   const activePersonaId = state.activePersonaId || 'architect';
   const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
+
+  const isAfterSixPM = useMemo(() => {
+    return new Date().getHours() >= 18;
+  }, []);
 
   const areas = (Object.values(state.areas) as IntentionArea[]).filter(area => area.visible);
   const today = new Date().toISOString().split('T')[0];
@@ -104,12 +115,44 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
     setShowLogForm(false);
   };
 
+  const toggleVisionaryMilestone = (m: string) => {
+    setVisionaryMilestones(prev => {
+      const isCurrentlySelected = prev.includes(m);
+      const next = isCurrentlySelected ? prev.filter(x => x !== m) : [...prev, m];
+      
+      if (next.length === 3 && !celebrationAcknowledged) {
+        setShowBloom(true);
+        onIncrementStreak?.();
+        setCelebrationAcknowledged(true);
+        setTimeout(() => setShowBloom(false), 3000);
+      } else if (next.length < 3) {
+        setCelebrationAcknowledged(false);
+      }
+      
+      return next;
+    });
+  };
+
+  const isCoherentCelebration = activePersonaId === 'visionary' && visionaryMilestones.length === 3;
+
   const chartData = areas.map(area => ({ subject: area.title, score: area.alignmentScore, fullMark: 100 }));
   const SAGE_COLORS = ['#889689', '#A2B1A3', '#BCCABF', '#717D72', '#5A635B'];
 
   return (
-    <div className="space-y-12 sm:space-y-16 lg:space-y-24 animate-in fade-in duration-700">
+    <div className={`space-y-12 sm:space-y-16 lg:space-y-24 animate-in fade-in duration-700 relative ${showBloom ? 'animate-bloom-pulse' : ''}`}>
       
+      {/* SUCCESS OVERLAY */}
+      {showBloom && (
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center pointer-events-none animate-in fade-in duration-500">
+           <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md px-12 py-8 rounded-[40px] border-2 border-accent-gold shadow-[0_0_100px_rgba(212,175,55,0.4)] text-center">
+              <p className="text-xl sm:text-3xl font-header font-black text-accent-gold uppercase tracking-tighter">Identity Integrated</p>
+              <p className="text-[10px] sm:text-xs font-bold text-text-sage/60 dark:text-stone-light/60 uppercase tracking-[0.3em] mt-2">
+                Today, you didn't just move toward your Future Self—you lived as them.
+              </p>
+           </div>
+        </div>
+      )}
+
       {/* DYNAMIC PERSONA HEADER */}
       <header className="flex flex-col md:flex-row items-center md:items-start justify-between gap-10">
         <div className="text-center md:text-left space-y-4 sm:space-y-6 flex-1">
@@ -141,6 +184,106 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
           </button>
         </div>
       </header>
+
+      {/* REFINED DAILY DEBRIEF (Visible after 6:00 PM) */}
+      {isAfterSixPM && (
+        <section className="animate-in slide-in-from-bottom-4 duration-1000">
+           <div className={`bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[56px] border shadow-2xl relative overflow-hidden group transition-all duration-1000 ${isCoherentCelebration ? 'ring-4 ring-accent-gold/20' : ''}`} style={{ borderColor: `${activePersona.color}30` }}>
+              <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
+              
+              {/* STREAK COUNTER */}
+              {activePersonaId === 'visionary' && (
+                <div className="absolute top-8 right-12 flex items-center gap-2 px-4 py-1.5 bg-accent-gold/10 rounded-full border border-accent-gold/20 animate-in fade-in duration-700">
+                   <div className="w-1.5 h-1.5 bg-accent-gold rounded-full animate-pulse"></div>
+                   <span className="text-[9px] font-black uppercase tracking-widest text-accent-gold">Alignment Streak: {state.alignmentStreak}</span>
+                </div>
+              )}
+
+              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+                 <div className="space-y-6 flex-1 text-center md:text-left">
+                    <div className="flex items-center justify-center md:justify-start gap-4">
+                       <div className={`p-3 rounded-2xl bg-primary-sage dark:bg-white/5 transition-transform duration-700 ${isCoherentCelebration ? 'scale-110' : ''}`} style={{ color: activePersona.color }}>
+                          <MinimalIcon icon="gratitude" size={24} color="inherit" />
+                       </div>
+                       <h3 className="text-xs font-header font-black uppercase tracking-[0.5em] text-text-sage/40 dark:text-stone-light/40">Daily Refined Debrief</h3>
+                    </div>
+
+                    <div className="space-y-3">
+                       <h4 className="text-xl sm:text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase leading-tight">
+                          {activePersonaId === 'architect' && "Did you lay your cornerstone today?"}
+                          {activePersonaId === 'visionary' && "Did today’s actions manifest your Future Self through your three milestones?"}
+                          {activePersonaId === 'guardian' && "Did you protect your energy and intention today?"}
+                       </h4>
+                       {isCoherentCelebration && (
+                         <div className="bg-accent-gold/10 border-l-4 border-accent-gold p-6 rounded-r-2xl mt-6 animate-in slide-in-from-left-4">
+                           <p className="text-sm sm:text-base font-accent italic text-accent-gold font-bold">
+                             Architectural Coherence. Today, your actions successfully unified the Immediate, the Emergent, and the Legacy horizons.
+                           </p>
+                         </div>
+                       )}
+                    </div>
+
+                    {activePersonaId === 'visionary' && (
+                       <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-4">
+                          {[
+                             { id: 'immediate', label: 'Immediate Horizon' },
+                             { id: 'emergent', label: 'Emergent Identity' },
+                             { id: 'legacy', label: 'Legacy Foundation' }
+                          ].map(m => {
+                             const isSelected = visionaryMilestones.includes(m.id);
+                             return (
+                                <button
+                                   key={m.id}
+                                   onClick={() => toggleVisionaryMilestone(m.id)}
+                                   className={`px-6 py-3 rounded-full border-2 text-[9px] font-black uppercase tracking-widest transition-all ${
+                                      isSelected 
+                                      ? 'bg-accent-gold border-accent-gold text-white shadow-lg scale-105' 
+                                      : 'border-accent-gold/40 text-accent-gold hover:bg-accent-gold/5'
+                                   }`}
+                                >
+                                   {m.label}
+                                </button>
+                             );
+                          })}
+                       </div>
+                    )}
+
+                    {(activePersonaId === 'architect' || activePersonaId === 'guardian') && (
+                       <div className="flex items-center justify-center md:justify-start gap-6 pt-4">
+                          <button 
+                            onClick={() => setDebriefResponse(true)}
+                            className={`px-12 py-4 rounded-full border-2 text-[10px] font-black uppercase tracking-[0.3em] transition-all ${debriefResponse === true ? 'bg-text-sage text-white border-text-sage' : 'border-secondary-sage text-text-sage/40 hover:border-text-sage'}`}
+                            style={debriefResponse === true ? { backgroundColor: activePersona.color, borderColor: activePersona.color } : {}}
+                          >
+                             Protocol Confirmed
+                          </button>
+                          <button 
+                            onClick={() => setDebriefResponse(false)}
+                            className={`px-12 py-4 rounded-full border-2 text-[10px] font-black uppercase tracking-[0.3em] transition-all ${debriefResponse === false ? 'bg-accent-coral text-white border-accent-coral' : 'border-secondary-sage text-text-sage/40 hover:border-accent-coral'}`}
+                          >
+                             Adjustment Required
+                          </button>
+                       </div>
+                    )}
+                 </div>
+                 
+                 <div className="hidden lg:block shrink-0">
+                    <div className={`w-40 h-40 rounded-full border-2 flex items-center justify-center relative transition-all duration-1000 ${isCoherentCelebration ? 'border-accent-gold bg-accent-gold/5 shadow-[0_0_80px_rgba(212,175,55,0.4)]' : ''}`} style={{ borderColor: `${activePersona.color}20` }}>
+                       <div className={`absolute inset-0 rounded-full animate-ping ${isCoherentCelebration ? 'opacity-30 scale-150 duration-1000' : 'opacity-5'}`} style={{ backgroundColor: activePersona.color }}></div>
+                       <div className={isCoherentCelebration ? 'animate-gold-glow p-2 rounded-full ring-4 ring-accent-gold/20' : ''}>
+                         <MinimalIcon 
+                            icon="star" 
+                            size={64} 
+                            style={{ color: activePersona.color, filter: isCoherentCelebration ? 'drop-shadow(0 0 15px rgba(212,175,55,0.8))' : 'none' }} 
+                            className={isCoherentCelebration ? 'scale-125 transition-transform duration-700' : ''} 
+                         />
+                       </div>
+                    </div>
+                 </div>
+              </div>
+           </div>
+        </section>
+      )}
 
       {showLogForm && (
         <div className="animate-in slide-in-from-top-4 duration-500">

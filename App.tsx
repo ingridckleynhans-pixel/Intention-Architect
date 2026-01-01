@@ -63,7 +63,8 @@ const App: React.FC = () => {
             ...defaultNotificationSettings,
             ...(parsed.notificationSettings || {})
           },
-          activePersonaId: parsed.activePersonaId || initialPersona
+          activePersonaId: parsed.activePersonaId || initialPersona,
+          alignmentStreak: parsed.alignmentStreak || 0
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -78,7 +79,8 @@ const App: React.FC = () => {
       futureSelfLetters: [],
       lastUpdated: new Date().toISOString(),
       notificationSettings: defaultNotificationSettings,
-      activePersonaId: initialPersona
+      activePersonaId: initialPersona,
+      alignmentStreak: 0
     };
   });
 
@@ -359,6 +361,10 @@ const App: React.FC = () => {
     setState(prev => ({ ...prev, activePersonaId: id }));
   };
 
+  const handleIncrementStreak = () => {
+    setState(prev => ({ ...prev, alignmentStreak: prev.alignmentStreak + 1 }));
+  };
+
   if (!state.user) return <ProfileSetup onComplete={handleProfileComplete} />;
   if (!state.user.isVerified) return <VerificationScreen email={state.user.email || ''} onVerify={handleVerify} onSignOut={handleSignOut} />;
 
@@ -381,7 +387,7 @@ const App: React.FC = () => {
     >
       {showNotifications && <ArchitectInbox notifications={state.user.notifications || []} onRead={handleReadNotification} onNavigate={setActiveView} onClose={() => setShowNotifications(false)} />}
       {activeView === 'dashboard' ? (
-        <Dashboard state={state} onNavigate={setActiveView} onToggleDarkMode={toggleDarkMode} isDarkMode={darkMode} onSaveLog={handleSaveArchitectureLog} onBatchDailyCommit={handleBatchDailyCommit} onIntegrateIntervention={handleIntegrateIntervention} />
+        <Dashboard state={state} onNavigate={setActiveView} onToggleDarkMode={toggleDarkMode} isDarkMode={darkMode} onSaveLog={handleSaveArchitectureLog} onBatchDailyCommit={handleBatchDailyCommit} onIntegrateIntervention={handleIntegrateIntervention} onIncrementStreak={handleIncrementStreak} />
       ) : activeView === 'gratitude' ? (
         <GratitudeJournal entries={state.gratitudeEntries} onAddEntry={addGratitudeEntry} onUpdateEntry={(id, c, d, i) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.map(e => e.id === id ? { ...e, content: c, date: d, feelingIcon: i } : e) }))} onDeleteEntry={(id) => setState(prev => ({ ...prev, gratitudeEntries: prev.gratitudeEntries.filter(e => e.id !== id) }))} notificationSettings={state.notificationSettings} onUpdateNotificationSettings={updateNotificationSettings} />
       ) : activeView === 'future-self' ? (
