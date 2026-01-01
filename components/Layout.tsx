@@ -30,16 +30,7 @@ const Layout: React.FC<LayoutProps> = ({
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
-  // PERMANENT ARCHITECTURAL OVERRIDE: 
-  // Hierarchy Rule: Only show 'Core Dimensions'. Explicitly filter out anything that isn't a primary life area.
-  // 'Business A' and 'Business B' are entities within 'Career Path', not main navigation links.
-  const visibleAreas = (Object.values(areas) as IntentionArea[]).filter(area => 
-    area.visible && 
-    // Robust exclusion logic for sub-components
-    !area.id.toLowerCase().includes('business') && 
-    !area.id.toLowerCase().includes('venture') &&
-    !area.id.toLowerCase().includes('custom-')
-  );
+  const coreDimensions = (Object.values(areas) as IntentionArea[]).filter(area => area.visible);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const handleNavigation = (id: string) => {
@@ -77,7 +68,6 @@ const Layout: React.FC<LayoutProps> = ({
         />
       )}
 
-      {/* REVERTED: High-readability Dark Mode Sidebar styling */}
       <aside className={`
         fixed inset-y-0 left-0 z-50 w-72 sm:w-80 bg-white dark:bg-stone-dark border-r border-secondary-sage/30 dark:border-white/10
         flex flex-col transform transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1)
@@ -129,7 +119,7 @@ const Layout: React.FC<LayoutProps> = ({
           <div className="space-y-4">
             <div className="px-5 text-[10px] font-black text-accent-sage/40 dark:text-accent-sage/50 uppercase tracking-[0.5em]">Dimensions</div>
             <nav className="space-y-1">
-              {visibleAreas.map((area) => {
+              {coreDimensions.map((area) => {
                 const isActive = activeId === area.id;
                 const isSpiritual = area.id === CategoryId.SPIRITUAL;
                 return (

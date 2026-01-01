@@ -113,9 +113,9 @@ export interface MetricGauge {
   enabled: boolean;
   type: MetricType;
   displayMode: DisplayMode;
-  value: number; // Current value
-  target: number; // Target number or target growth %
-  baseline?: number; // Starting point for % growth
+  value: number; 
+  target: number; 
+  baseline?: number; 
   unit: string;
   isHighImpact?: boolean;
   lastUpdated: string;
@@ -128,7 +128,7 @@ export interface CareerEntity {
   isPriority: boolean;
   metrics: {
     alignmentScore: number;
-    growthGoals: MetricGauge[]; // Unified system for both Business & Employment
+    growthGoals: MetricGauge[]; 
   };
 }
 

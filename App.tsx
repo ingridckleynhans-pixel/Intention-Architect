@@ -60,7 +60,7 @@ const App: React.FC = () => {
           notificationSettings: {
             ...defaultNotificationSettings,
             ...(parsed.notificationSettings || {})
-          },
+          }
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -74,7 +74,7 @@ const App: React.FC = () => {
       futureSelfVision: defaultVision,
       futureSelfLetters: [],
       lastUpdated: new Date().toISOString(),
-      notificationSettings: defaultNotificationSettings,
+      notificationSettings: defaultNotificationSettings
     };
   });
 

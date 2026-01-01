@@ -89,10 +89,10 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
   };
 
   const professionalModes = [
-    { id: ProfessionalMode.SOLO_CAREER, title: 'SOLO CAREER', sub: 'EMPLOYED', icon: 'quill', tip: 'Career Focused' },
-    { id: ProfessionalMode.BUSINESS_OWNER, title: 'OWNER', sub: 'SINGLE VENTURE', icon: 'briefcase', tip: 'Commercial Lead' },
+    { id: ProfessionalMode.SOLO_CAREER, title: 'SOLO CAREER', sub: 'EMPLOYED', icon: 'gratitude', tip: 'Career Focused' },
+    { id: ProfessionalMode.BUSINESS_OWNER, title: 'OWNER', sub: 'SINGLE VENTURE', icon: 'career', tip: 'Commercial Lead' },
     { id: ProfessionalMode.HYBRID_ARCHITECT, title: 'HYBRID', sub: 'CAREER + VENTURE', icon: 'bolt', tip: 'Multi-Stream' },
-    { id: ProfessionalMode.VENTURE_ARCHITECT, title: 'ARCHITECT', sub: 'MULTI-VENTURE', icon: 'crown', tip: 'Empire Builder' },
+    { id: ProfessionalMode.VENTURE_ARCHITECT, title: 'ARCHITECT', sub: 'MULTI-VENTURE', icon: 'target', tip: 'Empire Builder' },
   ];
 
   const getWeightPercentage = (val: number) => Math.round((val / (sum || 1)) * 100);
@@ -183,7 +183,7 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ user, onUpdate, onCancel }) =
                     onClick={() => setProfMode(mode.id)}
                     className={`p-10 rounded-[40px] border-2 transition-all flex flex-col items-center justify-center space-y-6 relative overflow-hidden ${
                       isActive 
-                        ? 'bg-white dark:bg-stone-dark border-accent-sage ring-1 ring-accent-sage shadow-2xl scale-105' 
+                        ? 'bg-white dark:bg-stone-dark border-accent-sage shadow-2xl scale-105' 
                         : 'bg-white dark:bg-stone-dark border-secondary-sage/10 hover:border-accent-sage/40 opacity-40 grayscale hover:grayscale-0 hover:opacity-100'
                     }`}
                   >

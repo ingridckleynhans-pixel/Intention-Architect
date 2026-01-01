@@ -1,0 +1,29 @@
+{
+  "active_persona": "architect",
+  "personas": [
+    {
+      "id": "architect",
+      "name": "The Master Architect",
+      "tagline": "Build the Foundation",
+      "tone": "Grounded & Structural",
+      "daily_prompt": "What is the one 'brick' you must lay today to ensure your future structure remains stable?",
+      "color": "var(--accent-sage)"
+    },
+    {
+      "id": "visionary",
+      "name": "The Evolved Visionary",
+      "tagline": "See the Horizon",
+      "tone": "Expansive & Bold",
+      "daily_prompt": "Does your current action list reflect the person you intend to be in 3 years?",
+      "color": "var(--accent-gold)"
+    },
+    {
+      "id": "guardian",
+      "name": "The Presence Guardian",
+      "tagline": "Protect the Intent",
+      "tone": "Calm & Essential",
+      "daily_prompt": "What can you remove from your day to create more space for your true growth?",
+      "color": "var(--deep-coral)"
+    }
+  ]
+}

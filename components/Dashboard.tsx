@@ -105,7 +105,8 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
 
   return (
     <div className="space-y-12 sm:space-y-16 lg:space-y-24 animate-in fade-in duration-700">
-      {/* HEADER: Responsive Typography for professional mobile view */}
+      
+      {/* HEADER */}
       <header className="flex flex-col md:flex-row items-center md:items-start justify-between gap-10">
         <div className="text-center md:text-left space-y-3 sm:space-y-5">
           <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.85]">
@@ -187,7 +188,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                           <div key={goal.id} className="p-8 rounded-[40px] bg-primary-sage/40 dark:bg-white/5 border border-secondary-sage/30 shadow-sm transition-all hover:scale-[1.02]">
                              <div className="flex justify-between items-start mb-6">
                                 <div className="flex items-center gap-2">
-                                  <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/30">{goal.label}</p>
+                                  <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/40 dark:text-stone-light/30">{goal.label}</p>
                                   <MinimalIcon icon="info" size={8} color="text-accent-sage/20" title={`Physical goal: Target of ${goal.target} ${goal.unit}.`} />
                                 </div>
                                 {goal.isHighImpact && <span className="text-accent-coral text-xs" title="High leverage priority goal.">★</span>}
@@ -208,7 +209,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         </section>
       )}
 
-      {/* ANALYTICS GRID: Adjusted for mobile stacking */}
+      {/* ANALYTICS GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
         <div className="bg-white dark:bg-stone-dark p-8 sm:p-14 rounded-[48px] border border-secondary-sage/30 shadow-sm overflow-hidden">
           <div className="flex items-center gap-2 mb-12">
