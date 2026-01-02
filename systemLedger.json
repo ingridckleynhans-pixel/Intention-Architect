@@ -1,0 +1,39 @@
+
+{
+  "philosophy": {
+    "title": "The Triad of Alignment",
+    "content": "Intention Architect is a high-performance framework designed to bridge the gap between abstract vision and daily kinetic action. It operates on the principle of Coherence: the mathematical synchronization of what you do (Protocol), what you feel (Emotion), and who you say you are (Identity). By quantifying the qualitative, we collapse the distance between the current self and the ultimate potential.",
+    "corePillars": [
+      { "id": "protocol", "label": "Protocol (Action)", "desc": "The kinetic execution of daily habits and strategic milestones." },
+      { "id": "emotion", "label": "Emotion (Vibration)", "desc": "The internal frequency and resonance maintained during execution." },
+      { "id": "identity", "label": "Identity (Mindset)", "desc": "The linguistic and mental shift from scarcity to future-self abundance." }
+    ]
+  },
+  "userGuide": {
+    "title": "Architectural Operations",
+    "steps": [
+      {
+        "id": 1,
+        "label": "Anchor Intentions",
+        "desc": "Navigate to a Life Dimension (e.g., Health, Career) and define your Blueprint. Use 'AI Forge' to synchronize your linguistic identity through high-frequency affirmations."
+      },
+      {
+        "id": 2,
+        "label": "Audit Trajectory",
+        "desc": "Every evening, perform a Master Audit. Log your protocols, capture your emotional state, and narrate your day from the perspective of your Future Self."
+      },
+      {
+        "id": 3,
+        "label": "Lens Rotation",
+        "desc": "Switch between the Master Architect, Evolved Visionary, and Presence Guardian lenses to recalibrate your focus based on current system friction."
+      }
+    ]
+  },
+  "developerBlueprint": {
+    "version": "1.8.5-STABLE",
+    "kernel": "Gemini-3-Flash Neural Engine",
+    "logic": "RAG-driven Persona Calibration with Weighted Coherence Mathematics.",
+    "designSystem": "Minimalist Sage/Gold 1.2px Architectural Protocol",
+    "security": "Encrypted Identity Vault with Local Temporal Storage."
+  }
+}

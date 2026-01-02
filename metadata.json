@@ -1,5 +1,7 @@
 {
   "name": "Intention Architect",
   "description": "A high-performance dashboard for aligning life intentions, thoughts, and actions. Features AI-powered 'Future Self' coaching, alignment tracking, and visual life-balance analytics.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [
+    "microphone"
+  ]
 }

@@ -12,6 +12,7 @@ import ProfileSetup from './components/ProfileSetup';
 import ProfileEdit from './components/ProfileEdit';
 import VerificationScreen from './components/VerificationScreen';
 import ArchitectInbox from './components/ArchitectInbox';
+import BlueprintScreen from './components/BlueprintScreen';
 import { AppState, CategoryId, IntentionArea, GratitudeEntry, NotificationSettings, FutureSelfVision, FutureSelfLetter, UserProfile, IntentionItem, ArchitectureLog, NotificationMessage, TimeHorizon, VaultNote } from './types';
 import { INITIAL_AREAS } from './constants';
 
@@ -42,11 +43,10 @@ const App: React.FC = () => {
         const mergedAreas = { ...INITIAL_AREAS };
         if (parsed.areas) {
           Object.keys(parsed.areas).forEach(id => {
-            // Merge areas and ensure entities are cleaned up
+            // MERGE FIX: Ensure careerEntities are NOT purged on load
             mergedAreas[id] = {
               ...INITIAL_AREAS[id], 
-              ...parsed.areas[id],
-              careerEntities: [] // Ensure Business A/B remain purged even in legacy state
+              ...parsed.areas[id]
             };
           });
         }
@@ -106,7 +106,6 @@ const App: React.FC = () => {
       const today = now.toISOString().split('T')[0];
       const currentTimeStr = now.toTimeString().slice(0, 5);
 
-      // CRITICAL: Push notification reminder logic
       if (reminderEnabled && lastReminderSentDate !== today && currentTimeStr >= reminderTime) {
         if (Notification.permission === 'granted') {
           new Notification('Gratitude Check! ✨', {
@@ -145,7 +144,6 @@ const App: React.FC = () => {
       }
     };
 
-    // Check every 30 seconds for better precision on reminders
     const interval = setInterval(checkSystems, 30000);
     checkSystems();
     return () => clearInterval(interval);
@@ -439,6 +437,8 @@ const App: React.FC = () => {
         <AreaSettings areas={state.areas} onUpdateArea={updateAreaPartial} onAddArea={addArea} onDeleteArea={deleteArea} />
       ) : activeView === 'profile' ? (
         <ProfileEdit user={state.user} onUpdate={handleUpdateProfile} onCancel={() => setActiveView('dashboard')} />
+      ) : activeView === 'blueprint' ? (
+        <BlueprintScreen />
       ) : activeAreaData ? (
         <IntentionForm area={activeAreaData} onUpdate={updateArea} userId={state.user.id} />
       ) : null}

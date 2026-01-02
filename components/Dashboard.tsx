@@ -46,7 +46,6 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
   const isAfterSixPM = useMemo(() => new Date().getHours() >= 18, []);
   const areas = (Object.values(state.areas) as IntentionArea[]).filter(area => area.visible);
   
-  // Aggregate all affirmations from all items in all areas
   const allAffirmations = useMemo(() => {
     return Object.values(state.areas).flatMap(area => 
       area.items.flatMap(item => (item.affirmations || []).map(a => ({ 
@@ -106,17 +105,35 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
     gratitudeContent?: string
   ) => {
     setIsCalculating(true);
+    
+    // FIX: Sync completions to the global state
+    if (onBatchDailyCommit) {
+      const areaIdsMap: string[] = [];
+      const itemIdsMap: string[] = [];
+      
+      Object.values(state.areas).forEach(area => {
+        area.items.forEach(item => {
+          if (completedDailyIds.includes(item.id)) {
+            areaIdsMap.push(area.id);
+            itemIdsMap.push(item.id);
+          }
+        });
+      });
+      
+      onBatchDailyCommit(areaIdsMap, itemIdsMap);
+    }
+
     const sentiment = await analyzeSentiment(logData.brainDump, state);
     const logTemplate: ArchitectureLog = { ...logData, id: '', coherenceScore: 0, sentimentScore: sentiment, userId: state.user?.id || '' };
     const coherence = await calculateMasterCoherence(state, logTemplate);
     onSaveLog({ ...logData, userId: state.user?.id || '', id: Date.now().toString(), sentimentScore: sentiment, coherenceScore: coherence }, gratitudeContent);
+    
     setIsCalculating(false);
     setShowLogForm(false);
   };
 
   const handleIntegrate = (it: StrategicIntervention) => {
     setIntegratingId(it.itemId);
-    // Optimistic UI: remove immediately for smoother feel
     setInterventions(prev => prev.filter(item => item.itemId !== it.itemId));
     
     if (onIntegrateIntervention) {
@@ -161,7 +178,6 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         </div>
       )}
 
-      {/* MANTRA PORTAL MODAL */}
       {showMantraPortal && (
         <div className="fixed inset-0 z-[1001] flex items-center justify-center p-4 sm:p-12 animate-in fade-in duration-300">
            <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowMantraPortal(false)}></div>
@@ -240,75 +256,6 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         </div>
       </header>
 
-      {/* AFFIRMATION STREAM (Identity Transmissions) */}
-      {allAffirmations.length > 0 && (
-        <section className={`animate-in slide-in-from-bottom-2 duration-1000 ${isGuardian ? 'lg:px-12' : ''}`}>
-           <div className="px-4 flex items-center space-x-6 mb-8">
-              <div className="w-12 h-[1px] bg-accent-gold/30"></div>
-              <h3 className="text-[10px] font-header font-black text-accent-gold/60 uppercase tracking-[0.8em]">Identity Transmissions</h3>
-           </div>
-           <div 
-             onClick={() => setShowMantraPortal(true)}
-             className="bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border border-accent-gold/20 shadow-2xl relative overflow-hidden h-[300px] flex items-center justify-center group cursor-pointer hover:border-accent-gold/40 transition-all"
-           >
-              <div className="absolute inset-0 gold-gradient-bg opacity-50"></div>
-              <div className="absolute top-8 left-8 flex items-center gap-4 opacity-40">
-                 <MinimalIcon icon={allAffirmations[activeAffirmationIndex].icon} size={18} color="text-accent-gold" />
-                 <span className="text-[8px] font-black uppercase tracking-widest text-accent-gold">{allAffirmations[activeAffirmationIndex].area} Blueprint</span>
-              </div>
-              <p key={activeAffirmationIndex} className="text-2xl sm:text-4xl font-header font-black text-text-sage dark:text-stone-light text-center leading-tight uppercase tracking-tighter animate-in fade-in slide-in-from-bottom-4 duration-1000 max-w-3xl px-4">
-                 "{allAffirmations[activeAffirmationIndex].text}"
-              </p>
-              <div className="absolute bottom-10 flex gap-2">
-                 {allAffirmations.slice(0, Math.min(allAffirmations.length, 10)).map((_, i) => (
-                   <div key={i} className={`h-1 rounded-full transition-all duration-500 ${activeAffirmationIndex === i ? 'w-8 bg-accent-gold' : 'w-1 bg-accent-gold/20'}`} />
-                 ))}
-              </div>
-              <div className="absolute bottom-8 right-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                 <p className="text-[8px] font-black uppercase tracking-widest text-accent-gold">Open Archive →</p>
-              </div>
-           </div>
-        </section>
-      )}
-
-      {isAfterSixPM && (
-        <section className={`animate-in slide-in-from-bottom-4 duration-1000 ${isGuardian ? 'lg:px-12' : ''}`}>
-           <div className={`bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border shadow-2xl relative overflow-hidden group transition-all duration-1000`} style={{ borderColor: `${activePersona.color}30` }}>
-              <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
-              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
-                 <div className="space-y-8 flex-1 text-center md:text-left">
-                    <div className="flex items-center justify-center md:justify-start gap-4">
-                       <div className="p-3 rounded-2xl bg-primary-sage dark:bg-white/5" style={{ color: activePersona.color }}>
-                          <MinimalIcon icon="gratitude" size={24} color="inherit" />
-                       </div>
-                       <h3 className="text-xs font-header font-black uppercase tracking-[0.5em] text-text-sage/40 dark:text-stone-light/40">Daily Refined Debrief</h3>
-                    </div>
-                    <h4 className="text-2xl sm:text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase leading-tight">
-                       {activePersonaId === 'architect' && "Did you lay your cornerstone today?"}
-                       {activePersonaId === 'visionary' && "Did today’s actions manifest your Future Self?"}
-                       {activePersonaId === 'guardian' && "Did you protect your energy today?"}
-                    </h4>
-                    {isVisionary && (
-                       <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-4">
-                          {['immediate', 'emergent', 'legacy'].map(m => (
-                            <button key={m} onClick={() => toggleVisionaryMilestone(m)} className={`px-6 py-3 rounded-full border-2 text-[9px] font-black uppercase tracking-widest transition-all ${visionaryMilestones.includes(m) ? 'bg-accent-gold border-accent-gold text-white shadow-lg scale-105' : 'border-accent-gold/40 text-accent-gold hover:bg-accent-gold/5'}`}>
-                               {m}
-                            </button>
-                          ))}
-                       </div>
-                    )}
-                 </div>
-              </div>
-           </div>
-        </section>
-      )}
-
-      {showLogForm && (
-        <div className="animate-in slide-in-from-top-4 duration-500 w-full">
-          <ArchitectureLogForm state={state} onSave={handleLogArchitecture} isSaving={isCalculating} />
-        </div>
-      )}
-
       {/* STRATEGIC INTERVENTIONS HUD */}
       {interventions.length > 0 && (
         <section className={`space-y-12 ${isGuardian ? 'lg:px-12' : ''}`}>
@@ -354,6 +301,12 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
               ))}
            </div>
         </section>
+      )}
+
+      {showLogForm && (
+        <div className="animate-in slide-in-from-top-4 duration-500 w-full">
+          <ArchitectureLogForm state={state} onSave={handleLogArchitecture} isSaving={isCalculating} />
+        </div>
       )}
 
       <div className={isGuardian ? 'lg:px-12' : ''}>
@@ -403,9 +356,16 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                                 {goal.isHighImpact && <span className="text-accent-coral text-xs">★</span>}
                              </div>
                              <div className="space-y-4">
-                                <span className="text-2xl font-black text-text-sage dark:text-stone-light">{goal.value}<span className="text-[10px] opacity-30 ml-2 uppercase tracking-widest">{goal.unit}</span></span>
+                                <div className="flex items-baseline gap-2">
+                                  <span className="text-2xl font-black text-text-sage dark:text-stone-light">{goal.value}</span>
+                                  <span className="text-[10px] opacity-30 uppercase tracking-widest text-text-sage dark:text-stone-light">/ {goal.target} {goal.unit}</span>
+                                </div>
                                 <div className="h-1.5 w-full bg-secondary-sage/20 rounded-full overflow-hidden">
-                                   <div className="h-full transition-all duration-1000" style={{ width: `${Math.min((goal.value/goal.target)*100, 100)}%`, backgroundColor: activePersona.color }} />
+                                   <div className="h-full transition-all duration-1000" style={{ width: `${Math.min((goal.value/(goal.target||1))*100, 100)}%`, backgroundColor: activePersona.color }} />
+                                </div>
+                                <div className="flex justify-between text-[7px] font-bold text-text-sage/20 uppercase tracking-widest pt-2">
+                                   <span>Type: {goal.type}</span>
+                                   <span>Sync: {new Date(goal.lastUpdated).toLocaleDateString()}</span>
                                 </div>
                              </div>
                           </div>

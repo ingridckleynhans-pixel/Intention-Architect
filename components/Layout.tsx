@@ -206,7 +206,10 @@ const Layout: React.FC<LayoutProps> = ({
                  <p className="text-[8px] font-black text-accent-sage/40 uppercase tracking-widest">Architect</p>
               </div>
             </button>
-            <button onClick={onToggleDarkMode} className="p-2 text-text-sage/20 dark:text-stone-light/20 hover:text-accent-gold transition-colors"><MinimalIcon icon="star" size={16} color="inherit" /></button>
+            <div className="flex items-center gap-2">
+              <button onClick={() => handleNavigation('blueprint')} className="p-2 text-text-sage/20 dark:text-stone-light/20 hover:text-accent-sage transition-colors" title="Master Blueprint"><MinimalIcon icon="rocket" size={16} color="inherit" /></button>
+              <button onClick={onToggleDarkMode} className="p-2 text-text-sage/20 dark:text-stone-light/20 hover:text-accent-gold transition-colors"><MinimalIcon icon="star" size={16} color="inherit" /></button>
+            </div>
           </div>
           <button onClick={onSignOut} className="w-full py-4 border border-secondary-sage/40 dark:border-white/10 rounded-xl text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em] hover:bg-stone-50 dark:hover:bg-white/5 transition-all shadow-sm">Sign Out</button>
         </div>
