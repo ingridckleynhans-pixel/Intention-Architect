@@ -203,9 +203,6 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
   const openForge = (type: CareerEntityType) => {
     setEntityType(type);
     setShowEntityForm(true);
-    if (formRef.current) {
-        formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   };
 
   const isDaily = formItem.goalDate === 'Daily';
@@ -213,7 +210,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
 
   return (
     <div className="space-y-16 pb-32 animate-in fade-in duration-500 max-w-7xl mx-auto px-4">
-      {/* HUD Header - Refined to match image */}
+      {/* HUD Header - Matched to Image */}
       <header className="flex flex-col lg:flex-row items-start justify-between gap-12 pt-8">
         <div className="flex items-center space-x-10">
           <div className="w-24 h-24 sm:w-28 sm:h-28 bg-white dark:bg-stone-dark rounded-[40px] border border-secondary-sage/40 shadow-xl flex items-center justify-center">
@@ -227,7 +224,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
           </div>
         </div>
 
-        {/* Calibration Card - Refined to match image */}
+        {/* Calibration Card - Matched to Image */}
         <div className="bg-white dark:bg-stone-dark px-14 py-12 rounded-[56px] border border-secondary-sage/30 shadow-2xl flex flex-col space-y-8 min-w-[420px] relative overflow-hidden group">
            <div className="absolute inset-0 blueprint-grid opacity-[0.03] pointer-events-none"></div>
            <div className="flex justify-between items-center relative z-10">
@@ -278,7 +275,6 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
               </div>
            </div>
 
-           {/* FORGE FORM */}
            {showEntityForm && (
              <div className="bg-white dark:bg-stone-dark p-12 sm:p-20 rounded-[64px] border border-secondary-sage shadow-[0_48px_96px_rgba(0,0,0,0.1)] space-y-12 animate-in zoom-in-95 duration-500 max-w-5xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -320,7 +316,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
              </div>
            )}
 
-           {/* ASSET CARDS - List View */}
+           {/* ASSET CARDS - List View matched to image */}
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
               {(area.careerEntities || []).map(entity => {
                 const isViewingMetrics = viewingMetricsId === entity.id;

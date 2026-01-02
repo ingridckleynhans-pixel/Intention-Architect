@@ -72,6 +72,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
     return careerEntities.find(e => e.isPriority)?.id || careerEntities[0]?.id || null;
   });
 
+  // Re-sync active entity if entities change or name is updated
   const activeEntity = useMemo(() => 
     careerEntities.find(e => e.id === selectedEntityId) || careerEntities[0]
   , [careerEntities, selectedEntityId]);
@@ -145,22 +146,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
     }, 800);
   };
 
-  const toggleVisionaryMilestone = (m: string) => {
-    setVisionaryMilestones(prev => {
-      const next = prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m];
-      if (next.length === 3 && !celebrationAcknowledged) {
-        setShowBloom(true);
-        onIncrementStreak?.();
-        setCelebrationAcknowledged(true);
-        setTimeout(() => setShowBloom(false), 3000);
-      } else if (next.length < 3) setCelebrationAcknowledged(false);
-      return next;
-    });
-  };
-
   const isGuardian = activePersonaId === 'guardian';
-  const isVisionary = activePersonaId === 'visionary';
-
   const chartData = areas.map(area => ({ subject: area.title, score: area.alignmentScore, fullMark: 100 }));
   const SAGE_COLORS = ['#889689', '#A2B1A3', '#BCCABF', '#717D72', '#5A635B'];
 
@@ -244,15 +230,6 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
              <span className="opacity-40 text-xl">{showLogForm ? '✕' : '+'}</span>
              <span>{showLogForm ? 'CLOSE AUDIT' : 'NEW AUDIT'}</span>
           </button>
-          {allAffirmations.length > 0 && (
-             <button 
-              onClick={() => setShowMantraPortal(true)}
-              className="w-full sm:w-auto bg-white/50 dark:bg-stone-dark/50 border border-accent-gold/20 text-accent-gold px-16 py-4 rounded-full shadow-sm transition-all font-black text-[10px] uppercase tracking-[0.4em] hover:bg-accent-gold hover:text-white flex items-center justify-center gap-3"
-             >
-                <MinimalIcon icon="star" size={14} color="inherit" />
-                <span>AFFIRMATION PORTAL</span>
-             </button>
-          )}
         </div>
       </header>
 
@@ -313,7 +290,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         <CoherenceDisplay score={latestCoherence} lastAffirmation={state.areas[CategoryId.IMMEDIATE]?.affirmations?.[0]} user={state.user} onNavigate={onNavigate} />
       </div>
 
-      {/* EMPIRE PORTFOLIO */}
+      {/* EMPIRE PORTFOLIO - Matched logic for instant sync */}
       {careerEntities.length > 0 && (
         <section className={`space-y-12 ${isGuardian ? 'lg:px-12' : ''}`}>
            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-secondary-sage/20 pb-8 px-2">
@@ -338,7 +315,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                    <div className="space-y-10 max-w-md text-center lg:text-left w-full">
                       <div className="space-y-6">
                         <div className="bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 px-6 py-2 rounded-full inline-block">
-                           <span className="text-[9px] font-black uppercase tracking-[0.4em] text-text-sage/30">{activeEntity.type}</span>
+                           <span className="text-[9px] font-black uppercase tracking-[0.4em] text-text-sage/30">{activeEntity.type} Entity</span>
                         </div>
                         <h3 className="text-5xl sm:text-7xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.9]">{activeEntity.name}</h3>
                       </div>
@@ -350,15 +327,15 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                    
                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 flex-1 min-w-0 w-full">
                       {activeEntity.metrics.growthGoals.slice(0, 4).map(goal => (
-                          <div key={goal.id} className="p-8 rounded-[40px] bg-primary-sage/40 dark:bg-white/5 border border-secondary-sage/30 shadow-sm transition-all hover:scale-[1.02]">
+                          <div key={goal.id} className="p-8 rounded-[40px] bg-primary-sage/40 dark:bg-black/20 border border-secondary-sage/30 shadow-sm transition-all hover:scale-[1.02]">
                              <div className="flex justify-between items-start mb-6">
                                 <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/40 dark:text-stone-light/30">{goal.label}</p>
                                 {goal.isHighImpact && <span className="text-accent-coral text-xs">★</span>}
                              </div>
                              <div className="space-y-4">
-                                <div className="flex items-baseline gap-2">
-                                  <span className="text-2xl font-black text-text-sage dark:text-stone-light">{goal.value}</span>
-                                  <span className="text-[10px] opacity-30 uppercase tracking-widest text-text-sage dark:text-stone-light">/ {goal.target} {goal.unit}</span>
+                                <div className="flex items-baseline gap-2 text-text-sage dark:text-stone-light">
+                                  <span className="text-3xl font-black">{goal.value}</span>
+                                  <span className="text-[10px] opacity-30 uppercase tracking-widest">/ {goal.target} {goal.unit}</span>
                                 </div>
                                 <div className="h-1.5 w-full bg-secondary-sage/20 rounded-full overflow-hidden">
                                    <div className="h-full transition-all duration-1000" style={{ width: `${Math.min((goal.value/(goal.target||1))*100, 100)}%`, backgroundColor: activePersona.color }} />
