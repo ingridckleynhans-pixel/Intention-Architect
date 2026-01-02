@@ -68,6 +68,15 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [showReminderSettings, setShowReminderSettings] = useState(false);
 
+  // Local state for reminder form to allow "canceling" or "saving"
+  const [localReminderEnabled, setLocalReminderEnabled] = useState(notificationSettings.reminderEnabled);
+  const [localReminderTime, setLocalReminderTime] = useState(notificationSettings.reminderTime);
+
+  useEffect(() => {
+    setLocalReminderEnabled(notificationSettings.reminderEnabled);
+    setLocalReminderTime(notificationSettings.reminderTime);
+  }, [notificationSettings, showReminderSettings]);
+
   const filteredEntries = useMemo(() => {
     return (entries || []).filter(entry => {
       const entryFeeling = entry.feelingIcon || 'RADIANT';
@@ -138,6 +147,22 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
     setShowAtlas(false);
   };
 
+  const handleSaveReminders = () => {
+    if (localReminderEnabled && Notification.permission !== 'granted') {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          onUpdateNotificationSettings({ reminderEnabled: true, reminderTime: localReminderTime });
+          setShowReminderSettings(false);
+        } else {
+          alert('Notification permissions are required for reminders.');
+        }
+      });
+    } else {
+      onUpdateNotificationSettings({ reminderEnabled: localReminderEnabled, reminderTime: localReminderTime });
+      setShowReminderSettings(false);
+    }
+  };
+
   return (
     <div className="space-y-12 animate-in fade-in duration-500 pb-24 max-w-5xl mx-auto">
       <div className="fixed inset-0 pointer-events-none z-[200]">
@@ -164,6 +189,63 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
         </div>
       )}
 
+      {showReminderSettings && (
+        <div className="fixed inset-0 z-[800] flex items-center justify-center p-4 sm:p-12 animate-in fade-in duration-300">
+           <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowReminderSettings(false)}></div>
+           <div className="relative w-full max-w-md bg-white dark:bg-stone-dark rounded-[48px] shadow-2xl border border-accent-gold/20 p-10 sm:p-14 animate-in zoom-in-95">
+              <div className="text-center space-y-8">
+                 <div className="flex flex-col items-center">
+                    <div className="w-16 h-16 bg-accent-gold/10 rounded-3xl flex items-center justify-center mb-4">
+                       <MinimalIcon icon="calendar" size={32} color="text-accent-gold" />
+                    </div>
+                    <h3 className="text-xl font-header font-black uppercase tracking-[0.3em]">Reminder Protocol</h3>
+                    <p className="text-[10px] text-accent-gold uppercase tracking-widest mt-2 font-black">Daily Gratitude Anchoring</p>
+                 </div>
+
+                 <div className="space-y-10">
+                    <div className="flex items-center justify-between px-2">
+                       <div className="text-left">
+                          <p className="text-xs font-black uppercase tracking-widest">Active Alerts</p>
+                          <p className="text-[9px] text-text-sage/40 dark:text-stone-light/40 uppercase font-bold">Push Notification Status</p>
+                       </div>
+                       <button
+                          onClick={() => setLocalReminderEnabled(!localReminderEnabled)}
+                          className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none ${localReminderEnabled ? 'bg-accent-gold' : 'bg-secondary-sage'}`}
+                       >
+                          <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${localReminderEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                       </button>
+                    </div>
+
+                    <div className={`space-y-4 transition-all duration-500 ${localReminderEnabled ? 'opacity-100' : 'opacity-30 pointer-events-none'}`}>
+                       <p className="text-[10px] font-black uppercase tracking-widest text-text-sage/30">Target Time</p>
+                       <input 
+                          type="time" 
+                          value={localReminderTime} 
+                          onChange={(e) => setLocalReminderTime(e.target.value)} 
+                          className="w-full bg-primary-sage dark:bg-black/40 border border-secondary-sage/30 p-6 rounded-[32px] text-2xl font-black text-center text-accent-gold outline-none focus:border-accent-gold/40"
+                       />
+                    </div>
+
+                    <div className="pt-6 space-y-4">
+                       <button 
+                          onClick={handleSaveReminders}
+                          className="w-full bg-accent-gold text-white py-5 rounded-[28px] font-black uppercase tracking-[0.3em] text-[10px] shadow-xl hover:scale-102 active:scale-95 transition-all"
+                       >
+                          Save Protocol
+                       </button>
+                       <button 
+                          onClick={() => setShowReminderSettings(false)}
+                          className="text-[9px] font-black uppercase tracking-widest text-text-sage/30 hover:text-text-sage transition-colors"
+                       >
+                          Dismiss
+                       </button>
+                    </div>
+                 </div>
+              </div>
+           </div>
+        </div>
+      )}
+
       <header className="flex flex-col lg:flex-row lg:items-start justify-between gap-8 px-2">
         <div>
           <h2 className="text-3xl sm:text-6xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-none">Gratitude Journal</h2>
@@ -174,44 +256,49 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
              <span className="text-[10px] font-black uppercase tracking-widest text-text-sage/40">Anchors</span>
              <span className="text-2xl font-black text-accent-sage">{entries.length}</span>
           </div>
-          <button onClick={() => setShowReminderSettings(true)} className="px-10 py-5 bg-stone-dark text-white rounded-[32px] text-[10px] font-black uppercase tracking-widest">Reminders</button>
+          <button onClick={() => setShowReminderSettings(true)} className="px-10 py-5 bg-stone-dark text-white dark:bg-stone-light dark:text-stone-dark rounded-[32px] text-[10px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg">Reminders</button>
         </div>
       </header>
 
-      <div className="bg-white dark:bg-stone-dark/60 p-8 sm:p-14 rounded-[56px] border border-accent-sage/20 shadow-2xl relative overflow-hidden">
-        <form onSubmit={handleSubmit} className="space-y-12">
+      <div className="bg-white dark:bg-stone-dark/60 p-6 sm:p-14 rounded-[40px] sm:rounded-[56px] border border-accent-sage/20 shadow-2xl relative overflow-hidden">
+        <form onSubmit={handleSubmit} className="space-y-8 sm:space-y-12">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-            <div className="flex items-center space-x-6">
-              <div className="w-16 h-[1.5px] bg-accent-sage/30"></div>
-              <h3 className="text-[14px] font-header font-black uppercase tracking-[0.6em]">Seed of Thanks</h3>
+            <div className="flex items-center justify-center xl:justify-start space-x-4 sm:space-x-6">
+              <div className="hidden sm:block w-16 h-[1.5px] bg-accent-sage/30"></div>
+              <h3 className="text-[12px] sm:text-[14px] font-header font-black uppercase tracking-[0.6em] text-center xl:text-left">Seed of Thanks</h3>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center bg-primary-sage/60 dark:bg-black/30 p-1.5 rounded-full border border-secondary-sage/40 shadow-inner">
-                {QUICK_SELECT_FEELINGS.map(f => (
-                  <button key={f} type="button" title={EMOTION_DICTIONARY[f.charAt(0).toUpperCase() + f.slice(1).toLowerCase()] || f} onClick={() => setSelectedFeeling(f)} className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${selectedFeeling === f ? 'bg-accent-sage text-white shadow-md' : 'text-text-sage/40 hover:text-accent-sage'}`}>
-                    <MinimalIcon icon={FEELING_ICON_MAP[f] || 'target'} size={18} color="inherit" />
+            
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="w-full sm:w-auto flex items-center bg-primary-sage/60 dark:bg-black/30 p-1 sm:p-1.5 rounded-full border border-secondary-sage/40 shadow-inner overflow-x-auto custom-scrollbar no-scrollbar">
+                <div className="flex items-center shrink-0 min-w-max">
+                  {QUICK_SELECT_FEELINGS.map(f => (
+                    <button key={f} type="button" title={EMOTION_DICTIONARY[f.charAt(0).toUpperCase() + f.slice(1).toLowerCase()] || f} onClick={() => setSelectedFeeling(f)} className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all ${selectedFeeling === f ? 'bg-accent-sage text-white shadow-md' : 'text-text-sage/40 hover:text-accent-sage'}`}>
+                      <MinimalIcon icon={FEELING_ICON_MAP[f] || 'target'} size={18} color="inherit" />
+                    </button>
+                  ))}
+                  <div className="w-[1.2px] h-6 bg-secondary-sage/40 mx-2"></div>
+                  <button 
+                    type="button" 
+                    onClick={() => { setAtlasMode('entry'); setShowAtlas(true); }}
+                    title="Open Emotional Atlas"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-accent-gold hover:bg-accent-gold/10 transition-all"
+                  >
+                    <MinimalIcon icon="search" size={18} color="inherit" />
                   </button>
-                ))}
-                <div className="w-[1.2px] h-6 bg-secondary-sage/40 mx-2"></div>
-                <button 
-                  type="button" 
-                  onClick={() => { setAtlasMode('entry'); setShowAtlas(true); }}
-                  title="Open Emotional Atlas"
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-accent-gold hover:bg-accent-gold/10 transition-all animate-discovery-pulse"
-                >
-                  <MinimalIcon icon="search" size={18} color="inherit" />
-                </button>
+                </div>
               </div>
-              <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="bg-primary-sage dark:bg-black/30 px-6 py-4 rounded-full text-[10px] font-black outline-none border border-secondary-sage/40 h-12" />
+              <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="w-full sm:w-auto bg-primary-sage dark:bg-black/30 px-6 py-4 rounded-full text-[10px] font-black outline-none border border-secondary-sage/40 h-11 sm:h-12" />
             </div>
           </div>
-          <textarea ref={textareaRef} value={newEntry} onChange={(e) => setNewEntry(e.target.value)} disabled={isSuccessfullyAdded} className="w-full h-64 p-10 rounded-[48px] bg-primary-sage/30 dark:bg-black/20 text-xl font-accent italic leading-relaxed shadow-inner outline-none focus:border-accent-sage/20 border-2 border-transparent" placeholder="I am grateful for..." />
-          <div className="flex justify-between items-center px-4">
+          
+          <textarea ref={textareaRef} value={newEntry} onChange={(e) => setNewEntry(e.target.value)} disabled={isSuccessfullyAdded} className="w-full h-48 sm:h-64 p-6 sm:p-10 rounded-[32px] sm:rounded-[48px] bg-primary-sage/30 dark:bg-black/20 text-lg sm:text-xl font-accent italic leading-relaxed shadow-inner outline-none focus:border-accent-sage/20 border-2 border-transparent" placeholder="I am grateful for..." />
+          
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-6 px-2">
             <div className="flex items-center gap-3">
                <span className="text-[10px] font-black uppercase tracking-widest text-text-sage/30">Vibration:</span>
                <span className="text-[10px] font-black uppercase tracking-widest text-accent-sage bg-accent-sage/5 px-4 py-1.5 rounded-full border border-accent-sage/20" title={EMOTION_DICTIONARY[selectedFeeling.charAt(0).toUpperCase() + selectedFeeling.slice(1).toLowerCase()] || 'Selected Frequency'}>{selectedFeeling}</span>
             </div>
-            <button type="submit" disabled={!newEntry.trim()} className="bg-accent-sage text-white px-16 py-6 rounded-[40px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl">ANCHOR THANKS</button>
+            <button type="submit" disabled={!newEntry.trim()} className="w-full sm:w-auto bg-accent-sage text-white px-12 sm:px-16 py-5 sm:py-6 rounded-full font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl">ANCHOR THANKS</button>
           </div>
         </form>
       </div>
@@ -223,13 +310,13 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
           const definition = EMOTION_DICTIONARY[capitalized] || EMOTION_DICTIONARY[rawFeeling] || 'Vibrational anchor.';
           
           return (
-            <div key={entry.id} className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/20 shadow-sm flex flex-col justify-between h-[360px] relative group overflow-hidden">
+            <div key={entry.id} className="bg-white dark:bg-stone-dark p-8 sm:p-12 rounded-[40px] sm:rounded-[56px] border border-secondary-sage/20 shadow-sm flex flex-col justify-between min-h-[300px] sm:h-[360px] relative group overflow-hidden">
                <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
                <div>
-                  <span className="text-[12px] font-black text-text-sage/20 uppercase tracking-[0.5em]">{new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-                  <p className="text-text-sage/80 dark:text-stone-light/80 text-lg font-medium leading-relaxed italic mt-6 line-clamp-4">"{entry.content}"</p>
+                  <span className="text-[10px] sm:text-[12px] font-black text-text-sage/20 uppercase tracking-[0.5em]">{new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                  <p className="text-text-sage/80 dark:text-stone-light/80 text-base sm:text-lg font-medium leading-relaxed italic mt-4 sm:mt-6 line-clamp-4">"{entry.content}"</p>
                </div>
-               <div className="flex items-center justify-between pt-8 border-t border-secondary-sage/10">
+               <div className="flex items-center justify-between pt-6 sm:pt-8 border-t border-secondary-sage/10">
                   <div className="flex items-center gap-2 cursor-help" title={definition}>
                      <MinimalIcon icon={FEELING_ICON_MAP[rawFeeling] || 'target'} size={18} color="text-accent-sage/30" />
                      <span className="text-[8px] font-black uppercase tracking-widest text-text-sage/20">{rawFeeling}</span>
@@ -242,6 +329,11 @@ const GratitudeJournal: React.FC<GratitudeJournalProps> = ({
           );
         })}
       </div>
+      
+      <style dangerouslySetInnerHTML={{ __html: `
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      `}} />
     </div>
   );
 };

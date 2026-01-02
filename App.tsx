@@ -42,12 +42,11 @@ const App: React.FC = () => {
         const mergedAreas = { ...INITIAL_AREAS };
         if (parsed.areas) {
           Object.keys(parsed.areas).forEach(id => {
+            // Merge areas and ensure entities are cleaned up
             mergedAreas[id] = {
               ...INITIAL_AREAS[id], 
-              ...parsed.areas[id], 
-              careerEntities: id === CategoryId.CAREER 
-                ? (parsed.areas[id].careerEntities || INITIAL_AREAS[id].careerEntities || []) 
-                : parsed.areas[id].careerEntities
+              ...parsed.areas[id],
+              careerEntities: [] // Ensure Business A/B remain purged even in legacy state
             };
           });
         }
@@ -69,7 +68,7 @@ const App: React.FC = () => {
           alignmentStreak: parsed.alignmentStreak || 0,
           coherentDates: parsed.coherentDates || [],
           voiceIntroductionsSeen: parsed.voiceIntroductionsSeen || [],
-          isVoiceCalibrated: true // Skip test prompt globally
+          isVoiceCalibrated: true
         };
       } catch (e) {
         console.error("Failed to parse saved state", e);
@@ -89,7 +88,7 @@ const App: React.FC = () => {
       alignmentStreak: 0,
       coherentDates: [],
       voiceIntroductionsSeen: [],
-      isVoiceCalibrated: true // Skip test prompt globally
+      isVoiceCalibrated: true
     };
   });
 
@@ -107,11 +106,13 @@ const App: React.FC = () => {
       const today = now.toISOString().split('T')[0];
       const currentTimeStr = now.toTimeString().slice(0, 5);
 
+      // CRITICAL: Push notification reminder logic
       if (reminderEnabled && lastReminderSentDate !== today && currentTimeStr >= reminderTime) {
         if (Notification.permission === 'granted') {
           new Notification('Gratitude Check! ✨', {
             body: 'Pause for a moment of thanks. Anchor your wins in the Intention Architect.',
-            icon: '/favicon.ico'
+            icon: '/favicon.ico',
+            silent: false
           });
           updateNotificationSettings({ lastReminderSentDate: today });
         }
@@ -125,8 +126,8 @@ const App: React.FC = () => {
           currentNotifications.push({
             id: 'welcome-blueprint',
             subject: 'Welcome to Your Workspace',
-            body: `Your journey is personal. Whether you are building an empire or finding inner peace, you define the math.`,
-            ctaLabel: 'Set Your Weights',
+            body: `Your journey is personal. All life dimensions are active for your review.`,
+            ctaLabel: 'Review Profile',
             ctaAction: 'profile',
             dateSent: now.toISOString(),
             isRead: false,
@@ -144,7 +145,8 @@ const App: React.FC = () => {
       }
     };
 
-    const interval = setInterval(checkSystems, 60000);
+    // Check every 30 seconds for better precision on reminders
+    const interval = setInterval(checkSystems, 30000);
     checkSystems();
     return () => clearInterval(interval);
   }, [state.notificationSettings, state.user]);

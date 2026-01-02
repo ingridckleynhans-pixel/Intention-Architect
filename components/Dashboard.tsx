@@ -32,6 +32,8 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isVoiceSpeaking, setIsVoiceSpeaking] = useState(false);
   const [activeAffirmationIndex, setActiveAffirmationIndex] = useState(0);
+  const [integratingId, setIntegratingId] = useState<string | null>(null);
+  const [showMantraPortal, setShowMantraPortal] = useState(false);
 
   // Debrief States
   const [visionaryMilestones, setVisionaryMilestones] = useState<string[]>([]);
@@ -43,12 +45,16 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
 
   const isAfterSixPM = useMemo(() => new Date().getHours() >= 18, []);
   const areas = (Object.values(state.areas) as IntentionArea[]).filter(area => area.visible);
-  const today = new Date().toISOString().split('T')[0];
   
   // Aggregate all affirmations from all items in all areas
   const allAffirmations = useMemo(() => {
     return Object.values(state.areas).flatMap(area => 
-      area.items.flatMap(item => (item.affirmations || []).map(a => ({ text: a, area: area.title, icon: area.icon })))
+      area.items.flatMap(item => (item.affirmations || []).map(a => ({ 
+        text: a, 
+        area: area.title, 
+        icon: area.icon,
+        intention: item.result
+      })))
     );
   }, [state.areas]);
 
@@ -108,6 +114,20 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
     setShowLogForm(false);
   };
 
+  const handleIntegrate = (it: StrategicIntervention) => {
+    setIntegratingId(it.itemId);
+    // Optimistic UI: remove immediately for smoother feel
+    setInterventions(prev => prev.filter(item => item.itemId !== it.itemId));
+    
+    if (onIntegrateIntervention) {
+      onIntegrateIntervention(it.areaId, it.itemId, it.intervention);
+    }
+    
+    setTimeout(() => {
+      setIntegratingId(null);
+    }, 800);
+  };
+
   const toggleVisionaryMilestone = (m: string) => {
     setVisionaryMilestones(prev => {
       const next = prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m];
@@ -141,6 +161,45 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
         </div>
       )}
 
+      {/* MANTRA PORTAL MODAL */}
+      {showMantraPortal && (
+        <div className="fixed inset-0 z-[1001] flex items-center justify-center p-4 sm:p-12 animate-in fade-in duration-300">
+           <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowMantraPortal(false)}></div>
+           <div className="relative w-full max-w-4xl bg-white dark:bg-stone-dark rounded-[56px] shadow-2xl border border-accent-gold/20 flex flex-col animate-in zoom-in-95 duration-500 h-[80vh]">
+              <header className="p-8 sm:p-12 border-b border-accent-gold/10 flex items-center justify-between shrink-0">
+                 <div className="space-y-2">
+                    <h2 className="text-xl sm:text-4xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">Affirmation Archive</h2>
+                    <p className="text-[10px] font-black text-accent-gold uppercase tracking-[0.4em]">Active Identity Transmissions</p>
+                 </div>
+                 <button onClick={() => setShowMantraPortal(false)} className="p-4 rounded-full bg-primary-sage dark:bg-white/5 text-text-sage/40 hover:text-accent-coral transition-all">
+                    <MinimalIcon icon="close" size={24} />
+                 </button>
+              </header>
+              <div className="flex-1 overflow-y-auto p-8 sm:p-12 space-y-6 custom-scrollbar">
+                 {allAffirmations.length === 0 ? (
+                   <div className="py-20 text-center opacity-30">
+                      <p className="text-xl font-black uppercase tracking-widest">No generated mantras active.</p>
+                      <p className="text-xs font-bold mt-4 uppercase tracking-[0.4em]">Anchor intentions and use 'AI Recalibrate' to generate.</p>
+                   </div>
+                 ) : (
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {allAffirmations.map((aff, i) => (
+                        <div key={i} className="p-8 rounded-[40px] bg-primary-sage/30 dark:bg-white/5 border border-accent-gold/10 shadow-sm space-y-4 hover:border-accent-gold transition-colors">
+                           <div className="flex items-center gap-3 opacity-40">
+                              <MinimalIcon icon={aff.icon} size={14} color="text-accent-gold" />
+                              <span className="text-[8px] font-black uppercase tracking-widest text-accent-gold">{aff.area}</span>
+                           </div>
+                           <p className="text-lg font-accent italic text-text-sage dark:text-stone-light leading-relaxed">"{aff.text}"</p>
+                           <p className="text-[8px] font-bold text-text-sage/30 uppercase tracking-widest">Target: {aff.intention}</p>
+                        </div>
+                      ))}
+                   </div>
+                 )}
+              </div>
+           </div>
+        </div>
+      )}
+
       <header className={`flex flex-col md:flex-row items-center md:items-start justify-between gap-12 transition-all duration-700 ${isGuardian ? 'lg:px-12' : ''}`}>
         <div className="text-center md:text-left space-y-8 flex-1 w-full">
           <div className="space-y-4">
@@ -160,7 +219,7 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
           </div>
         </div>
         
-        <div className="shrink-0 w-full sm:w-auto">
+        <div className="shrink-0 w-full sm:w-auto space-y-4">
           <button 
             onClick={() => setShowLogForm(!showLogForm)} 
             className="w-full sm:w-auto text-white px-16 py-8 rounded-full shadow-xl transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center gap-4"
@@ -169,6 +228,15 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
              <span className="opacity-40 text-xl">{showLogForm ? '✕' : '+'}</span>
              <span>{showLogForm ? 'CLOSE AUDIT' : 'NEW AUDIT'}</span>
           </button>
+          {allAffirmations.length > 0 && (
+             <button 
+              onClick={() => setShowMantraPortal(true)}
+              className="w-full sm:w-auto bg-white/50 dark:bg-stone-dark/50 border border-accent-gold/20 text-accent-gold px-16 py-4 rounded-full shadow-sm transition-all font-black text-[10px] uppercase tracking-[0.4em] hover:bg-accent-gold hover:text-white flex items-center justify-center gap-3"
+             >
+                <MinimalIcon icon="star" size={14} color="inherit" />
+                <span>AFFIRMATION PORTAL</span>
+             </button>
+          )}
         </div>
       </header>
 
@@ -179,7 +247,10 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
               <div className="w-12 h-[1px] bg-accent-gold/30"></div>
               <h3 className="text-[10px] font-header font-black text-accent-gold/60 uppercase tracking-[0.8em]">Identity Transmissions</h3>
            </div>
-           <div className="bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border border-accent-gold/20 shadow-2xl relative overflow-hidden h-[300px] flex items-center justify-center group">
+           <div 
+             onClick={() => setShowMantraPortal(true)}
+             className="bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border border-accent-gold/20 shadow-2xl relative overflow-hidden h-[300px] flex items-center justify-center group cursor-pointer hover:border-accent-gold/40 transition-all"
+           >
               <div className="absolute inset-0 gold-gradient-bg opacity-50"></div>
               <div className="absolute top-8 left-8 flex items-center gap-4 opacity-40">
                  <MinimalIcon icon={allAffirmations[activeAffirmationIndex].icon} size={18} color="text-accent-gold" />
@@ -192,6 +263,9 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
                  {allAffirmations.slice(0, Math.min(allAffirmations.length, 10)).map((_, i) => (
                    <div key={i} className={`h-1 rounded-full transition-all duration-500 ${activeAffirmationIndex === i ? 'w-8 bg-accent-gold' : 'w-1 bg-accent-gold/20'}`} />
                  ))}
+              </div>
+              <div className="absolute bottom-8 right-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                 <p className="text-[8px] font-black uppercase tracking-widest text-accent-gold">Open Archive →</p>
               </div>
            </div>
         </section>
@@ -245,21 +319,36 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               {interventions.map((it) => (
                 <div key={it.itemId} className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-accent-coral/20 shadow-xl relative overflow-hidden group">
-                   <div className="absolute top-0 left-0 w-2 h-full bg-accent-coral"></div>
+                   <div className="absolute top-0 left-0 w-2.5 h-full bg-accent-coral"></div>
                    <div className="space-y-8 relative z-10">
                       <header className="flex justify-between items-start">
-                         <span className="text-[10px] font-black text-accent-coral uppercase tracking-widest bg-accent-coral/10 px-4 py-1.5 rounded-full border border-accent-coral/20">{it.areaTitle} Calibration</span>
+                         <div className="px-5 py-2.5 bg-accent-coral/10 rounded-full border border-accent-coral/20">
+                           <span className="text-[10px] font-black text-accent-coral uppercase tracking-widest">{it.areaTitle} Calibration</span>
+                         </div>
                          <div className="p-3 bg-accent-coral/5 rounded-2xl"><MinimalIcon icon="bolt" size={20} color="text-accent-coral" /></div>
                       </header>
-                      <div className="space-y-3">
-                         <p className="text-sm font-bold text-text-sage/40 uppercase tracking-widest">Observation</p>
-                         <p className="text-lg font-header font-black text-text-sage dark:text-stone-light uppercase leading-tight italic">"{it.insight}"</p>
+                      <div className="space-y-4">
+                         <p className="text-[10px] font-black text-text-sage/30 uppercase tracking-[0.4em] ml-2">Observation</p>
+                         <p className="text-[20px] font-header font-black text-text-sage dark:text-stone-light uppercase leading-[1.2] italic">"{it.insight}"</p>
                       </div>
-                      <div className="bg-primary-sage/40 dark:bg-black/20 p-8 rounded-[40px] border border-secondary-sage/20">
-                         <p className="text-[10px] font-black uppercase tracking-widest text-text-sage/30 mb-4">Recommended Protocol</p>
+                      <div className="bg-primary-sage/40 dark:bg-black/20 p-8 rounded-[40px] border border-secondary-sage/20 shadow-inner">
+                         <p className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 mb-4">Recommended Protocol</p>
                          <p className="text-base font-medium text-text-sage dark:text-stone-light/80 italic leading-relaxed">"{it.intervention}"</p>
                       </div>
-                      <button onClick={() => onIntegrateIntervention?.(it.areaId, it.itemId, it.intervention)} className="w-full py-6 bg-accent-coral text-white rounded-full text-[10px] font-black uppercase tracking-[0.4em] shadow-lg hover:scale-[1.02] active:scale-95 transition-all">Integrate Protocol</button>
+                      <button 
+                        onClick={() => handleIntegrate(it)} 
+                        disabled={integratingId === it.itemId}
+                        className={`w-full py-8 bg-accent-coral text-white rounded-[32px] text-[12px] font-black uppercase tracking-[0.4em] shadow-[0_24px_48px_rgba(231,111,81,0.2)] hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-4 ${integratingId === it.itemId ? 'opacity-50 grayscale' : ''}`}
+                      >
+                         {integratingId === it.itemId ? (
+                           <>
+                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                             <span>Integrating Protocol...</span>
+                           </>
+                         ) : (
+                           <span>Integrate Protocol</span>
+                         )}
+                      </button>
                    </div>
                 </div>
               ))}

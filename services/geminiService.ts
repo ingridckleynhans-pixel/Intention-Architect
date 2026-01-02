@@ -172,20 +172,17 @@ export const getGratitudeReflection = async (entries: GratitudeEntry[]) => {
 
 export const getVoiceConsultation = async (state: AppState, userMessage: string) => {
   const activePersonaId = state.activePersonaId || 'architect';
-  const isVentureArchitect = state.user?.professionalMode === ProfessionalMode.VENTURE_ARCHITECT;
-
   const dimensionsText = Object.values(state.areas).map(a => `${a.title}: ${a.items.map(i => `${i.result} (Status: ${i.status})`).join('; ')}`).join('\n');
-  const businessText = Object.values(state.areas).flatMap(a => a.careerEntities || []).map(e => `${e.name} (${e.type}): Metrics: ${e.metrics.growthGoals.map(g => `${g.label}: ${g.value}/${g.target}`).join(', ')}`).join('\n');
   const visionsText = Object.entries(state.futureSelfVision.areaVisions).map(([id, h]) => `${state.areas[id]?.title || id}: Ultimate: ${h.ultimate}`).join('\n');
   const vaultText = state.vaultNotes?.map(n => `[${n.category}] ${n.title}: ${n.content}`).join('\n') || "No notes.";
 
   let pInstr = "";
   if (activePersonaId === 'architect') {
-    pInstr = `Persona: MASTER ARCHITECT. Style: Methodical. Focus: Structural integrity of daily structure. ${isVentureArchitect ? "Special: Coach on balance between 'Employment Brick' and 'Venture Projects Business A/B'. Ensure foundation supports expansion." : ""}`;
+    pInstr = `Persona: MASTER ARCHITECT. Style: Methodical. Focus: Structural integrity of daily habits and career trajectory. Ensure foundation supports professional expansion.`;
   } else if (activePersonaId === 'visionary') {
-    pInstr = `Persona: EVOLVED VISIONARY. Style: Expansive. Focus: Portals to Ultimate Horizon. ${isVentureArchitect ? "Special: Frame 'Employment' and 'Ventures' as unified streams for Legacy Foundation." : ""}`;
+    pInstr = `Persona: EVOLVED VISIONARY. Style: Expansive. Focus: Portals to Ultimate Horizon. Frame professional streams as unified for Legacy Foundation.`;
   } else if (activePersonaId === 'guardian') {
-    pInstr = `Persona: PRESENCE GUARDIAN. Style: Minimalist. Focus: Energy leakage. ${isVentureArchitect ? "Special: Monitor friction between 'Employment' and 'Multi-Business ventures'. Subtract non-essential noise." : ""}`;
+    pInstr = `Persona: PRESENCE GUARDIAN. Style: Minimalist. Focus: Energy leakage. Monitor friction and subtract non-essential noise.`;
   }
 
   const systemInstruction = `
@@ -194,12 +191,11 @@ export const getVoiceConsultation = async (state: AppState, userMessage: string)
     1. Full access to Context.
     2. Answer factual queries FIRST using Context data (tasks, metrics, vault notes).
     3. If factual info missing, return to Intention Architect philosophy.
-    4. STRICT: Refer to professional streams as 'Your Employment' or 'Your Ventures'. No industry assumptions.
+    4. STRICT: Refer to professional streams as 'Your Career Path'. No industry assumptions.
     5. Direct, under 60 words.
     CONTEXT:
     USER: ${state.user?.name || 'Architect'}. MODE: ${state.user?.professionalMode}.
     DIMENSIONS: ${dimensionsText}
-    EMPIRE: ${businessText}
     VISIONS: ${visionsText}
     VAULT: ${vaultText}
   `;
