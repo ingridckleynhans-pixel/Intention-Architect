@@ -1,7 +1,7 @@
 
 // @ts-nocheck
 import React, { useState, useMemo, useEffect } from 'react';
-import { AppState, IntentionArea, CategoryId, ArchitectureLog, CareerEntity, MetricGauge, GapAnalysis, StrategicIntervention, MetricType } from '../types';
+import { AppState, IntentionArea, CategoryId, ArchitectureLog, CareerEntity, MetricGauge, GapAnalysis, StrategicIntervention, MetricType, IntentionItem } from '../types';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { analyzeSentiment, calculateMasterCoherence } from '../services/coherenceEngine';
 import { getGapAnalysis, getStrategicGuidance } from '../services/geminiService';
@@ -31,9 +31,9 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
   const [interventions, setInterventions] = useState<StrategicIntervention[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isVoiceSpeaking, setIsVoiceSpeaking] = useState(false);
+  const [activeAffirmationIndex, setActiveAffirmationIndex] = useState(0);
 
   // Debrief States
-  const [debriefResponse, setDebriefResponse] = useState<boolean | null>(null);
   const [visionaryMilestones, setVisionaryMilestones] = useState<string[]>([]);
   const [showBloom, setShowBloom] = useState(false);
   const [celebrationAcknowledged, setCelebrationAcknowledged] = useState(false);
@@ -44,9 +44,25 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
   const isAfterSixPM = useMemo(() => new Date().getHours() >= 18, []);
   const areas = (Object.values(state.areas) as IntentionArea[]).filter(area => area.visible);
   const today = new Date().toISOString().split('T')[0];
+  
+  // Aggregate all affirmations from all items in all areas
+  const allAffirmations = useMemo(() => {
+    return Object.values(state.areas).flatMap(area => 
+      area.items.flatMap(item => (item.affirmations || []).map(a => ({ text: a, area: area.title, icon: area.icon })))
+    );
+  }, [state.areas]);
+
+  useEffect(() => {
+    if (allAffirmations.length > 0) {
+      const interval = setInterval(() => {
+        setActiveAffirmationIndex(prev => (prev + 1) % allAffirmations.length);
+      }, 8000);
+      return () => clearInterval(interval);
+    }
+  }, [allAffirmations.length]);
+
   const careerArea = state.areas[CategoryId.CAREER];
   const careerEntities = useMemo(() => careerArea?.careerEntities || [], [careerArea]);
-  
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(() => {
     return careerEntities.find(e => e.isPriority)?.id || careerEntities[0]?.id || null;
   });
@@ -105,30 +121,15 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
     });
   };
 
-  const renderFeelingTooltipTags = (feelingStr: string) => {
-    if (!feelingStr) return null;
-    return feelingStr.split(',').map((f, idx) => {
-      const trimmed = f.trim();
-      const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-      const def = EMOTION_DICTIONARY[capitalized] || EMOTION_DICTIONARY[trimmed] || 'Architectural resonance.';
-      return (
-        <span key={idx} title={def} className="cursor-help hover:text-accent-sage underline decoration-dotted decoration-accent-sage/30">
-          {trimmed}{idx < feelingStr.split(',').length - 1 ? ', ' : ''}
-        </span>
-      );
-    });
-  };
-
   const isGuardian = activePersonaId === 'guardian';
   const isVisionary = activePersonaId === 'visionary';
-  const isArchitect = activePersonaId === 'architect';
 
   const chartData = areas.map(area => ({ subject: area.title, score: area.alignmentScore, fullMark: 100 }));
   const SAGE_COLORS = ['#889689', '#A2B1A3', '#BCCABF', '#717D72', '#5A635B'];
 
   return (
     <div className={`transition-all duration-1000 relative ${showBloom ? 'animate-bloom-pulse' : ''} 
-      ${isGuardian ? 'space-y-32 lg:space-y-48 pb-40' : 'space-y-16 lg:space-y-24'}`}>
+      ${isGuardian ? 'space-y-24 sm:space-y-32 lg:space-y-48 pb-40' : 'space-y-12 sm:space-y-16 lg:space-y-24'}`}>
       
       <VoiceConsultant state={state} onSpeakingStateChange={setIsVoiceSpeaking} onMarkIntroSeen={onMarkIntroSeen} />
 
@@ -159,10 +160,10 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
           </div>
         </div>
         
-        <div className="shrink-0">
+        <div className="shrink-0 w-full sm:w-auto">
           <button 
             onClick={() => setShowLogForm(!showLogForm)} 
-            className="text-white px-16 py-8 rounded-full shadow-xl transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center gap-4"
+            className="w-full sm:w-auto text-white px-16 py-8 rounded-full shadow-xl transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center gap-4"
             style={{ backgroundColor: activePersona.color }}
           >
              <span className="opacity-40 text-xl">{showLogForm ? '✕' : '+'}</span>
@@ -170,6 +171,31 @@ const Dashboard: React.FC<DashboardProps> = ({ state, onNavigate, onToggleDarkMo
           </button>
         </div>
       </header>
+
+      {/* AFFIRMATION STREAM (Identity Transmissions) */}
+      {allAffirmations.length > 0 && (
+        <section className={`animate-in slide-in-from-bottom-2 duration-1000 ${isGuardian ? 'lg:px-12' : ''}`}>
+           <div className="px-4 flex items-center space-x-6 mb-8">
+              <div className="w-12 h-[1px] bg-accent-gold/30"></div>
+              <h3 className="text-[10px] font-header font-black text-accent-gold/60 uppercase tracking-[0.8em]">Identity Transmissions</h3>
+           </div>
+           <div className="bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border border-accent-gold/20 shadow-2xl relative overflow-hidden h-[300px] flex items-center justify-center group">
+              <div className="absolute inset-0 gold-gradient-bg opacity-50"></div>
+              <div className="absolute top-8 left-8 flex items-center gap-4 opacity-40">
+                 <MinimalIcon icon={allAffirmations[activeAffirmationIndex].icon} size={18} color="text-accent-gold" />
+                 <span className="text-[8px] font-black uppercase tracking-widest text-accent-gold">{allAffirmations[activeAffirmationIndex].area} Blueprint</span>
+              </div>
+              <p key={activeAffirmationIndex} className="text-2xl sm:text-4xl font-header font-black text-text-sage dark:text-stone-light text-center leading-tight uppercase tracking-tighter animate-in fade-in slide-in-from-bottom-4 duration-1000 max-w-3xl px-4">
+                 "{allAffirmations[activeAffirmationIndex].text}"
+              </p>
+              <div className="absolute bottom-10 flex gap-2">
+                 {allAffirmations.slice(0, Math.min(allAffirmations.length, 10)).map((_, i) => (
+                   <div key={i} className={`h-1 rounded-full transition-all duration-500 ${activeAffirmationIndex === i ? 'w-8 bg-accent-gold' : 'w-1 bg-accent-gold/20'}`} />
+                 ))}
+              </div>
+           </div>
+        </section>
+      )}
 
       {isAfterSixPM && (
         <section className={`animate-in slide-in-from-bottom-4 duration-1000 ${isGuardian ? 'lg:px-12' : ''}`}>
