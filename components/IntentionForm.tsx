@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { IntentionArea, IntentionItem, CategoryId, CareerEntity, CareerEntityType, Milestone, MilestoneStatus, ItemStatus, MetricGauge, MetricType, DisplayMode, TimeHorizon } from '../types';
+import { IntentionArea, IntentionItem, CategoryId, Milestone, MilestoneStatus, ItemStatus, TimeHorizon } from '../types';
 import { EMOTION_DICTIONARY } from '../constants';
 import { generateAffirmationsForItem } from '../services/geminiService';
 import MinimalIcon from './MinimalIcon';
@@ -14,49 +14,16 @@ interface IntentionFormProps {
 const getStatusConfig = (status: ItemStatus | MilestoneStatus) => {
   switch (status) {
     case 'not-started': 
-      return { 
-        color: 'bg-stone-300 dark:bg-stone-700', 
-        text: 'Potential: Not yet initiated in the physical plane.', 
-        icon: 'dashboard', 
-        glow: '' 
-      };
+      return { color: 'bg-stone-300 dark:bg-stone-700', icon: 'dashboard' };
     case 'on-track': 
-      return { 
-        color: 'bg-[#43C287]', 
-        text: 'Kinetic Momentum: Active execution and aligned progress.', 
-        icon: 'bolt', 
-        glow: 'shadow-[0_0_15px_rgba(67,194,135,0.5)] ring-2 ring-[#43C287]/20' 
-      }; 
+      return { color: 'bg-[#43C287]', icon: 'bolt' }; 
     case 'attention': 
     case 'delayed': 
-      return { 
-        color: 'bg-[#E28B85]', 
-        text: 'Strategic Friction: Stalled progress requiring course correction.', 
-        icon: 'info', 
-        glow: 'shadow-[0_0_15px_rgba(226,139,133,0.5)] ring-2 ring-[#E28B85]/20' 
-      }; 
+      return { color: 'bg-[#E28B85]', icon: 'info' }; 
     case 'completed': 
-      return { 
-        color: 'bg-[#5B8FF9]', 
-        text: 'Manifested: Intention fully realized and anchored in reality.', 
-        icon: 'check', 
-        glow: 'shadow-[0_0_15px_rgba(91,143,249,0.5)] ring-2 ring-[#5B8FF9]/20' 
-      }; 
+      return { color: 'bg-[#5B8FF9]', icon: 'check' }; 
     default: 
-      return { 
-        color: 'bg-secondary-sage', 
-        text: 'Pending Analysis', 
-        icon: 'target', 
-        glow: '' 
-      };
-  }
-};
-
-const getHorizonLabel = (horizon: TimeHorizon) => {
-  switch (horizon) {
-    case 'proximity': return 'Proximity Self';
-    case 'emerging': return 'Emerging Self';
-    case 'ultimate': return 'Ultimate Self';
+      return { color: 'bg-secondary-sage', icon: 'target' };
   }
 };
 
@@ -67,35 +34,41 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
   const [atlasSearch, setAtlasSearch] = useState('');
   const [isGeneratingAffirmations, setIsGeneratingAffirmations] = useState(false);
   
-  const [renamingEntityId, setRenamingEntityId] = useState<string | null>(null);
-  const [tempName, setTempName] = useState('');
-  
-  const careerEntities = area.careerEntities || [];
+  const [milestoneLabel, setMilestoneLabel] = useState('');
+  const [milestoneDate, setMilestoneDate] = useState('');
 
   const initialFormState = useMemo((): Omit<IntentionItem, 'id'> => ({
     userId,
-    result: '', thought: '', feeling: '', action: '',
-    affirmations: [],
-    subType: careerEntities.find(e => e.isPriority)?.id || careerEntities[0]?.id || '',
+    result: '', 
+    action: '', 
+    thought: '', 
+    feeling: '',
+    affirmations: ['', '', ''],
     targetHorizon: 'proximity' as TimeHorizon, 
     status: 'on-track' as ItemStatus, 
-    goalDate: 'Daily', 
+    goalDate: new Date().toISOString().split('T')[0], 
     dailyCompletions: [], 
     completedDate: '', 
     milestones: [], 
     isHighImpact: false
-  }), [userId, careerEntities]);
+  }), [userId]);
 
   const [formItem, setFormItem] = useState<Omit<IntentionItem, 'id'>>(initialFormState);
 
   useEffect(() => {
     setEditingId(null);
     setFormItem(initialFormState);
-  }, [area.id]); 
+  }, [area.id, initialFormState]); 
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement | HTMLSelectElement | HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormItem(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleAffirmationChange = (index: number, value: string) => {
+    const newAffs = [...(formItem.affirmations || ['', '', ''])];
+    newAffs[index] = value;
+    setFormItem(prev => ({ ...prev, affirmations: newAffs }));
   };
 
   const handleAiAffirmations = async () => {
@@ -103,10 +76,28 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
     setIsGeneratingAffirmations(true);
     try {
       const generated = await generateAffirmationsForItem(formItem);
-      setFormItem(prev => ({ ...prev, affirmations: generated }));
+      // Ensure we have at least 3
+      const padded = [...generated, '', '', ''].slice(0, 3);
+      setFormItem(prev => ({ ...prev, affirmations: padded }));
     } finally {
       setIsGeneratingAffirmations(false);
     }
+  };
+
+  const handleAddMilestone = () => {
+    if (!milestoneLabel.trim() || !milestoneDate) return;
+    const newMilestone: Milestone = {
+      id: Date.now().toString(),
+      label: milestoneLabel,
+      targetDate: milestoneDate,
+      status: 'on-track'
+    };
+    setFormItem(prev => ({
+      ...prev,
+      milestones: [...(prev.milestones || []), newMilestone]
+    }));
+    setMilestoneLabel('');
+    setMilestoneDate('');
   };
 
   const handleAddItem = (e?: React.FormEvent) => {
@@ -127,16 +118,16 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
 
   const handleEditItem = (item: IntentionItem) => {
     setEditingId(item.id);
-    setFormItem({ ...item });
+    setFormItem({ ...item, affirmations: item.affirmations?.length ? item.affirmations : ['', '', ''] });
     if (formRef.current) {
         formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
+  // Define handleDeleteItem to remove an intention from the area's items.
   const handleDeleteItem = (id: string) => {
-    if (window.confirm("Permanently delete this record?")) {
-      onUpdate({ ...area, items: area.items.filter(i => i.id !== id) });
-    }
+    const updatedItems = area.items.filter(item => item.id !== id);
+    onUpdate({ ...area, items: updatedItems });
   };
 
   const atlasEmotions = useMemo(() => {
@@ -145,160 +136,222 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
     ).sort(([a], [b]) => a.localeCompare(b));
   }, [atlasSearch]);
 
-  const renderFeelingTooltipTags = (feelingStr: string) => {
-    if (!feelingStr) return null;
-    return feelingStr.split(',').map((f, idx) => {
-      const trimmed = f.trim();
-      const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-      const def = EMOTION_DICTIONARY[capitalized] || EMOTION_DICTIONARY[trimmed] || 'Architectural resonance.';
-      return (
-        <span key={idx} title={def} className="cursor-help hover:text-accent-sage underline decoration-dotted decoration-accent-sage/30 transition-colors">
-          {trimmed}{idx < feelingStr.split(',').length - 1 ? ', ' : ''}
-        </span>
-      );
-    });
-  };
-
   return (
-    <div className="space-y-16 pb-32 animate-in fade-in duration-500">
+    <div className="space-y-16 pb-32 animate-in fade-in duration-500 max-w-6xl mx-auto px-4">
       {/* HUD Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 px-2">
-        <div className="flex items-center space-x-6">
-          <div className="p-4 bg-white dark:bg-stone-dark rounded-3xl border border-accent-sage/20 shadow-sm">
-            <MinimalIcon icon={area.icon} size={32} color="text-accent-sage" />
+      <header className="flex flex-col md:flex-row items-center justify-between gap-12 pt-8">
+        <div className="flex items-center space-x-8">
+          <div className="p-5 bg-white dark:bg-stone-dark rounded-[32px] border border-accent-sage/20 shadow-xl">
+            <MinimalIcon icon={area.icon} size={40} color="text-accent-sage" />
           </div>
           <div>
-            <h2 className="text-3xl md:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tight">{area.title}</h2>
-            <div className="flex items-center gap-2 mt-1">
-              <p className="text-text-sage/40 dark:text-stone-light/30 font-bold uppercase tracking-widest text-[10px]">Strategic Blueprinting HUD</p>
-            </div>
+            <h2 className="text-4xl md:text-6xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tight leading-none">
+              {area.title}
+            </h2>
+            <p className="text-text-sage/40 dark:text-stone-light/30 font-black uppercase tracking-[0.5em] text-[10px] mt-2">Strategic Blueprinting HUD</p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-stone-dark px-10 py-8 rounded-[40px] border border-accent-sage/40 shadow-2xl flex flex-col space-y-5 min-w-[340px] relative overflow-hidden animate-discovery-pulse group/cal">
+        <div className="bg-white dark:bg-stone-dark px-12 py-10 rounded-[48px] border border-secondary-sage/40 shadow-2xl flex flex-col space-y-4 min-w-[380px] relative overflow-hidden group">
            <div className="absolute inset-0 blueprint-grid opacity-[0.03] pointer-events-none"></div>
            <div className="flex justify-between items-center relative z-10">
               <div className="flex items-center space-x-3">
-                 <div className="w-1.5 h-1.5 bg-accent-sage rounded-full animate-pulse"></div>
-                 <label className="text-[10px] font-black text-text-sage/60 dark:text-stone-light/60 uppercase tracking-[0.25em] flex items-center gap-2">
-                    Subjective Calibration
-                 </label>
+                 <div className="w-2 h-2 bg-text-sage dark:bg-stone-light rounded-full"></div>
+                 <label className="text-[11px] font-black text-text-sage/60 dark:text-stone-light/60 uppercase tracking-[0.4em]">Subjective Calibration</label>
               </div>
-              <div className="bg-text-sage dark:bg-stone-light px-4 py-1.5 rounded-xl shadow-lg transform group-hover/cal:scale-110 transition-transform">
+              <div className="bg-text-sage dark:bg-stone-light px-5 py-2 rounded-2xl shadow-lg">
                  <span className="text-sm font-black text-white dark:text-text-sage font-mono">{area.alignmentScore}%</span>
               </div>
            </div>
-           <div className="relative pt-2 px-2 z-10">
+           <div className="relative pt-4 px-2 z-10">
               <input 
                  type="range" 
                  min="0" 
                  max="100" 
                  value={area.alignmentScore} 
                  onChange={(e) => onUpdate({ ...area, alignmentScore: parseInt(e.target.value) })} 
-                 className="w-full h-2 bg-secondary-sage/30 dark:bg-white/5 rounded-full appearance-none cursor-pointer accent-accent-sage mt-4"
+                 className="w-full h-1.5 bg-secondary-sage/30 dark:bg-white/5 rounded-full appearance-none cursor-pointer accent-accent-sage"
               />
            </div>
-           <p className="text-[8px] font-bold text-accent-sage/50 uppercase tracking-[0.4em] text-center relative z-10 group-hover/cal:text-accent-sage transition-colors">Trajectory Alignment Protocol</p>
+           <p className="text-[9px] font-black text-text-sage/20 uppercase tracking-[0.5em] text-center pt-2">Trajectory Alignment Protocol</p>
         </div>
       </header>
 
-      {/* Professional Assets Section Omitted for brevity... */}
-
-      {/* BLUEPRINT FORM Section */}
-      <section ref={formRef} className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 px-2">
-          <div className="flex items-center space-x-8">
-            <div className="w-16 h-[2px] bg-secondary-sage/40"></div>
-            <h3 className="text-[14px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.8em]">
-              {editingId ? 'Modify Manifestation' : 'New Manifestation'}
-            </h3>
-          </div>
-          
-          <div className="flex flex-col items-center md:items-end space-y-6">
-            <div className="space-y-3 w-full md:w-auto">
-              <label className="text-[9px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em] ml-2 block md:text-right">Future Self Horizon</label>
-              <div className="flex items-center bg-white dark:bg-stone-dark border border-secondary-sage/40 rounded-full p-1 shadow-sm gap-1">
-                {(['proximity', 'emerging', 'ultimate'] as TimeHorizon[]).map((horizon) => (
-                  <button
-                    key={horizon}
-                    type="button"
-                    onClick={() => setFormItem(prev => ({ ...prev, targetHorizon: horizon }))}
-                    className={`px-4 py-1.5 rounded-full transition-all duration-300 ${formItem.targetHorizon === horizon ? 'bg-accent-sage text-white shadow-md font-bold' : 'text-text-sage/20 dark:text-stone-light/10 hover:text-text-sage/40'}`}
-                  >
-                    <span className="text-[8px] uppercase tracking-widest font-black">{horizon}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+      {/* BLUEPRINT FORM */}
+      <section ref={formRef} className="space-y-16 pt-12">
+        <div className="flex flex-col items-center justify-center space-y-6">
+           <p className="text-[10px] font-black text-text-sage/30 uppercase tracking-[0.6em]">Future Self Horizon</p>
+           <div className="flex items-center bg-white dark:bg-stone-dark border border-secondary-sage/40 rounded-full p-2 shadow-xl gap-2">
+              {(['proximity', 'emerging', 'ultimate'] as TimeHorizon[]).map((horizon) => (
+                <button
+                  key={horizon}
+                  type="button"
+                  onClick={() => setFormItem(prev => ({ ...prev, targetHorizon: horizon }))}
+                  className={`px-8 py-2.5 rounded-full transition-all duration-500 ${formItem.targetHorizon === horizon ? 'bg-text-sage dark:bg-stone-light text-white dark:text-text-sage shadow-lg font-black' : 'text-text-sage/30 hover:text-text-sage'}`}
+                >
+                  <span className="text-[10px] uppercase tracking-widest font-black">{horizon}</span>
+                </button>
+              ))}
+           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 px-2 border-b border-secondary-sage/20 pb-8">
+           <div className="flex items-center space-x-8">
+              <div className="w-20 h-[1.5px] bg-secondary-sage/40"></div>
+              <h3 className="text-[16px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.8em]">New Manifestation</h3>
+           </div>
+           <div className="flex items-center gap-6">
+              <label className="flex items-center gap-4 cursor-pointer group">
+                 <input type="checkbox" checked={formItem.isHighImpact} onChange={e => setFormItem({...formItem, isHighImpact: e.target.checked})} className="hidden" />
+                 <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${formItem.isHighImpact ? 'bg-accent-coral border-accent-coral text-white' : 'border-secondary-sage/40'}`}>
+                    <MinimalIcon icon="bolt" size={16} color="inherit" />
+                 </div>
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/40 group-hover:text-text-sage">High Impact</span>
+              </label>
+              <div className="px-6 py-2.5 bg-primary-sage/60 dark:bg-white/5 rounded-full border border-secondary-sage/40">
+                 <span className="text-[10px] font-black uppercase tracking-widest text-text-sage/40">Daily Protocol</span>
+              </div>
+           </div>
+        </div>
+
+        {/* Vision & Action Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="space-y-4">
-            <div className="flex items-center space-x-3 ml-6 opacity-60">
-              <MinimalIcon icon="target" size={16} />
-              <h4 className="text-[10px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">The Vision</h4>
+            <div className="flex items-center space-x-4 ml-6 opacity-40">
+              <MinimalIcon icon="spiritual" size={18} />
+              <h4 className="text-[11px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">The Vision</h4>
             </div>
             <textarea
               name="result" value={formItem.result} onChange={handleInputChange}
-              className="w-full h-40 p-8 rounded-[40px] bg-white dark:bg-stone-dark border border-secondary-sage/20 shadow-sm focus:border-accent-sage/30 outline-none resize-none transition-all text-sm"
+              className="w-full h-44 p-10 rounded-[48px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-xl focus:border-secondary-sage outline-none resize-none transition-all text-base font-medium"
               placeholder="I intend to..."
             />
           </div>
 
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 ml-6 mr-6">
-              <div className="flex items-center space-x-3 opacity-60">
-                <MinimalIcon icon="feeling" size={16} />
-                <h4 className="text-[10px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Target Emotion</h4>
+            <div className="flex items-center space-x-4 ml-6 opacity-40">
+              <MinimalIcon icon="bolt" size={18} />
+              <h4 className="text-[11px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Action Protocol</h4>
+            </div>
+            <textarea
+              name="action" value={formItem.action} onChange={handleInputChange}
+              className="w-full h-44 p-10 rounded-[48px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-xl focus:border-secondary-sage outline-none resize-none transition-all text-base font-medium"
+              placeholder="The daily protocol is..."
+            />
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center space-x-4 ml-6 opacity-40">
+              <MinimalIcon icon="feeling" size={18} />
+              <h4 className="text-[11px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Mindset Alignment</h4>
+            </div>
+            <textarea
+              name="thought" value={formItem.thought} onChange={handleInputChange}
+              className="w-full h-44 p-10 rounded-[48px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-xl focus:border-secondary-sage outline-none resize-none transition-all text-base font-medium"
+              placeholder="I have..."
+            />
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 ml-6 mr-10">
+              <div className="flex items-center space-x-4 opacity-40">
+                <MinimalIcon icon="target" size={18} />
+                <h4 className="text-[11px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Target Emotion</h4>
               </div>
-              <button type="button" onClick={() => setShowAtlas(true)} className="px-4 py-1.5 bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 rounded-full text-[8px] font-black uppercase tracking-[0.2em] hover:bg-secondary-sage/20 transition-all">
-                <span>✨ Atlas</span>
+              <button type="button" onClick={() => setShowAtlas(true)} className="flex items-center gap-3 px-5 py-1.5 bg-primary-sage/60 dark:bg-white/5 border border-accent-gold/20 rounded-full text-[9px] font-black uppercase tracking-[0.2em] text-accent-gold hover:bg-accent-gold/10 transition-all">
+                <MinimalIcon icon="star" size={12} color="inherit" />
+                <span>Open Atlas</span>
               </button>
             </div>
             <textarea
               name="feeling" value={formItem.feeling} onChange={handleInputChange}
-              className="w-full h-40 p-8 rounded-[40px] bg-white dark:bg-stone-dark border border-secondary-sage/20 shadow-sm focus:border-accent-sage/30 outline-none resize-none transition-all text-sm"
-              placeholder="Enter feelings..."
+              className="w-full h-44 p-10 rounded-[48px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-xl focus:border-secondary-sage outline-none resize-none transition-all text-base font-medium"
+              placeholder="Grateful, Abundant..."
             />
           </div>
         </div>
 
-        {/* AFFIRMATION BUILDER */}
-        <div className="bg-primary-sage dark:bg-black/20 p-8 rounded-[40px] border border-secondary-sage/40 space-y-8">
-           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center space-x-4">
-                 <div className="p-3 bg-accent-gold/10 rounded-2xl"><MinimalIcon icon="bolt" size={20} color="text-accent-gold" /></div>
+        {/* AFFIRMATION PROTOCOLS */}
+        <section className="space-y-8 bg-[#FDFBF7] dark:bg-black/20 p-12 sm:p-20 rounded-[64px] border border-accent-gold/20 shadow-inner">
+           <div className="flex flex-col sm:flex-row items-center justify-between gap-8 mb-4">
+              <div className="flex items-center space-x-6">
+                 <div className="p-4 bg-accent-gold/10 rounded-[24px] shadow-lg border border-accent-gold/10">
+                    <MinimalIcon icon="star" size={24} color="text-accent-gold" />
+                 </div>
                  <div>
-                   <h4 className="text-xs font-black uppercase tracking-widest text-text-sage dark:text-stone-light">Identity Recalibration (Affirmations)</h4>
-                   <p className="text-[9px] font-bold text-text-sage/40 dark:text-stone-light/40 uppercase tracking-widest">AI Generated Mantras</p>
+                   <h4 className="text-sm font-header font-black uppercase tracking-[0.4em] text-text-sage dark:text-stone-light">Affirmation Protocols</h4>
+                   <p className="text-[10px] font-black text-accent-gold/50 uppercase tracking-[0.5em] mt-1">Linguistic Identity Synchronization</p>
                  </div>
               </div>
               <button 
                 type="button" 
                 onClick={handleAiAffirmations} 
                 disabled={isGeneratingAffirmations || !formItem.result.trim()}
-                className="px-10 py-4 bg-accent-gold text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 transition-all disabled:opacity-50"
+                className="group flex items-center gap-4 px-12 py-5 bg-white dark:bg-stone-dark text-accent-gold border-2 border-accent-gold/40 rounded-full text-[11px] font-black uppercase tracking-[0.4em] shadow-xl hover:bg-accent-gold hover:text-white transition-all disabled:opacity-50"
               >
-                {isGeneratingAffirmations ? 'Analyzing Identity...' : 'GENERATE AFFIRMATIONS'}
+                <MinimalIcon icon="star" size={16} color="inherit" className="group-hover:rotate-12 transition-transform" />
+                <span>Forge AI Affirmations</span>
               </button>
            </div>
            
-           {formItem.affirmations && formItem.affirmations.length > 0 && (
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {formItem.affirmations.map((aff, i) => (
-                  <div key={i} className="bg-white dark:bg-stone-dark p-6 rounded-3xl border border-accent-gold/20 italic text-[11px] font-medium leading-relaxed">
-                     "{aff}"
-                  </div>
-                ))}
-             </div>
-           )}
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-4">
+                  <textarea 
+                    value={formItem.affirmations?.[i] || ''} 
+                    onChange={e => handleAffirmationChange(i, e.target.value)}
+                    placeholder={`Anchor ${i + 1}...`}
+                    className="w-full h-32 p-8 rounded-[32px] bg-white dark:bg-stone-dark border border-secondary-sage/10 text-[13px] font-medium leading-relaxed italic outline-none focus:border-accent-gold/30 shadow-sm resize-none"
+                  />
+                </div>
+              ))}
+           </div>
+        </section>
+
+        {/* Date and Milestones */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+           <div className="space-y-8">
+              <div className="flex items-center space-x-6 ml-4 opacity-40">
+                <MinimalIcon icon="calendar" size={18} />
+                <h4 className="text-[11px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Overall Target Date</h4>
+              </div>
+              <div className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/10 shadow-xl flex items-center justify-center">
+                 <input 
+                   type="date" name="goalDate" value={formItem.goalDate} onChange={handleInputChange}
+                   className="bg-primary-sage/40 dark:bg-black/20 px-12 py-6 rounded-full text-lg font-black tracking-widest outline-none border border-secondary-sage/10 text-center"
+                 />
+              </div>
+           </div>
+
+           <div className="space-y-8">
+              <div className="flex items-center space-x-6 ml-4 opacity-40">
+                <MinimalIcon icon="career" size={18} />
+                <h4 className="text-[11px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em]">Milestone Architecture</h4>
+              </div>
+              <div className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/10 shadow-xl space-y-6">
+                 <input 
+                    value={milestoneLabel} onChange={e => setMilestoneLabel(e.target.value)}
+                    placeholder="Draft Milestone Label..." 
+                    className="w-full bg-primary-sage/40 dark:bg-black/20 px-8 py-5 rounded-[24px] text-sm font-bold outline-none border border-secondary-sage/10" 
+                 />
+                 <input 
+                    type="date" value={milestoneDate} onChange={e => setMilestoneDate(e.target.value)}
+                    className="w-full bg-primary-sage/40 dark:bg-black/20 px-8 py-5 rounded-[24px] text-sm font-bold outline-none border border-secondary-sage/10" 
+                 />
+                 <button 
+                   onClick={handleAddMilestone}
+                   className="w-full py-6 bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] rounded-[32px] text-[11px] font-black uppercase tracking-[0.4em] shadow-lg hover:scale-[1.02] active:scale-95 transition-all"
+                 >
+                   Anchor Milestone
+                 </button>
+              </div>
+           </div>
         </div>
         
-        <div className="pt-8 flex justify-center">
+        <div className="pt-20 flex justify-center pb-20">
            <button 
             type="button" onClick={() => handleAddItem()} 
-            className="w-full max-w-xl py-8 bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] rounded-full text-[12px] font-black uppercase tracking-[0.6em] shadow-xl hover:scale-105 active:scale-95 transition-all"
+            className="w-full max-w-2xl py-10 bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] rounded-[48px] text-[15px] font-black uppercase tracking-[0.6em] shadow-[0_48px_96px_rgba(0,0,0,0.15)] hover:scale-105 active:scale-95 transition-all"
            >
              {editingId ? 'Update Master Blueprint' : 'Anchor Intention'}
            </button>
@@ -306,56 +359,79 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
       </section>
 
       {/* Manifestation Ledger Section */}
-      <section className="space-y-10 pt-20">
-        <div className="px-4 flex items-center space-x-6">
-          <div className="w-12 h-[1px] bg-secondary-sage/40"></div>
-          <h3 className="text-xs font-header font-black text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.8em]">Manifestation Ledger</h3>
+      <section className="space-y-12 pt-24 border-t-2 border-secondary-sage/10">
+        <div className="px-4 flex items-center space-x-8">
+          <div className="w-20 h-[1.5px] bg-secondary-sage/40"></div>
+          <h3 className="text-lg font-header font-black text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.8em]">Manifestation Ledger</h3>
         </div>
         
         {area.items.length === 0 ? (
-          <div className="py-24 text-center bg-white dark:bg-stone-dark/30 rounded-[56px] border border-dashed border-secondary-sage/40">
-            <p className="text-[11px] font-black text-text-sage/20 uppercase tracking-[0.6em]">Blueprint Clear.</p>
+          <div className="py-32 text-center bg-white dark:bg-stone-dark/30 rounded-[64px] border-3 border-dashed border-secondary-sage/40 px-6">
+            <p className="text-xl font-black text-text-sage/10 uppercase tracking-[0.6em]">Architecture Ledger Clear.</p>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-10">
             {area.items.map((item) => {
               const statusConfig = getStatusConfig(item.status);
               return (
-                <div key={item.id} className="bg-white dark:bg-stone-dark p-8 sm:p-10 rounded-[48px] border border-secondary-sage/20 shadow-sm transition-all hover:shadow-xl group relative overflow-hidden">
-                  <div className={`absolute top-0 left-0 bottom-0 w-2 ${statusConfig.color}`}></div>
+                <div key={item.id} className="bg-white dark:bg-stone-dark p-12 sm:p-16 rounded-[64px] border border-secondary-sage/20 shadow-sm transition-all hover:shadow-2xl group relative overflow-hidden">
+                  <div className={`absolute top-0 left-0 bottom-0 w-3 ${statusConfig.color}`}></div>
                   
-                  <div className="flex flex-col lg:flex-row items-start gap-8">
-                    <div className="flex-1 space-y-6 pl-4">
-                       <div className="space-y-4">
-                          <h4 className="text-lg font-header font-black text-text-sage dark:text-stone-light uppercase leading-tight">{item.result}</h4>
-                          <div className="flex flex-wrap items-center gap-3">
-                             <div className="bg-accent-sage/10 border border-accent-sage/30 rounded-full px-5 py-1.5 flex items-center gap-2">
-                                <span className="text-[8px] font-black uppercase tracking-[0.25em] text-accent-sage">{getHorizonLabel(item.targetHorizon || 'proximity')}</span>
+                  <div className="flex flex-col lg:flex-row items-start gap-16">
+                    <div className="flex-1 space-y-10 pl-6">
+                       <div className="space-y-6">
+                          <div className="flex items-center gap-4">
+                             <div className="bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/30 rounded-full px-6 py-2">
+                                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">{item.targetHorizon} Horizon</span>
                              </div>
-                             <div className="bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/30 rounded-full px-5 py-1.5 flex items-center gap-2 cursor-help">
-                                <span className="text-[8px] font-black uppercase tracking-[0.25em] text-text-sage/40 italic">{renderFeelingTooltipTags(item.feeling)}</span>
+                             {item.isHighImpact && <span className="text-accent-coral text-xl animate-pulse">★</span>}
+                          </div>
+                          <h4 className="text-3xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase leading-tight tracking-tight">{item.result}</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                             <div className="space-y-2">
+                                <p className="text-[9px] font-black uppercase tracking-widest text-text-sage/30">Protocol</p>
+                                <p className="text-sm font-medium opacity-70 italic">"{item.action}"</p>
+                             </div>
+                             <div className="space-y-2">
+                                <p className="text-[9px] font-black uppercase tracking-widest text-text-sage/30">Resonance</p>
+                                <p className="text-sm font-medium opacity-70 italic">"{item.feeling}"</p>
                              </div>
                           </div>
                        </div>
                        
-                       {item.affirmations && item.affirmations.length > 0 && (
-                         <div className="pt-4 border-t border-secondary-sage/10 space-y-2">
-                            <p className="text-[7px] font-black uppercase tracking-[0.4em] text-accent-gold/40">Active Recalibrations</p>
-                            <div className="flex flex-col gap-2">
-                               {item.affirmations.map((a, i) => (
-                                 <p key={i} className="text-[10px] italic text-text-sage/60 dark:text-stone-light/50">"{a}"</p>
+                       {item.affirmations && item.affirmations.some(a => a.trim()) && (
+                         <div className="pt-8 border-t border-secondary-sage/10 space-y-4">
+                            <p className="text-[8px] font-black uppercase tracking-[0.5em] text-accent-gold/60">Active Identity Synchronizations</p>
+                            <div className="flex flex-col gap-3">
+                               {item.affirmations.filter(a => a.trim()).map((a, i) => (
+                                 <p key={i} className="text-[13px] font-medium italic text-text-sage/60 dark:text-stone-light/50 border-l-2 border-accent-gold/10 pl-6 py-1">"{a}"</p>
                                ))}
                             </div>
                          </div>
                        )}
+
+                       {item.milestones && item.milestones.length > 0 && (
+                          <div className="pt-8 space-y-4">
+                             <p className="text-[8px] font-black uppercase tracking-[0.5em] text-text-sage/30">Milestones Architecture</p>
+                             <div className="flex flex-wrap gap-4">
+                                {item.milestones.map(m => (
+                                   <div key={m.id} className="bg-primary-sage/40 dark:bg-white/5 border border-secondary-sage/20 rounded-2xl px-6 py-3 flex items-center gap-4">
+                                      <div className={`w-2 h-2 rounded-full ${getStatusConfig(m.status).color}`}></div>
+                                      <span className="text-[11px] font-bold text-text-sage/60">{m.label}</span>
+                                      <span className="text-[9px] font-black opacity-20">{new Date(m.targetDate).toLocaleDateString()}</span>
+                                   </div>
+                                ))}
+                             </div>
+                          </div>
+                       )}
                     </div>
 
-                    <div className="flex flex-row lg:flex-col gap-3 shrink-0">
-                       <button onClick={() => handleEditItem(item)} className="p-4 bg-primary-sage dark:bg-white/5 rounded-2xl text-text-sage/30 hover:text-accent-sage transition-all">
-                         <MinimalIcon icon="edit" size={18} />
+                    <div className="flex flex-row lg:flex-col gap-4 shrink-0 pr-4">
+                       <button onClick={() => handleEditItem(item)} className="p-6 bg-primary-sage/60 dark:bg-white/5 rounded-3xl text-text-sage/30 hover:text-accent-sage transition-all hover:scale-110 active:scale-95">
+                         <MinimalIcon icon="edit" size={24} />
                        </button>
-                       <button onClick={() => handleDeleteItem(item.id)} className="p-4 bg-primary-sage dark:bg-white/5 rounded-2xl text-text-sage/30 hover:text-rose-500 transition-all">
-                         <MinimalIcon icon="trash" size={18} />
+                       <button onClick={() => handleDeleteItem(item.id)} className="p-6 bg-primary-sage/60 dark:bg-white/5 rounded-3xl text-text-sage/30 hover:text-accent-coral transition-all hover:scale-110 active:scale-95">
+                         <MinimalIcon icon="trash" size={24} />
                        </button>
                     </div>
                   </div>
@@ -366,7 +442,29 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ area, onUpdate, userId })
         )}
       </section>
 
-      {/* Atlas Modal Omitted... */}
+      {/* Atlas Modal */}
+      {showAtlas && (
+        <div className="fixed inset-0 z-[800] flex items-center justify-center p-4 sm:p-12 animate-in fade-in duration-300">
+           <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowAtlas(false)}></div>
+           <div className="relative w-full max-w-4xl bg-white dark:bg-stone-dark rounded-[56px] shadow-2xl border border-accent-sage/10 h-[85vh] flex flex-col animate-in zoom-in-95">
+              <header className="p-10 border-b border-secondary-sage/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+                <h3 className="text-[12px] font-header font-black uppercase tracking-[0.4em]">Emotional Atlas</h3>
+                <input type="text" placeholder="SEARCH..." value={atlasSearch} onChange={(e) => setAtlasSearch(e.target.value)} className="bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-2xl px-6 py-2 text-[10px] outline-none" />
+                <button onClick={() => setShowAtlas(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 transition-all"><MinimalIcon icon="close" size={20} /></button>
+              </header>
+              <div className="flex-1 overflow-y-auto p-10 custom-scrollbar grid grid-cols-2 md:grid-cols-4 gap-3">
+                {atlasEmotions.map(([name, definition]) => (
+                  <button key={name} title={definition} onClick={() => {
+                    const current = formItem.feeling;
+                    const next = current ? `${current}, ${name}` : name;
+                    setFormItem(prev => ({ ...prev, feeling: next }));
+                    setShowAtlas(false);
+                  }} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 hover:border-accent-sage text-left text-[10px] font-black uppercase tracking-widest">{name}</button>
+                ))}
+              </div>
+           </div>
+        </div>
+      )}
     </div>
   );
 };
