@@ -62,7 +62,7 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
     const voices = synthRef.current.getVoices();
     if (!voices.length) return null;
 
-    const { lang, keywords } = activePersona.vocal_profile;
+    const { lang } = activePersona.vocal_profile;
     
     // Prioritize specific lang match with high-quality keywords
     let filtered = voices.filter(v => 
@@ -72,11 +72,6 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
 
     if (filtered.length === 0) {
       // Fallback to any voice matching keywords in that language
-      filtered = voices.filter(v => v.lang.startsWith(lang) && keywords.some(k => v.name.toLowerCase().includes(k)));
-    }
-
-    if (filtered.length === 0) {
-      // General language fallback
       filtered = voices.filter(v => v.lang.startsWith(lang));
     }
 
@@ -96,7 +91,7 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
     }
   };
 
-  const speakResponse = (text: string, isIntro = false) => {
+  const speakResponse = (text: string, autoListen = false) => {
     if (!synthRef.current) return;
     
     synthRef.current.cancel();
@@ -124,11 +119,10 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
         onSpeakingStateChange(false);
         utteranceRef.current = null;
 
-        if (isIntro) {
-          onMarkIntroSeen?.(activePersona.id);
+        if (autoListen) {
           setTimeout(() => {
-            if (!isListening) startListeningProtocol();
-          }, 800);
+            if (!isListening && !isProcessing && !isSpeaking) startListeningProtocol();
+          }, 300);
         }
       };
 
@@ -140,7 +134,7 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
       };
 
       synthRef.current.speak(utterance);
-    }, 200);
+    }, 100);
   };
 
   const startListeningProtocol = () => {
@@ -154,6 +148,7 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
   };
 
   const toggleListening = () => {
+    // If currently speaking, stop and start listening immediately
     if (isSpeaking) {
       synthRef.current.cancel();
       setIsSpeaking(false);
@@ -162,18 +157,23 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
       return;
     }
 
-    const hasSeenIntro = (state.voiceIntroductionsSeen || []).includes(activePersona.id);
-
-    if (!hasSeenIntro && !isProcessing) {
-      speakResponse(activePersona.first_voice_script, true);
-      return;
-    }
-
+    // If currently listening, stop
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
+      return;
+    }
+
+    // If starting fresh, pick a random greeting or intro
+    const hasSeenIntro = (state.voiceIntroductionsSeen || []).includes(activePersona.id);
+    
+    if (!hasSeenIntro) {
+      onMarkIntroSeen?.(activePersona.id);
+      speakResponse(activePersona.first_voice_script, true);
     } else {
-      startListeningProtocol();
+      const greetings = activePersona.greetings || ["How can I help?"];
+      const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+      speakResponse(randomGreeting, true);
     }
   };
 

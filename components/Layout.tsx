@@ -207,7 +207,7 @@ const Layout: React.FC<LayoutProps> = ({
               </div>
             </button>
             <div className="flex items-center gap-2">
-              <button onClick={() => handleNavigation('blueprint')} className="p-2 text-text-sage/20 dark:text-stone-light/20 hover:text-accent-sage transition-colors" title="Master Blueprint"><MinimalIcon icon="rocket" size={16} color="inherit" /></button>
+              <button onClick={() => handleNavigation('blueprint')} className="p-2 text-text-sage/20 hover:text-accent-sage transition-colors" title="Master Blueprint"><MinimalIcon icon="rocket" size={16} color="inherit" /></button>
               <button onClick={onToggleDarkMode} className="p-2 text-text-sage/20 dark:text-stone-light/20 hover:text-accent-gold transition-colors"><MinimalIcon icon="star" size={16} color="inherit" /></button>
             </div>
           </div>

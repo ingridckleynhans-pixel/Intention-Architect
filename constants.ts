@@ -17,8 +17,14 @@ export const PERSONA_DATA = [
     bestUsedWhen: "You feel disorganized or need to stabilize your fundamental routines and core systems.",
     commitment: "I commit to the structural integrity of my daily growth, honoring the brick-by-brick process of evolution.",
     intro_message: "Foundation Calibrated.",
-    first_voice_script: "Blueprint accessed. I am the Master Architect. I am here to ensure your foundation is unshakeable. What brick shall we lay today?",
-    calibration_script: "Architectural frequency test. I am the Master Architect. Vocal parameters are set to British Standard. Foundation secured.",
+    first_voice_script: "Blueprint accessed. I am the Master Architect. I am here to ensure your foundation is unshakeable.",
+    greetings: [
+      "How can I help you build today?",
+      "Blueprint active. What is our focus?",
+      "Foundation check. Ready for your next protocol?",
+      "I am standing by. What structural update do you need?",
+      "The layout is clear. How shall we proceed?"
+    ],
     daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
     color: "#7B8C7E",
     vocal_profile: { 
@@ -37,8 +43,14 @@ export const PERSONA_DATA = [
     bestUsedWhen: "You are ready for rapid expansion and need to anchor your daily actions in your ultimate identity.",
     commitment: "I commit to the collapse of time and the total embodiment of my highest self in the present moment.",
     intro_message: "Horizon Unified.",
-    first_voice_script: "Temporal horizons aligned. I am the Evolved Visionary. I see the version of you that already exists in the ultimate timeline. Let us collapse the distance.",
-    calibration_script: "Temporal frequency test. I am the Evolved Visionary. Vocal parameters are set to American Standard. Horizon unified.",
+    first_voice_script: "Temporal horizons aligned. I am the Evolved Visionary. I see the version of you that already exists in the ultimate timeline.",
+    greetings: [
+      "What does your future self need from us now?",
+      "The horizon is clear. How can I assist your expansion?",
+      "Time is collapsing. What vision are we anchoring today?",
+      "How can I help you embody your ultimate self?",
+      "The path is open. What is the next leap?"
+    ],
     daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
     color: "#D4AF37",
     vocal_profile: { 
@@ -57,8 +69,14 @@ export const PERSONA_DATA = [
     bestUsedWhen: "You feel overwhelmed by external noise and need to return to your core intentional frequency.",
     commitment: "I commit to the protection of my essence and the radical removal of all friction that delays my true growth.",
     intro_message: "Presence Secured.",
-    first_voice_script: "Essence secured. I am the Presence Guardian. I protect the sanctuary of your intent. Let us find the silence.",
-    calibration_script: "Essence frequency test. I am the Presence Guardian. Vocal parameters are set to Natural Calm. Presence secured.",
+    first_voice_script: "Essence secured. I am the Presence Guardian. I protect the sanctuary of your intent.",
+    greetings: [
+      "How can I help you find clarity today?",
+      "The space is protected. What is on your mind?",
+      "Presence active. What can we remove or clarify?",
+      "How can I assist your inner silence?",
+      "I am here to guard your intent. What do you need?"
+    ],
     daily_prompt: "What can you remove from your day to create more space for your true growth?",
     color: "#E76F51",
     vocal_profile: { 

@@ -1,7 +1,6 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import MinimalIcon from './MinimalIcon';
-import { PERSONA_DATA } from '../constants';
 
 interface LedgerStep {
   id: number;
@@ -25,18 +24,10 @@ interface SystemLedger {
     title: string;
     steps: LedgerStep[];
   };
-  developerBlueprint: {
-    version: string;
-    kernel: string;
-    logic: string;
-    designSystem: string;
-    security: string;
-  };
 }
 
 const BlueprintScreen: React.FC = () => {
   const [ledger, setLedger] = useState<SystemLedger | null>(null);
-  const [showDevMode, setShowDevMode] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -73,7 +64,7 @@ const BlueprintScreen: React.FC = () => {
         <h2 className="text-4xl sm:text-6xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-none">
           Master Specification
         </h2>
-        <p className="text-[11px] font-black text-accent-sage/60 uppercase tracking-[0.6em]">System Architecture Ledger</p>
+        <p className="text-[11px] font-black text-accent-sage/60 uppercase tracking-[0.6em]">Core Architectural Manual</p>
       </header>
 
       {/* Philosophy Section */}
@@ -121,33 +112,11 @@ const BlueprintScreen: React.FC = () => {
         </div>
       </section>
 
-      {/* Developer Toggle */}
-      <div className="flex flex-col items-center pt-20 border-t border-secondary-sage/10 space-y-10">
-        <button 
-          onClick={() => setShowDevMode(!showDevMode)}
-          className="px-10 py-3 rounded-full border border-secondary-sage/40 text-[9px] font-black uppercase tracking-widest text-text-sage/30 hover:text-accent-sage hover:border-accent-sage transition-all"
-        >
-          {showDevMode ? 'Hide System Ledger' : 'View Developer Blueprint'}
-        </button>
-
-        {showDevMode && (
-          <div className="w-full bg-black/5 dark:bg-black/40 p-12 rounded-[48px] border border-secondary-sage/20 animate-in slide-in-from-bottom-4 duration-500">
-             <h4 className="text-[10px] font-black text-text-sage/40 uppercase tracking-[0.4em] mb-10 text-center">Developer Core Specifications</h4>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 font-mono text-xs">
-                {Object.entries(ledger.developerBlueprint).map(([key, value]) => (
-                  <div key={key} className="flex justify-between border-b border-secondary-sage/10 pb-4">
-                    <span className="text-text-sage/40 uppercase">{key.replace(/([A-Z])/g, ' $1')}</span>
-                    <span className="text-accent-sage font-bold">{value}</span>
-                  </div>
-                ))}
-             </div>
-          </div>
-        )}
-
-        <p className="text-[9px] font-black text-text-sage/10 uppercase tracking-[0.5em] text-center max-w-sm">
-          CONFIRMATION: System Ledger updates reflect in real-time. No deployments required for architectural logic changes.
+      <footer className="pt-20 border-t border-secondary-sage/10 text-center">
+        <p className="text-[9px] font-black text-text-sage/10 uppercase tracking-[0.5em] max-w-sm mx-auto">
+          Protocol confirmed. Adherence to the Master Specification ensures system stability and maximum coherence output.
         </p>
-      </div>
+      </footer>
     </div>
   );
 };

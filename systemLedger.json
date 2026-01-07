@@ -4,9 +4,9 @@
     "title": "The Triad of Alignment",
     "content": "Intention Architect is a high-performance framework designed to bridge the gap between abstract vision and daily kinetic action. It operates on the principle of Coherence: the mathematical synchronization of what you do (Protocol), what you feel (Emotion), and who you say you are (Identity). By quantifying the qualitative, we collapse the distance between the current self and the ultimate potential.",
     "corePillars": [
-      { "id": "protocol", "label": "Protocol (Action)", "desc": "The kinetic execution of daily habits and strategic milestones." },
-      { "id": "emotion", "label": "Emotion (Vibration)", "desc": "The internal frequency and resonance maintained during execution." },
-      { "id": "identity", "label": "Identity (Mindset)", "desc": "The linguistic and mental shift from scarcity to future-self abundance." }
+      { "id": "protocol", "label": "Protocol (Action)", "desc": "The kinetic execution of daily habits and strategic milestones. This is the foundation of physical reality." },
+      { "id": "emotion", "label": "Emotion (Vibration)", "desc": "The internal frequency and resonance maintained during execution. High resonance accelerates manifestation." },
+      { "id": "identity", "label": "Identity (Mindset)", "desc": "The linguistic and mental shift from current limitations to future-self abundance. Identity dictates outcome." }
     ]
   },
   "userGuide": {
@@ -15,25 +15,18 @@
       {
         "id": 1,
         "label": "Anchor Intentions",
-        "desc": "Navigate to a Life Dimension (e.g., Health, Career) and define your Blueprint. Use 'AI Forge' to synchronize your linguistic identity through high-frequency affirmations."
+        "desc": "Navigate to a Life Dimension (e.g., Health, Career) and define your Blueprint. Set the Vision, the Protocol, and the intended Resonance for each goal."
       },
       {
         "id": 2,
         "label": "Audit Trajectory",
-        "desc": "Every evening, perform a Master Audit. Log your protocols, capture your emotional state, and narrate your day from the perspective of your Future Self."
+        "desc": "Every evening, perform a Master Audit. Log your protocols, capture your emotional state, and narrate your day from the perspective of your Future Self to anchor the identity shift."
       },
       {
         "id": 3,
         "label": "Lens Rotation",
-        "desc": "Switch between the Master Architect, Evolved Visionary, and Presence Guardian lenses to recalibrate your focus based on current system friction."
+        "desc": "Switch between the Master Architect, Evolved Visionary, and Presence Guardian lenses to recalibrate your focus. Each lens provides unique guidance based on your current trajectory."
       }
     ]
-  },
-  "developerBlueprint": {
-    "version": "1.8.5-STABLE",
-    "kernel": "Gemini-3-Flash Neural Engine",
-    "logic": "RAG-driven Persona Calibration with Weighted Coherence Mathematics.",
-    "designSystem": "Minimalist Sage/Gold 1.2px Architectural Protocol",
-    "security": "Encrypted Identity Vault with Local Temporal Storage."
   }
 }

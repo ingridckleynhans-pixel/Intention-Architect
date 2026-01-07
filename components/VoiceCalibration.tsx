@@ -32,7 +32,8 @@ const VoiceCalibration: React.FC<VoiceCalibrationProps> = ({ onConfirm }) => {
     if (!synthRef.current) return;
     synthRef.current.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(persona.calibration_script);
+    // Use first_voice_script instead of calibration_script as it is not defined in constants
+    const utterance = new SpeechSynthesisUtterance(persona.first_voice_script);
     const voice = findBestVoiceForPersona(persona);
     if (voice) utterance.voice = voice;
     
