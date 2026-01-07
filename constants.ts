@@ -18,15 +18,15 @@ export const PERSONA_DATA = [
     commitment: "I commit to the structural integrity of my daily growth, honoring the brick-by-brick process of evolution.",
     intro_message: "Foundation Calibrated.",
     first_voice_script: "Blueprint accessed. I am the Master Architect. I am here to ensure your foundation is unshakeable. What brick shall we lay today?",
-    calibration_script: "Architectural frequency test. I am the Master Architect. Vocal parameters are set to British Neural Ryan. Foundation secured.",
+    calibration_script: "Architectural frequency test. I am the Master Architect. Vocal parameters are set to British Standard. Foundation secured.",
     daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
     color: "#7B8C7E",
     vocal_profile: { 
-      pitch: 0.9, 
-      rate: 1.0, 
+      pitch: 0.95, 
+      rate: 0.95, 
       gender: 'male', 
       lang: 'en-GB', 
-      keywords: ['ryan', 'british', 'google', 'neural'] 
+      keywords: ['standard', 'british', 'google'] 
     }
   },
   {
@@ -38,15 +38,15 @@ export const PERSONA_DATA = [
     commitment: "I commit to the collapse of time and the total embodiment of my highest self in the present moment.",
     intro_message: "Horizon Unified.",
     first_voice_script: "Temporal horizons aligned. I am the Evolved Visionary. I see the version of you that already exists in the ultimate timeline. Let us collapse the distance.",
-    calibration_script: "Temporal frequency test. I am the Evolved Visionary. Vocal parameters are set to US Neural Aria. Horizon unified.",
+    calibration_script: "Temporal frequency test. I am the Evolved Visionary. Vocal parameters are set to American Standard. Horizon unified.",
     daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
     color: "#D4AF37",
     vocal_profile: { 
-      pitch: 1.1, 
+      pitch: 1.0, 
       rate: 1.0, 
       gender: 'female', 
       lang: 'en-US', 
-      keywords: ['aria', 'expressive', 'warm', 'neural', 'google'] 
+      keywords: ['standard', 'american', 'google', 'female'] 
     }
   },
   {
@@ -58,15 +58,15 @@ export const PERSONA_DATA = [
     commitment: "I commit to the protection of my essence and the radical removal of all friction that delays my true growth.",
     intro_message: "Presence Secured.",
     first_voice_script: "Essence secured. I am the Presence Guardian. I protect the sanctuary of your intent. Let us find the silence.",
-    calibration_script: "Essence frequency test. I am the Presence Guardian. Vocal parameters are set to AU Neural Natasha. Presence secured.",
+    calibration_script: "Essence frequency test. I am the Presence Guardian. Vocal parameters are set to Natural Calm. Presence secured.",
     daily_prompt: "What can you remove from your day to create more space for your true growth?",
     color: "#E76F51",
     vocal_profile: { 
-      pitch: 0.8, 
-      rate: 1.0, 
+      pitch: 0.85, 
+      rate: 0.9, 
       gender: 'female', 
-      lang: 'en-AU', 
-      keywords: ['natasha', 'calm', 'soft', 'natural', 'neural'] 
+      lang: 'en-US', 
+      keywords: ['natural', 'calm', 'soft', 'standard'] 
     }
   }
 ];
@@ -226,9 +226,9 @@ export const INITIAL_AREAS: Record<string, IntentionArea> = CATEGORY_CONFIG.redu
     items: cat.id === CategoryId.IMMEDIATE ? createImmediateItems() : [],
     affirmations: '',
     alignmentScore: 50,
-    visible: true, // Restored all areas to be visible by default
+    visible: true, 
     subCategories: [],
-    careerEntities: [] // Business A/B purged
+    careerEntities: []
   };
   return acc;
 }, {} as Record<string, IntentionArea>);

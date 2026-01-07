@@ -38,7 +38,6 @@ const BlueprintScreen: React.FC = () => {
   const [ledger, setLedger] = useState<SystemLedger | null>(null);
   const [showDevMode, setShowDevMode] = useState(false);
   const [loading, setLoading] = useState(true);
-  const synthRef = useRef<SpeechSynthesis>(window.speechSynthesis);
 
   useEffect(() => {
     fetch('/systemLedger.json')
@@ -52,29 +51,6 @@ const BlueprintScreen: React.FC = () => {
         setLoading(false);
       });
   }, []);
-
-  const testVoice = (personaId: string) => {
-    const persona = PERSONA_DATA.find(p => p.id === personaId);
-    if (!persona || !synthRef.current) return;
-
-    synthRef.current.cancel();
-    const utterance = new SpeechSynthesisUtterance(persona.calibration_script);
-    
-    // Attempt to find a neural/high-quality voice
-    const voices = synthRef.current.getVoices();
-    const voice = voices.find(v => 
-      v.name.toLowerCase().includes('neural') || 
-      v.name.toLowerCase().includes('google') ||
-      v.name.toLowerCase().includes('natural')
-    ) || voices[0];
-    
-    if (voice) utterance.voice = voice;
-    utterance.pitch = persona.vocal_profile.pitch;
-    utterance.rate = persona.vocal_profile.rate;
-    utterance.lang = persona.vocal_profile.lang;
-
-    synthRef.current.speak(utterance);
-  };
 
   if (loading || !ledger) {
     return (
@@ -142,34 +118,6 @@ const BlueprintScreen: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Persona Voices Test */}
-      <section className="space-y-12">
-        <div className="flex items-center space-x-6 px-4">
-          <div className="w-12 h-[1px] bg-secondary-sage/40"></div>
-          <h3 className="text-[11px] font-header font-black text-text-sage/30 uppercase tracking-[0.6em]">Vocal Prototypes</h3>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {PERSONA_DATA.map(persona => (
-            <div key={persona.id} className="bg-white dark:bg-stone-dark p-10 rounded-[48px] border border-secondary-sage/30 flex flex-col items-center text-center space-y-8 group transition-all hover:shadow-2xl">
-              <div className="w-20 h-20 rounded-[32px] flex items-center justify-center shadow-lg" style={{ backgroundColor: `${persona.color}15`, color: persona.color }}>
-                <MinimalIcon icon={persona.id === 'architect' ? 'suit' : persona.id === 'visionary' ? 'futureself' : 'spiritual'} size={32} color="inherit" />
-              </div>
-              <div>
-                <h4 className="text-sm font-black uppercase tracking-widest text-text-sage dark:text-stone-light">{persona.name}</h4>
-                <p className="text-[9px] font-bold text-accent-sage/40 uppercase tracking-widest mt-1">Neural ID: {persona.vocal_profile.lang}</p>
-              </div>
-              <button 
-                onClick={() => testVoice(persona.id)}
-                className="w-full py-4 bg-primary-sage dark:bg-white/5 border border-secondary-sage/30 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] hover:bg-stone-dark hover:text-white dark:hover:bg-stone-light dark:hover:text-stone-dark transition-all flex items-center justify-center gap-3"
-              >
-                <MinimalIcon icon="bolt" size={14} color="inherit" />
-                <span>Test Voice</span>
-              </button>
-            </div>
-          ))}
         </div>
       </section>
 

@@ -30,7 +30,7 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false;
       recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US'; // Hardcoded English
+      recognitionRef.current.lang = 'en-US'; 
 
       recognitionRef.current.onresult = (event: any) => {
         const result = event.results[0][0].transcript;
@@ -62,25 +62,26 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
     const voices = synthRef.current.getVoices();
     if (!voices.length) return null;
 
-    const { keywords, lang } = activePersona.vocal_profile;
+    const { lang, keywords } = activePersona.vocal_profile;
     
-    // Strictly filter for English voices first
-    let englishVoices = voices.filter(v => v.lang.startsWith('en'));
-    if (englishVoices.length === 0) englishVoices = voices;
-
-    let filtered = englishVoices.filter(v => 
-      keywords.some(k => v.name.toLowerCase().includes(k.toLowerCase())) || 
-      v.name.toLowerCase().includes('neural') || 
-      v.name.toLowerCase().includes('natural') ||
-      v.name.toLowerCase().includes('google')
+    // Prioritize specific lang match with high-quality keywords
+    let filtered = voices.filter(v => 
+      v.lang.startsWith(lang) && 
+      (v.name.toLowerCase().includes('google') || v.name.toLowerCase().includes('premium') || v.name.toLowerCase().includes('neural'))
     );
 
-    // Filter by the English dialect specified in persona
-    const langFiltered = filtered.filter(v => v.lang.startsWith(lang));
-    if (langFiltered.length > 0) return langFiltered[0];
+    if (filtered.length === 0) {
+      // Fallback to any voice matching keywords in that language
+      filtered = voices.filter(v => v.lang.startsWith(lang) && keywords.some(k => v.name.toLowerCase().includes(k)));
+    }
 
-    // Final fallback to any English voice
-    return filtered[0] || englishVoices[0] || voices[0];
+    if (filtered.length === 0) {
+      // General language fallback
+      filtered = voices.filter(v => v.lang.startsWith(lang));
+    }
+
+    // Ultimate fallback to any English voice
+    return filtered[0] || voices.find(v => v.lang.startsWith('en')) || voices[0];
   };
 
   const handleProcessSpeech = async (text: string) => {
