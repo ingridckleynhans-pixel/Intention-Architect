@@ -86,8 +86,8 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
                   <button onClick={() => setShowExplanation(!showExplanation)} className="text-accent-sage/30 hover:text-accent-sage transition-colors p-1">
                     <MinimalIcon icon="info" size={14} color="inherit" />
                   </button>
-                  <div className="px-4 py-1.5 bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 rounded-full">
-                    <span className="text-[8px] font-black text-text-sage/40 dark:text-stone-light/30 uppercase tracking-[0.3em]">
+                  <div className="px-3 py-1 sm:px-4 sm:py-1.5 bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 rounded-full">
+                    <span className="text-[7px] sm:text-[8px] font-black text-text-sage/40 dark:text-stone-light/30 uppercase tracking-[0.3em]">
                       {hasCustomWeights ? 'User Calibrated' : 'System Default'}
                     </span>
                   </div>
@@ -95,55 +95,54 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
              </div>
              
              <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4 sm:gap-10">
-                <div className="relative shrink-0">
-                  {/* FIXED OVERLAP: Using clamp and leading-none to ensure the 100% text doesn't clip or overlap the status label */}
-                  <span className={`text-[min(22vw,140px)] sm:text-8xl lg:text-[140px] font-header font-black leading-none tracking-tighter ${isAccelerating ? 'text-accent-gold' : 'text-[#2E332E] dark:text-stone-light'}`}>
+                <div className="relative shrink-0 flex items-center justify-center">
+                  <span className={`text-[min(24vw,140px)] sm:text-7xl lg:text-[140px] font-header font-black leading-none tracking-tighter ${isAccelerating ? 'text-accent-gold' : 'text-[#2E332E] dark:text-stone-light'}`}>
                     {score}%
                   </span>
                 </div>
                 <div className="space-y-4 text-center sm:text-left min-w-0">
                    <div className="space-y-1">
-                      <p className={`text-[11px] sm:text-[12px] font-black uppercase tracking-[0.4em] ${isAccelerating ? 'text-accent-gold' : 'text-text-sage/60'}`}>
+                      <p className={`text-[10px] sm:text-[12px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] ${isAccelerating ? 'text-accent-gold' : 'text-text-sage/60'}`}>
                          {isAccelerating ? 'Quantum Leap' : 'Architecture Aligned'}
                       </p>
-                      <p className="text-[8px] font-black text-text-sage/20 dark:text-stone-light/20 uppercase tracking-[0.3em]">Math: {Math.round(weights.protocol*100)}/{Math.round(weights.emotion*100)}/{Math.round(weights.identity*100)}</p>
+                      <p className="text-[7px] sm:text-[8px] font-black text-text-sage/20 dark:text-stone-light/20 uppercase tracking-[0.3em]">Math: {Math.round(weights.protocol*100)}/{Math.round(weights.emotion*100)}/{Math.round(weights.identity*100)}</p>
                    </div>
-                   <div className="w-full max-w-[160px] sm:w-48 h-1.5 sm:h-2 bg-secondary-sage/20 rounded-full overflow-hidden shadow-inner mx-auto sm:mx-0">
+                   <div className="w-32 sm:w-48 h-1.5 sm:h-2 bg-secondary-sage/20 rounded-full overflow-hidden shadow-inner mx-auto sm:mx-0">
                       <div className={`h-full transition-all duration-1000 ${isAccelerating ? 'bg-accent-gold' : 'bg-[#2E332E]'}`} style={{ width: `${score}%` }}></div>
                    </div>
                 </div>
              </div>
           </div>
 
-          <div className="w-full md:w-auto shrink-0 flex items-center justify-center pt-8 md:pt-0">
+          <div className="w-full md:w-auto shrink-0 flex items-center justify-center pt-4 md:pt-0">
              {isAccelerating ? (
-               <div className="text-center space-y-6 p-10 bg-accent-gold/5 rounded-[56px] border border-accent-gold/20 shadow-xl animate-gold-glow">
-                  <div className="text-5xl animate-bounce">🚀</div>
+               <div className="text-center space-y-4 sm:space-y-6 p-8 sm:p-10 bg-accent-gold/5 rounded-[40px] sm:rounded-[56px] border border-accent-gold/20 shadow-xl animate-gold-glow">
+                  <div className="text-4xl sm:text-5xl animate-bounce">🚀</div>
                   <div className="space-y-1">
-                    <p className="text-[11px] font-black text-accent-gold uppercase tracking-[0.4em]">Acceleration Mode</p>
-                    <p className="text-[9px] font-bold text-text-sage/40 uppercase tracking-widest">Merging Vision with Reality</p>
+                    <p className="text-[10px] sm:text-[11px] font-black text-accent-gold uppercase tracking-[0.4em]">Acceleration Mode</p>
+                    <p className="text-[8px] sm:text-[9px] font-bold text-text-sage/40 uppercase tracking-widest">Merging Vision with Reality</p>
                   </div>
                </div>
              ) : needsGuidance ? (
-               <div className="space-y-6 p-10 bg-accent-coral/5 rounded-[56px] border border-accent-coral/20 w-full sm:w-64">
+               <div className="space-y-4 sm:space-y-6 p-8 sm:p-10 bg-accent-coral/5 rounded-[40px] sm:rounded-[56px] border border-accent-coral/20 w-full sm:w-64">
                   <div className="flex items-center space-x-3 text-accent-coral">
-                    <MinimalIcon icon="info" size={18} color="inherit" />
-                    <span className="text-[11px] font-black uppercase tracking-[0.4em]">Correction</span>
+                    <MinimalIcon icon="info" size={16} className="sm:scale-110" color="inherit" />
+                    <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em]">Correction</span>
                   </div>
-                  <p className="text-sm font-bold text-text-sage dark:text-stone-light italic leading-relaxed border-l-4 border-accent-coral/20 pl-6 py-2">
+                  <p className="text-xs sm:text-sm font-bold text-text-sage dark:text-stone-light italic leading-relaxed border-l-2 sm:border-l-4 border-accent-coral/20 pl-4 sm:pl-6 py-1 sm:py-2">
                     "{lastAffirmation || 'Anchor your vibration. Return to core protocol.'}"
                   </p>
                </div>
              ) : (
                <button onClick={handleIntegrityClick} className="group/integrity relative">
                   <div className="absolute inset-0 bg-accent-sage/5 rounded-[56px] blur-2xl opacity-0 group-hover/integrity:opacity-100 transition-opacity"></div>
-                  <div className="relative text-center py-12 px-14 bg-white dark:bg-black/20 rounded-[56px] border-2 border-secondary-sage/20 hover:border-accent-sage/40 transition-all shadow-sm active:scale-95">
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-secondary-sage/10 flex items-center justify-center mx-auto mb-8 group-hover/integrity:scale-110 transition-transform duration-700">
-                      <MinimalIcon icon="fun" size={32} className="opacity-20 group-hover/integrity:opacity-100 group-hover/integrity:rotate-12 transition-all duration-700" />
+                  <div className="relative text-center py-8 px-10 sm:py-12 sm:px-14 bg-white dark:bg-black/20 rounded-[40px] sm:rounded-[56px] border-2 border-secondary-sage/20 hover:border-accent-sage/40 transition-all shadow-sm active:scale-95">
+                    <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full border-2 border-secondary-sage/10 flex items-center justify-center mx-auto mb-6 sm:mb-8 group-hover/integrity:scale-110 transition-transform duration-700">
+                      <MinimalIcon icon="fun" size={28} className="sm:scale-125 opacity-20 group-hover/integrity:opacity-100 group-hover/integrity:rotate-12 transition-all duration-700" />
                     </div>
-                    <div className="space-y-2">
-                      <p className="text-[12px] font-black uppercase tracking-[0.5em] text-text-sage/40 group-hover/integrity:text-accent-sage transition-colors">Maintain Integrity</p>
-                      <p className="text-[9px] font-black uppercase tracking-[0.3em] text-text-sage/20 pt-2">User-Architected</p>
+                    <div className="space-y-1 sm:space-y-2">
+                      <p className="text-[10px] sm:text-[12px] font-black uppercase tracking-[0.4em] sm:tracking-[0.5em] text-text-sage/40 group-hover/integrity:text-accent-sage transition-colors">Maintain Integrity</p>
+                      <p className="text-[8px] font-black uppercase tracking-[0.3em] text-text-sage/20 pt-1 sm:pt-2">User-Architected</p>
                     </div>
                   </div>
                </button>

@@ -19,7 +19,8 @@ const ConsistencyCalendar: React.FC<ConsistencyCalendarProps> = ({ coherentDates
 
   const allActionDates = useMemo(() => {
     const dates = new Set<string>();
-    Object.values(areas).forEach(area => {
+    // Cast Object.values to IntentionArea[] to avoid 'unknown' type errors on the areas object values
+    (Object.values(areas) as IntentionArea[]).forEach(area => {
       area.items.forEach(item => {
         item.dailyCompletions?.forEach(date => dates.add(date));
       });

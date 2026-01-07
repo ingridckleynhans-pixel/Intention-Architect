@@ -235,8 +235,8 @@ const Layout: React.FC<LayoutProps> = ({
           <div className="w-8"></div>
         </header>
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-10 lg:p-16">
-          <div className="max-w-6xl mx-auto pb-20">{children}</div>
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8 lg:p-12 xl:p-16">
+          <div className="max-w-7xl mx-auto pb-24">{children}</div>
         </div>
       </main>
     </div>
