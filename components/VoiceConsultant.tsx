@@ -164,16 +164,14 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
       return;
     }
 
-    // If starting fresh, pick a random greeting or intro
-    const hasSeenIntro = (state.voiceIntroductionsSeen || []).includes(activePersona.id);
+    // Immediately pick a random greeting for prompt assistance
+    const greetings = activePersona.greetings || ["How can I help you today?"];
+    const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+    speakResponse(randomGreeting, true);
     
-    if (!hasSeenIntro) {
+    // Silently mark intro as seen if it hasn't been already
+    if (!(state.voiceIntroductionsSeen || []).includes(activePersona.id)) {
       onMarkIntroSeen?.(activePersona.id);
-      speakResponse(activePersona.first_voice_script, true);
-    } else {
-      const greetings = activePersona.greetings || ["How can I help?"];
-      const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
-      speakResponse(randomGreeting, true);
     }
   };
 
