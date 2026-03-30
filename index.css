@@ -11,10 +11,10 @@
     --text-muted: #64748B;
     --border-color: #CBD5E1;
     
-    --accent-sage: var(--color-secondary);
-    --deep-coral: var(--color-primary);
+    /* Mapping to original variable names for compatibility */
     --bg-primary-sage: var(--bg-background);
     --bg-stone-dark: var(--bg-surface);
+    --text-text-sage: var(--text-main);
 }
 
 .dark {
@@ -40,7 +40,9 @@ body {
 
 .font-header {
     font-family: 'Montserrat', sans-serif;
-    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 800;
 }
 
 .font-accent {
