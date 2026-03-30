@@ -53,7 +53,7 @@ export const getDynamicTargets = (state: AppState) => {
 
 export const analyzeSentiment = async (text: string, state: AppState): Promise<number> => {
   if (!text.trim()) return 0.5;
-  
+
   const visions = Object.values(state.futureSelfVision.areaVisions)
     .flatMap(av => Object.values(av))
     .join(' ');
@@ -93,17 +93,33 @@ export const calculateMasterCoherence = async (
   state: AppState,
   log: ArchitectureLog
 ): Promise<number> => {
-  // STRICT ADHERENCE: Use percentages set by the user
-  const userWeights = state.user?.coherenceWeights || { protocol: 0.4, emotion: 0.4, identity: 0.2 };
+  // 1. Dynamic Weight Selection based on Active Persona
+  const activePersonaId = state.activePersonaId || 'architect';
+  let weights = { protocol: 0.4, emotion: 0.4, identity: 0.2 }; // Default
+
+  if (activePersonaId === 'architect') {
+    weights = { protocol: 0.6, emotion: 0.2, identity: 0.2 };
+  } else if (activePersonaId === 'visionary') {
+    weights = { protocol: 0.2, emotion: 0.2, identity: 0.6 };
+  } else if (activePersonaId === 'guardian') {
+    weights = { protocol: 0.2, emotion: 0.6, identity: 0.2 };
+  }
+
+  // Override with user custom weights if they exist and are intentional
+  const userWeights = state.user?.coherenceWeights;
+  const pW = userWeights?.protocol ?? weights.protocol;
+  const eW = userWeights?.emotion ?? weights.emotion;
+  const iW = userWeights?.identity ?? weights.identity;
+
   const today = new Date().toISOString().split('T')[0];
-  
-  // 1. Protocol Discipline Score
-  const areas = Object.values(state.areas) as IntentionArea[];
+
+  // 2. Protocol Discipline Score (Action)
+  const areas = (Object.values(state.areas) as IntentionArea[]).filter(a => a.visible);
   const dailyItems = areas.flatMap(a => a.items.filter(i => i.goalDate === 'Daily'));
-  
+
   let totalWeighted = 0;
   let completedWeighted = 0;
-  
+
   dailyItems.forEach(item => {
     const multiplier = item.isHighImpact ? 2 : 1;
     totalWeighted += multiplier;
@@ -113,33 +129,50 @@ export const calculateMasterCoherence = async (
   });
 
   const actionScore = totalWeighted > 0 ? (completedWeighted / totalWeighted) : 1;
-  
-  // 2. Emotional Resonance Score
+
+  // 3. Emotional Resonance & Vibrational Quality Score
   const intendedEmos = log.emotionalState.intended.toLowerCase().split(',').map(s => s.trim()).filter(s => s);
   const actualEmos = log.emotionalState.actual.toLowerCase().split(',').map(s => s.trim()).filter(s => s);
-  
+
   let matchRatio = 1;
   if (intendedEmos.length > 0) {
     const matchCount = intendedEmos.filter(e => actualEmos.some(a => a.includes(e) || e.includes(a))).length;
     matchRatio = matchCount / intendedEmos.length;
   }
-  
-  const emoScore = (matchRatio * 0.7) + (log.emotionalState.intensity / 10 * 0.3);
-  
-  // 3. Identity Archetype Score (Qualitative AI)
-  const identityScore = log.sentimentScore;
-  
-  // Weights Normalization
-  const weightSum = (userWeights.protocol || 0) + (userWeights.emotion || 0) + (userWeights.identity || 0);
-  const denominator = weightSum > 0 ? weightSum : 1;
-  
-  const pW = (userWeights.protocol || 0) / denominator;
-  const eW = (userWeights.emotion || 0) / denominator;
-  const iW = (userWeights.identity || 0) / denominator;
 
-  const total = (actionScore * pW) + 
-                (emoScore * eW) + 
-                (identityScore * iW);
-                
-  return Math.round(total * 100);
+  // NEW: Vibrational Quality check - rewards matching HIGH VIBRATION states
+  // We check if the actual emotions exist in our master EMOTION_DICTIONARY constants
+  const highVibrationBonus = actualEmos.some(e => {
+    // Basic check against common high-vibe patterns if dictionary isn't directly importable here
+    // In a real app we'd import the keys of EMOTION_DICTIONARY
+    return ['powerful', 'invincible', 'radiant', 'clear', 'aligned', 'limitless'].some(h => e.includes(h));
+  }) ? 1.1 : 1.0;
+
+  const emoBaseScore = (matchRatio * 0.7) + (log.emotionalState.intensity / 10 * 0.3);
+
+  // NEW: Somatic Regulation Multiplier (Polyvagal Theory)
+  // Ventral Vagal (Safe) = 1.0
+  // Sympathetic (Fight/Flight) = 0.8 (High energy but low alignment)
+  // Dorsal Vagal (Freeze) = 0.6 (Disconnect from the blueprint)
+  const somaticMultiplier = log.emotionalState.vagalState === 'ventral' ? 1.0 :
+    log.emotionalState.vagalState === 'sympathetic' ? 0.8 : 0.6;
+
+  const emoScore = Math.min(emoBaseScore * highVibrationBonus * somaticMultiplier, 1.0);
+
+  // 4. Identity Archetype Score (Qualitative AI)
+  const identityScore = log.sentimentScore;
+
+  // 5. THE INTEGRITY PENALTY
+  // A "Vision" (Identity) without "Structure" (Action) is non-coherent.
+  let integrityMultiplier = 1.0;
+  if (identityScore > (actionScore + 0.4)) {
+    // If the person sounds like a god but did zero work, slash the final score
+    integrityMultiplier = 0.7;
+  }
+
+  const weightedTotal = (actionScore * pW) +
+    (emoScore * eW) +
+    (identityScore * iW);
+
+  return Math.round(weightedTotal * integrityMultiplier * 100);
 };

@@ -1,43 +1,32 @@
 
 import React, { useState } from 'react';
-import { IntentionArea, UserProfile, CategoryId, ProfessionalMode } from '../types';
+import { IntentionArea, CategoryId, ProfessionalMode } from '../types';
 import MinimalIcon from './MinimalIcon';
 import { PERSONA_DATA } from '../constants';
 import LensSelectionScreen from './LensSelectionScreen';
+import { useAppStore } from '../store';
 
 interface LayoutProps {
   children: React.ReactNode;
   activeId: string;
   onNavigate: (id: string) => void;
-  areas: Record<string, IntentionArea>;
-  user: UserProfile | null;
-  activePersonaId: string;
-  onSetPersona: (id: string) => void;
-  onSignOut: () => void;
-  unreadNotifications?: number;
   onOpenNotifications?: () => void;
-  isDarkMode: boolean;
-  onToggleDarkMode: () => void;
 }
 
-const Layout: React.FC<LayoutProps> = ({ 
-  children, 
-  activeId, 
-  onNavigate, 
-  areas, 
-  user, 
-  activePersonaId,
-  onSetPersona,
-  onSignOut,
-  unreadNotifications = 0,
+const Layout: React.FC<LayoutProps> = ({
+  children,
+  activeId,
+  onNavigate,
   onOpenNotifications,
-  isDarkMode,
-  onToggleDarkMode
 }) => {
+  const store = useAppStore();
+  const { user, areas, activePersonaId, handleSetPersona: onSetPersona, handleSignOut: onSignOut, darkMode: isDarkMode, toggleDarkMode: onToggleDarkMode } = store;
+  const unreadNotifications = user?.notifications?.filter(n => !n.isRead).length || 0;
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showMindsetSelector, setShowMindsetSelector] = useState(false);
-  
-  const coreDimensions = (Object.values(areas) as IntentionArea[]).filter(area => area.visible);
+
+  const coreDimensions = (Object.values(areas)).filter(area => area.visible);
   const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
@@ -56,6 +45,8 @@ const Layout: React.FC<LayoutProps> = ({
 
   const strategicNavItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', tip: 'Performance Overview' },
+    { id: 'life-audit', label: 'Life Audit', icon: 'rocket', tip: 'System Diagnosis' },
+    { id: 'evidence-vault', label: 'Evidence Vault', icon: 'suit', tip: 'Identity Architecture' },
     { id: 'coherence-map', label: 'Coherence Map', icon: 'calendar', tip: 'Continuity Ledger' },
     { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', tip: 'Abundance Archiving' },
     { id: 'future-self', label: 'Future Self Tracker', icon: 'star', tip: 'Identity Architecture' }
@@ -68,18 +59,18 @@ const Layout: React.FC<LayoutProps> = ({
   ];
 
   return (
-    <div className={`flex h-screen overflow-hidden transition-colors duration-500 relative ${isDarkMode ? 'bg-stone-dark' : 'bg-primary-sage'}`}>
-      
+    <div className={`flex h-screen overflow-hidden transition-colors duration-500 relative watermark-circles ${isDarkMode ? 'gold-gradient-bg' : 'bg-primary-sage'}`}>
+
       {showMindsetSelector && (
-        <LensSelectionScreen 
-          activePersonaId={activePersonaId} 
+        <LensSelectionScreen
+          activePersonaId={activePersonaId}
           onSelect={(id) => { onSetPersona(id); setShowMindsetSelector(false); }}
           onClose={() => setShowMindsetSelector(false)}
         />
       )}
 
       {isSidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-300"
           onClick={() => setIsSidebarOpen(false)}
         />
@@ -92,19 +83,19 @@ const Layout: React.FC<LayoutProps> = ({
         ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
       `}>
         <div className="relative flex-shrink-0 pt-12 sm:pt-20 px-8 pb-10">
-           <div className="flex flex-col items-start relative pl-6">
-              <div className="absolute left-[-20px] top-[14px] w-12 h-[1.5px] bg-accent-sage/60"></div>
-              <h1 className="text-2xl sm:text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tight leading-[0.9]">
-                 Intention<br/>Architect
-              </h1>
-              <p className="text-[9px] font-black text-accent-sage/60 uppercase tracking-[0.6em] mt-6">
-                Blueprint for Growth
-              </p>
-           </div>
+          <div className="flex flex-col items-start relative pl-6">
+            <div className="absolute left-[-20px] top-[14px] w-12 h-[1.5px] bg-accent-sage/60"></div>
+            <h1 className="text-2xl sm:text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tight leading-[0.9]">
+              Intention<br />Architect
+            </h1>
+            <p className="text-[9px] font-black text-accent-sage/60 uppercase tracking-[0.6em] mt-6">
+              Blueprint for Growth
+            </p>
+          </div>
         </div>
 
         <div className="px-6 pb-6">
-          <button 
+          <button
             onClick={() => setShowMindsetSelector(true)}
             className="w-full flex items-center justify-between px-5 py-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 hover:border-accent-sage transition-all group"
           >
@@ -125,9 +116,8 @@ const Layout: React.FC<LayoutProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleNavigation(item.id)}
-                  className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all duration-300 group ${
-                    isActive ? 'bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 dark:border-white/10 shadow-sm' : 'hover:bg-stone-50 dark:hover:bg-white/5'
-                  }`}
+                  className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all duration-300 group ${isActive ? 'bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 dark:border-white/10 shadow-sm' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                    }`}
                 >
                   <div className="flex items-center space-x-4 min-w-0">
                     <div className={isVisionary ? 'animate-gold-glow p-0.5 rounded-md' : ''}>
@@ -151,9 +141,8 @@ const Layout: React.FC<LayoutProps> = ({
                   <div key={area.id} className="space-y-1">
                     <button
                       onClick={() => handleNavigation(area.id)}
-                      className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
-                        isActive ? 'bg-accent-sage/10 dark:bg-accent-sage/20 border border-accent-sage/20 dark:border-accent-sage/40' : 'hover:bg-stone-50 dark:hover:bg-white/5'
-                      }`}
+                      className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${isActive ? 'bg-accent-sage/10 dark:bg-accent-sage/20 border border-accent-sage/20 dark:border-accent-sage/40' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                        }`}
                     >
                       <div className="flex items-center space-x-4 min-w-0">
                         <MinimalIcon icon={area.icon} size={18} title={`Dimension: ${area.title}`} />
@@ -170,7 +159,7 @@ const Layout: React.FC<LayoutProps> = ({
         </div>
 
         <div className="px-6 py-4 border-t border-secondary-sage/20 dark:border-white/5 bg-white dark:bg-stone-dark/50">
-           <nav className="space-y-1">
+          <nav className="space-y-1">
             {foundationNavItems.map((item) => {
               const isNotifications = item.id === 'notifications';
               const isActive = activeId === item.id;
@@ -178,9 +167,8 @@ const Layout: React.FC<LayoutProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleNavigation(item.id)}
-                  className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${
-                    isActive ? 'bg-secondary-sage/20 dark:bg-white/5' : 'hover:bg-stone-50 dark:hover:bg-white/5'
-                  }`}
+                  className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${isActive ? 'bg-secondary-sage/20 dark:bg-white/5' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                    }`}
                 >
                   <div className="flex items-center space-x-4 min-w-0">
                     <div className="relative">
@@ -202,8 +190,8 @@ const Layout: React.FC<LayoutProps> = ({
             <button onClick={() => handleNavigation('profile')} className="flex items-center space-x-3 text-left group">
               <div className="w-10 h-10 rounded-xl bg-accent-sage/10 dark:bg-accent-sage/20 flex items-center justify-center text-accent-sage text-xs font-black border border-accent-sage/20 group-hover:bg-accent-sage group-hover:text-white transition-all">{userInitial}</div>
               <div className="flex-1 min-w-0">
-                 <h2 className="text-[11px] font-black text-text-sage dark:text-stone-light truncate uppercase tracking-widest">{user?.name?.split(' ')[0]}</h2>
-                 <p className="text-[8px] font-black text-accent-sage/40 uppercase tracking-widest">Architect</p>
+                <h2 className="text-[11px] font-black text-text-sage dark:text-stone-light truncate uppercase tracking-widest">{user?.name?.split(' ')[0]}</h2>
+                <p className="text-[8px] font-black text-accent-sage/40 uppercase tracking-widest">Architect</p>
               </div>
             </button>
             <div className="flex items-center gap-2">
@@ -220,18 +208,18 @@ const Layout: React.FC<LayoutProps> = ({
           <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors">
             <MinimalIcon icon="menu" size={24} />
           </button>
-          
-          <button 
-            onClick={() => setShowMindsetSelector(true)} 
+
+          <button
+            onClick={() => setShowMindsetSelector(true)}
             className="flex items-center space-x-3 px-4 py-2 rounded-full hover:bg-primary-sage dark:hover:bg-white/5 active:scale-95 transition-all border border-transparent active:border-secondary-sage/20"
           >
-             <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
-             <div className="flex flex-col items-center">
-               <h2 className="text-[9px] font-header font-black uppercase tracking-[0.4em] text-accent-sage leading-none mb-0.5">{activePersona.id}</h2>
-               <p className="text-[7px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.2em]">Switch Lens</p>
-             </div>
+            <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
+            <div className="flex flex-col items-center">
+              <h2 className="text-[9px] font-header font-black uppercase tracking-[0.4em] text-accent-sage leading-none mb-0.5">{activePersona.id}</h2>
+              <p className="text-[7px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.2em]">Switch Lens</p>
+            </div>
           </button>
-          
+
           <div className="w-8"></div>
         </header>
 

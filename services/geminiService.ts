@@ -3,7 +3,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { AppState, IntentionArea, GratitudeEntry, IntentionItem, StrategicIntervention, GapAnalysis, ProfessionalMode } from "../types";
 import { PERSONA_DATA } from "../constants";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 // Get advice from the perspective of the Future Self
 export const getFutureSelfAdvice = async (state: AppState) => {
@@ -11,7 +11,7 @@ export const getFutureSelfAdvice = async (state: AppState) => {
   const prompt = `Review these intentions. Provide 3 simple, direct pieces of advice. No fluff. No jargon. \n\nCurrent Intentions:\n${activeAreas.map(a => `${a.title}: ${a.items.map(i => i.result).join('; ')}`).join('\n')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "You are an ultra-direct performance coach. Use short sentences. No markdown. Just advice." }
     });
@@ -28,7 +28,7 @@ export const getGapAnalysis = async (state: AppState): Promise<GapAnalysis[]> =>
   const prompt = `Audit my daily habits against my long-term vision. Visions:\n${Object.entries(visions).map(([id, v]) => `${state.areas[id]?.title}: ${v.ultimate}`).join('\n')}\n\nDaily Protocols:\n${activeAreas.map(a => `${a.title}: ${a.items.filter(i => i.goalDate === 'Daily').map(i => i.result).join('; ')}`).join('\n')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "Identify misalignment between habits and vision. Return JSON array.",
@@ -60,7 +60,7 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
   const prompt = `Fix stalled goals. One breakthrough step each.\n\nItems:\n${delayedItems.map(i => `- ${i.areaTitle}: ${i.result}`).join('\n')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "Provide breakthroughs. Return JSON array.",
@@ -91,7 +91,7 @@ export const generateAffirmationsForItem = async (item: Partial<IntentionItem>):
   const prompt = `Generate 3 affirmations for: ${item.result}. Action: ${item.action}. Emotion: ${item.feeling}.`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "Create 3 high-frequency affirmations. Return JSON array.",
@@ -107,7 +107,7 @@ export const calculateBridgeAlignment = async (areaTitle: string, result: string
   const prompt = `Match goal to vision. Area: ${areaTitle}, Goal: ${result}, Vision: ${alignmentText}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         responseMimeType: "application/json",
@@ -127,7 +127,7 @@ export const getFocusInsights = async (state: AppState) => {
   const prompt = `Focus commands for: ${delayedAreas.map(a => a.title).join(', ')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "3 short commands. Plain text." }
     });
@@ -141,7 +141,7 @@ export const refineAffirmation = async (area: IntentionArea) => {
   const prompt = `3 short positive statements from: ${latestIntention.result}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         responseMimeType: "application/json",
@@ -162,7 +162,7 @@ export const getGratitudeReflection = async (entries: GratitudeEntry[]) => {
   const prompt = `Summarize patterns in these wins: ${recentEntries}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "One encouraging sentence. Plain text." }
     });
@@ -202,10 +202,66 @@ export const getVoiceConsultation = async (state: AppState, userMessage: string)
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: userMessage,
       config: { systemInstruction }
     });
     return response.text || "Protocol acknowledged.";
   } catch (error) { return " pathway obscured. Re-centering."; }
+};
+
+export const getDeepBlueprintScan = async (state: AppState) => {
+  const activeAreas = (Object.values(state.areas) as IntentionArea[]).filter(a => a.visible);
+  const careerEntities = activeAreas.find(a => a.id === 'career')?.careerEntities || [];
+  const logs = state.architectureLogs.slice(-10);
+  const visions = state.futureSelfVision.areaVisions;
+
+  const context = `
+    Identity: ${state.user?.name} (${state.user?.professionalMode})
+    Active Dimensions: ${activeAreas.map(a => a.title).join(', ')}
+    Career Portfolio: ${careerEntities.map(e => `${e.name} (${e.status})`).join('; ')}
+    Recent Emotional/Coherence Patterns: ${logs.map(l => `${l.emotionalState.vagalState} state, Score: ${l.coherenceScore}`).join(' | ')}
+    Visions: ${Object.entries(visions).map(([id, v]) => `${id}: ${v.ultimate}`).join('\n')}
+  `;
+
+  const prompt = `Perform a Deep Blueprint Scan. Extract the "Subconscious Reality" of this Architect.
+  Identify:
+  1. The Trajectory (Where is this system actually headed?)
+  2. The Bottleneck (The single point of failure in the identity architecture)
+  3. The Portal (The highest leverage opportunity for a quantum leap)
+  4. Future-Self Alignment %
+  
+  CONTEXT:
+  ${context}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-1.5-flash',
+      contents: prompt,
+      config: {
+        systemInstruction: "You are the Blueprint Architect. Use cold, analytical, high-intelligence language. Structure with clear headers. No fluff.",
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            trajectory: { type: Type.STRING },
+            bottleneck: { type: Type.STRING },
+            portal: { type: Type.STRING },
+            alignment: { type: Type.NUMBER },
+            summary: { type: Type.STRING }
+          },
+          required: ["trajectory", "bottleneck", "portal", "alignment", "summary"]
+        }
+      }
+    });
+    return JSON.parse(response.text || '{}');
+  } catch (error) {
+    return {
+      trajectory: "Data insufficient for full scan.",
+      bottleneck: "Undefined.",
+      portal: "Continue daily protocol.",
+      alignment: 50,
+      summary: "System recalibrating."
+    };
+  }
 };

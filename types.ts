@@ -15,6 +15,7 @@ export enum CategoryId {
 export type ItemStatus = 'not-started' | 'on-track' | 'delayed' | 'completed';
 export type TimeHorizon = 'proximity' | 'emerging' | 'ultimate';
 export type MilestoneStatus = 'on-track' | 'attention' | 'delayed' | 'completed';
+export type VagalState = 'ventral' | 'sympathetic' | 'dorsal';
 
 export enum ProfessionalMode {
   SOLO_CAREER = 'SOLO_CAREER',
@@ -43,7 +44,7 @@ export interface NotificationMessage {
   subject: string;
   body: string;
   ctaLabel: string;
-  ctaAction: string; 
+  ctaAction: string;
   dateSent: string;
   isRead: boolean;
   type: 'onboarding' | 'system' | 'coaching';
@@ -52,10 +53,10 @@ export interface NotificationMessage {
 export interface UserProfile {
   id: string;
   name: string;
-  dob: string; 
+  dob: string;
   email?: string;
   isVerified?: boolean;
-  registeredAt: string; 
+  registeredAt: string;
   onboardingStep: number;
   notifications: NotificationMessage[];
   profilePicture: string | null;
@@ -79,8 +80,8 @@ export interface PhysicalActivity {
 export interface ArchitectureLog {
   id: string;
   userId: string;
-  date: string; 
-  wakeUpTime: string; 
+  date: string;
+  wakeUpTime: string;
   physicalActivities: PhysicalActivity[];
   meditationMinutes: number;
   financials: {
@@ -96,14 +97,16 @@ export interface ArchitectureLog {
   emotionalState: {
     intended: string;
     actual: string;
-    intensity: number; 
+    intensity: number;
+    vagalState: VagalState;
   };
   brainDump: string;
-  sentimentScore: number; 
-  coherenceScore: number; 
+  sentimentScore: number;
+  coherenceScore: number;
 }
 
-export type CareerEntityType = 'Employment' | 'Business';
+export type CareerEntityType = 'Employment' | 'Business' | 'Project';
+export type CareerEntityStatus = 'Active' | 'Building' | 'Planned';
 export type MetricType = 'fixed' | 'percentage';
 export type DisplayMode = 'counter' | 'slider' | 'input';
 
@@ -113,9 +116,9 @@ export interface MetricGauge {
   enabled: boolean;
   type: MetricType;
   displayMode: DisplayMode;
-  value: number; 
-  target: number; 
-  baseline?: number; 
+  value: number;
+  target: number;
+  baseline?: number;
   unit: string;
   isHighImpact?: boolean;
   lastUpdated: string;
@@ -125,10 +128,12 @@ export interface CareerEntity {
   id: string;
   name: string;
   type: CareerEntityType;
+  status: CareerEntityStatus;
+  isPrimaryStream: boolean;
   isPriority: boolean;
   metrics: {
     alignmentScore: number;
-    growthGoals: MetricGauge[]; 
+    growthGoals: MetricGauge[];
   };
 }
 
@@ -148,6 +153,8 @@ export interface IntentionItem {
   dailyCompletions?: string[];
   milestones?: Milestone[];
   isHighImpact?: boolean;
+  linkedEntityId?: string;
+  revenueTarget?: number;
 }
 
 export interface VaultNote {
@@ -185,7 +192,7 @@ export interface IntentionArea {
   visible: boolean;
   isCustom?: boolean;
   subCategories?: string[];
-  careerEntities?: CareerEntity[]; 
+  careerEntities?: CareerEntity[];
 }
 
 export interface GratitudeEntry {

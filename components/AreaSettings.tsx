@@ -2,15 +2,14 @@
 import React, { useState } from 'react';
 import { IntentionArea } from '../types';
 import MinimalIcon from './MinimalIcon';
+import { useAppStore } from '../store';
 
-interface AreaSettingsProps {
-  areas: Record<string, IntentionArea>;
-  onUpdateArea: (id: string, updates: Partial<IntentionArea>) => void;
-  onAddArea: (title: string, icon: string) => void;
-  onDeleteArea: (id: string) => void;
-}
+interface AreaSettingsProps { }
 
-const AreaSettings: React.FC<AreaSettingsProps> = ({ areas, onUpdateArea, onAddArea, onDeleteArea }) => {
+const AreaSettings: React.FC<AreaSettingsProps> = () => {
+  const store = useAppStore();
+  const { areas, updateAreaPartial: onUpdateArea, addArea: onAddArea, deleteArea: onDeleteArea } = store;
+
   const [newTitle, setNewTitle] = useState('');
   const [newIcon, setNewIcon] = useState('✨');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -99,13 +98,13 @@ const AreaSettings: React.FC<AreaSettingsProps> = ({ areas, onUpdateArea, onAddA
                 <MinimalIcon icon={area.icon} size={28} />
               </div>
               <div className="flex items-center space-x-3">
-                 <span className="text-[8px] font-black text-text-sage/20 dark:text-stone-light/20 uppercase tracking-widest">{area.visible ? 'Active' : 'Dormant'}</span>
-                 <button
-                   onClick={() => onUpdateArea(area.id, { visible: !area.visible })}
-                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${area.visible ? 'bg-accent-sage' : 'bg-secondary-sage'}`}
-                 >
-                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${area.visible ? 'translate-x-6' : 'translate-x-1'}`} />
-                 </button>
+                <span className="text-[8px] font-black text-text-sage/20 dark:text-stone-light/20 uppercase tracking-widest">{area.visible ? 'Active' : 'Dormant'}</span>
+                <button
+                  onClick={() => onUpdateArea(area.id, { visible: !area.visible })}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${area.visible ? 'bg-accent-sage' : 'bg-secondary-sage'}`}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${area.visible ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
               </div>
             </div>
 
@@ -121,15 +120,15 @@ const AreaSettings: React.FC<AreaSettingsProps> = ({ areas, onUpdateArea, onAddA
                       className="flex-1 bg-primary-sage dark:bg-black/20 border border-accent-sage rounded-2xl px-5 py-3 text-sm font-black focus:ring-4 focus:ring-accent-sage/10 outline-none text-text-sage dark:text-stone-light"
                       autoFocus
                     />
-                    <button 
-                      onClick={() => saveEdit(area.id)} 
+                    <button
+                      onClick={() => saveEdit(area.id)}
                       className="p-3 bg-accent-sage text-white rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg shadow-accent-sage/20"
                       title="Save Label"
                     >
                       <MinimalIcon icon="check" size={16} color="text-white" />
                     </button>
-                    <button 
-                      onClick={cancelEdit} 
+                    <button
+                      onClick={cancelEdit}
                       className="p-3 bg-secondary-sage/40 text-text-sage/40 rounded-2xl hover:bg-rose-50 hover:text-rose-500 transition-all"
                       title="Cancel"
                     >
@@ -153,7 +152,7 @@ const AreaSettings: React.FC<AreaSettingsProps> = ({ areas, onUpdateArea, onAddA
                   </button>
                 </div>
               )}
-              
+
               <div className="pt-6 border-t border-secondary-sage/10 flex items-center justify-between">
                 <span className="text-[8px] font-black uppercase tracking-[0.3em] text-text-sage/10 dark:text-stone-light/10">ID: {area.id.slice(0, 8)}</span>
                 {area.isCustom && (

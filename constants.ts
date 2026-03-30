@@ -26,13 +26,13 @@ export const PERSONA_DATA = [
       "The layout is clear. How shall we proceed?"
     ],
     daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
-    color: "#7B8C7E",
-    vocal_profile: { 
-      pitch: 0.95, 
-      rate: 0.95, 
-      gender: 'male', 
-      lang: 'en-GB', 
-      keywords: ['standard', 'british', 'google'] 
+    color: "#5E5CE6",
+    vocal_profile: {
+      pitch: 0.95,
+      rate: 0.95,
+      gender: 'male',
+      lang: 'en-GB',
+      keywords: ['standard', 'british', 'google']
     }
   },
   {
@@ -52,13 +52,13 @@ export const PERSONA_DATA = [
       "The path is open. What is the next leap?"
     ],
     daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
-    color: "#D4AF37",
-    vocal_profile: { 
-      pitch: 1.0, 
-      rate: 1.0, 
-      gender: 'female', 
-      lang: 'en-US', 
-      keywords: ['standard', 'american', 'google', 'female'] 
+    color: "#F59E0B",
+    vocal_profile: {
+      pitch: 1.0,
+      rate: 1.0,
+      gender: 'female',
+      lang: 'en-US',
+      keywords: ['standard', 'american', 'google', 'female']
     }
   },
   {
@@ -78,13 +78,13 @@ export const PERSONA_DATA = [
       "I am here to guard your intent. What do you need?"
     ],
     daily_prompt: "What can you remove from your day to create more space for your true growth?",
-    color: "#E76F51",
-    vocal_profile: { 
-      pitch: 0.85, 
-      rate: 0.9, 
-      gender: 'female', 
-      lang: 'en-US', 
-      keywords: ['natural', 'calm', 'soft', 'standard'] 
+    color: "#FF5252",
+    vocal_profile: {
+      pitch: 0.85,
+      rate: 0.9,
+      gender: 'female',
+      lang: 'en-US',
+      keywords: ['natural', 'calm', 'soft', 'standard']
     }
   }
 ];
@@ -244,9 +244,66 @@ export const INITIAL_AREAS: Record<string, IntentionArea> = CATEGORY_CONFIG.redu
     items: cat.id === CategoryId.IMMEDIATE ? createImmediateItems() : [],
     affirmations: '',
     alignmentScore: 50,
-    visible: true, 
+    visible: true,
     subCategories: [],
     careerEntities: []
   };
   return acc;
 }, {} as Record<string, IntentionArea>);
+
+export const SOMATIC_RESOURCES = {
+  ventral: [
+    {
+      title: "Coherent Breathing",
+      description: "Balance your system with a 6-second inhale and 6-second exhale.",
+      benefit: "Maintains flow and social connection.",
+      icon: "spiritual"
+    },
+    {
+      title: "Loving-Kindness Scan",
+      description: "Briefly scan your body and send a pulse of appreciation to each major organ.",
+      benefit: "Deepens cellular gratitude.",
+      icon: "feeling"
+    }
+  ],
+  sympathetic: [
+    {
+      title: "Physiological Sigh",
+      description: "Double inhale through the nose followed by a long, slow exhale through the mouth.",
+      benefit: "Rapidly offloads CO2 and lowers heart rate.",
+      icon: "bolt"
+    },
+    {
+      title: "Vagus Nerve Reset",
+      description: "Interlace fingers behind your head. Keep eyes right until you yawn or swallow, then repeat left.",
+      benefit: "Corrects head-eye coordination and calms the brainstem.",
+      icon: "target"
+    },
+    {
+      title: "Shaking (Somatic Release)",
+      description: "Stand up and shake your limbs vigorously for 30-60 seconds.",
+      benefit: "Releases pent-up survival energy.",
+      icon: "bolt"
+    }
+  ],
+  dorsal: [
+    {
+      title: "The 5-4-3-2-1 Grounding",
+      description: "Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.",
+      benefit: "Gently pulls you out of collapse into the present.",
+      icon: "home"
+    },
+    {
+      title: "Orienting",
+      description: "Slowly rotate your neck and let your eyes land on things that feel 'pleasant' or 'safe'.",
+      benefit: "Tells the primitive brain that the environment is safe.",
+      icon: "career"
+    },
+    {
+      title: "Gentle Humming",
+      description: "Hum a low tone and feel the vibration in your chest and throat.",
+      benefit: "Activates the ventral vagal brake through vocal cord resonance.",
+      icon: "spiritual"
+    }
+  ]
+};

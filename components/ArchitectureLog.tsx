@@ -17,7 +17,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
 
   const dailyIntentions = useMemo(() => {
     const areas = Object.values(state.areas) as IntentionArea[];
-    return areas.flatMap(a => 
+    return areas.flatMap(a =>
       a.items.filter(i => i.goalDate === 'Daily').map(i => ({
         ...i,
         areaTitle: a.title,
@@ -26,14 +26,14 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
     );
   }, [state.areas]);
 
-  const [completedIds, setCompletedIds] = useState<string[]>(() => 
+  const [completedIds, setCompletedIds] = useState<string[]>(() =>
     dailyIntentions.filter(i => i.dailyCompletions?.includes(today)).map(i => i.id)
   );
 
   const [physicalActivities, setPhysicalActivities] = useState<PhysicalActivity[]>([]);
   const [showAtlas, setShowAtlas] = useState(false);
   const [atlasSearch, setAtlasSearch] = useState('');
-  
+
   const [fieroMessage, setFieroMessage] = useState<string | null>(null);
   const [gratitudeSeed, setGratitudeSeed] = useState('');
 
@@ -43,7 +43,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
     meditationMinutes: 0,
     financials: { investmentContribution: 0, debtReduction: 0, currentBalance: 0 },
     business: { attorneyCount: 0, activeClients: 0, feeCollectionRate: 0 },
-    emotionalState: { intended: '', actual: '', intensity: 5 },
+    emotionalState: { intended: '', actual: '', intensity: 5, vagalState: 'ventral' as const },
     brainDump: ''
   });
 
@@ -73,7 +73,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
   };
 
   const atlasEmotions = useMemo(() => {
-    return Object.entries(EMOTION_DICTIONARY).filter(([name]) => 
+    return Object.entries(EMOTION_DICTIONARY).filter(([name]) =>
       name.toLowerCase().includes(atlasSearch.toLowerCase())
     ).sort(([a], [b]) => a.localeCompare(b));
   }, [atlasSearch]);
@@ -95,27 +95,27 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
   return (
     <div className="bg-white dark:bg-stone-dark rounded-[56px] p-8 sm:p-14 border-2 border-secondary-sage/40 shadow-2xl animate-in zoom-in-95 duration-500 max-w-6xl mx-auto relative overflow-hidden">
       <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
-      
+
       {showAtlas && (
         <div className="fixed inset-0 z-[800] flex items-center justify-center p-4 sm:p-12 animate-in fade-in duration-300">
-           <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowAtlas(false)}></div>
-           <div className="relative w-full max-w-4xl bg-white dark:bg-stone-dark rounded-[56px] shadow-2xl border border-accent-sage/10 h-[85vh] flex flex-col animate-in zoom-in-95">
-              <header className="p-10 border-b border-secondary-sage/10 flex flex-col sm:flex-row items-center justify-between gap-6">
-                <h3 className="text-[12px] font-header font-black uppercase tracking-[0.4em]">Emotional Atlas</h3>
-                <input type="text" placeholder="SEARCH..." value={atlasSearch} onChange={(e) => setAtlasSearch(e.target.value)} className="bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-2xl px-6 py-2 text-[10px] outline-none" />
-                <button onClick={() => setShowAtlas(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 transition-all"><MinimalIcon icon="close" size={20} /></button>
-              </header>
-              <div className="flex-1 overflow-y-auto p-10 custom-scrollbar grid grid-cols-2 md:grid-cols-4 gap-3">
-                {atlasEmotions.map(([name, definition]) => (
-                  <button key={name} title={definition} onClick={() => {
-                    const currentActual = formData.emotionalState.actual;
-                    const next = currentActual ? `${currentActual}, ${name}` : name;
-                    setFormData(prev => ({ ...prev, emotionalState: { ...prev.emotionalState, actual: next } }));
-                    setShowAtlas(false);
-                  }} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 hover:border-accent-sage text-left text-[10px] font-black uppercase tracking-widest">{name}</button>
-                ))}
-              </div>
-           </div>
+          <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowAtlas(false)}></div>
+          <div className="relative w-full max-w-4xl bg-white dark:bg-stone-dark rounded-[56px] shadow-2xl border border-accent-sage/10 h-[85vh] flex flex-col animate-in zoom-in-95">
+            <header className="p-10 border-b border-secondary-sage/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <h3 className="text-[12px] font-header font-black uppercase tracking-[0.4em]">Emotional Atlas</h3>
+              <input type="text" placeholder="SEARCH..." value={atlasSearch} onChange={(e) => setAtlasSearch(e.target.value)} className="bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-2xl px-6 py-2 text-[10px] outline-none" />
+              <button onClick={() => setShowAtlas(false)} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 text-text-sage/20 hover:text-rose-500 transition-all"><MinimalIcon icon="close" size={20} /></button>
+            </header>
+            <div className="flex-1 overflow-y-auto p-10 custom-scrollbar grid grid-cols-2 md:grid-cols-4 gap-3">
+              {atlasEmotions.map(([name, definition]) => (
+                <button key={name} title={definition} onClick={() => {
+                  const currentActual = formData.emotionalState.actual;
+                  const next = currentActual ? `${currentActual}, ${name}` : name;
+                  setFormData(prev => ({ ...prev, emotionalState: { ...prev.emotionalState, actual: next } }));
+                  setShowAtlas(false);
+                }} className="p-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 hover:border-accent-sage text-left text-[10px] font-black uppercase tracking-widest">{name}</button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -154,54 +154,75 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
           </section>
 
           <section className="space-y-8">
-             <div className="flex items-center space-x-4 ml-2">
-               <div className="w-1.5 h-10 bg-accent-sage rounded-full"></div>
-               <div>
-                 <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Biological Baseline</h3>
-               </div>
-             </div>
-             
-             <div className="space-y-6">
-                <div className="bg-primary-sage dark:bg-white/5 p-6 rounded-[32px] border border-secondary-sage/30 space-y-3">
-                   <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Wake Horizon</label>
-                   <input type="time" name="wakeUpTime" value={formData.wakeUpTime} onChange={handleChange} className="w-full bg-white dark:bg-stone-dark p-4 rounded-2xl text-xl font-black text-accent-sage outline-none shadow-sm" />
-                </div>
+            <div className="flex items-center space-x-4 ml-2">
+              <div className="w-1.5 h-10 bg-accent-sage rounded-full"></div>
+              <div>
+                <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Biological Baseline</h3>
+              </div>
+            </div>
 
-                <div className="space-y-4">
-                  <div className="flex justify-between items-end px-2">
-                    <div className="space-y-1">
-                      <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Actual Emotional State</label>
-                      <button type="button" onClick={() => setShowAtlas(true)} className="text-[8px] font-black text-accent-sage uppercase tracking-widest hover:text-text-sage block">✨ Open Atlas</button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {renderCurrentFeelingTags()}
-                  </div>
-                  <input 
-                    type="text" name="emotionalState.actual" value={formData.emotionalState.actual} onChange={handleChange} 
-                    placeholder="Anchor current frequency..."
-                    className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-sm font-bold outline-none focus:border-accent-sage" 
-                  />
-                </div>
+            <div className="space-y-6">
+              <div className="bg-primary-sage dark:bg-white/5 p-6 rounded-[32px] border border-secondary-sage/30 space-y-3">
+                <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Wake Horizon</label>
+                <input type="time" name="wakeUpTime" value={formData.wakeUpTime} onChange={handleChange} className="w-full bg-white dark:bg-stone-dark p-4 rounded-2xl text-xl font-black text-accent-sage outline-none shadow-sm" />
+              </div>
 
-                <div className="bg-primary-sage dark:bg-white/5 p-8 rounded-[40px] border border-secondary-sage/30 space-y-4">
-                   <div className="flex justify-between items-center ml-2">
-                     <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Vibrational Intensity</label>
-                     <span className="text-sm font-black text-accent-sage">{formData.emotionalState.intensity}/10</span>
-                   </div>
-                   <input type="range" name="emotionalState.intensity" min="1" max="10" value={formData.emotionalState.intensity} onChange={handleChange} className="w-full h-1.5 bg-secondary-sage/40 rounded-full appearance-none cursor-pointer accent-accent-sage" />
+              <div className="space-y-4">
+                <div className="flex justify-between items-end px-2">
+                  <div className="space-y-1">
+                    <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Actual Emotional State</label>
+                    <button type="button" onClick={() => setShowAtlas(true)} className="text-[8px] font-black text-accent-sage uppercase tracking-widest hover:text-text-sage block">✨ Open Atlas</button>
+                  </div>
                 </div>
-             </div>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {renderCurrentFeelingTags()}
+                </div>
+                <input
+                  type="text" name="emotionalState.actual" value={formData.emotionalState.actual} onChange={handleChange}
+                  placeholder="Anchor current frequency..."
+                  className="w-full bg-primary-sage dark:bg-black/20 p-6 rounded-[32px] border border-secondary-sage/40 text-sm font-bold outline-none focus:border-accent-sage"
+                />
+              </div>
+
+              <div className="bg-primary-sage dark:bg-white/5 p-8 rounded-[40px] border border-secondary-sage/30 space-y-4">
+                <div className="flex justify-between items-center ml-2">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Vibrational Intensity</label>
+                  <span className="text-sm font-black text-accent-sage">{formData.emotionalState.intensity}/10</span>
+                </div>
+                <input type="range" name="emotionalState.intensity" min="1" max="10" value={formData.emotionalState.intensity} onChange={handleChange} className="w-full h-1.5 bg-secondary-sage/40 rounded-full appearance-none cursor-pointer accent-accent-sage" />
+              </div>
+
+              <div className="bg-primary-sage dark:bg-white/5 p-8 rounded-[40px] border border-secondary-sage/30 space-y-6">
+                <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Internal Alignment (Nervous System)</label>
+                <div className="grid grid-cols-3 gap-3">
+                  <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'ventral' } }))}
+                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'ventral' ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-emerald-500/50'}`}>
+                    <MinimalIcon icon="friendship" size={24} color="inherit" />
+                    <span className="text-[8px] font-black uppercase tracking-widest leading-none">Safe & Social</span>
+                  </button>
+                  <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'sympathetic' } }))}
+                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'sympathetic' ? 'bg-orange-500 border-orange-500 text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-orange-500/50'}`}>
+                    <MinimalIcon icon="bolt" size={24} color="inherit" />
+                    <span className="text-[8px] font-black uppercase tracking-widest leading-none">Fight / Flight</span>
+                  </button>
+                  <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'dorsal' } }))}
+                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'dorsal' ? 'bg-indigo-500 border-indigo-500 text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-indigo-500/50'}`}>
+                    <MinimalIcon icon="home" size={24} color="inherit" />
+                    <span className="text-[8px] font-black uppercase tracking-widest leading-none">Freeze / Shut-down</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </section>
         </div>
 
         <div className="pt-16 border-t border-secondary-sage/20 flex flex-col items-center relative z-10">
-           <textarea 
-             name="brainDump" value={formData.brainDump} onChange={handleChange}
-             placeholder="Narrate today as your Future Self: 'I moved with mastery when...'"
-             className="w-full h-40 bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-[40px] p-10 text-base font-medium outline-none focus:ring-1 focus:ring-accent-sage resize-none shadow-inner text-text-sage dark:text-stone-light italic mb-10 leading-relaxed"
-           />
-          <button 
+          <textarea
+            name="brainDump" value={formData.brainDump} onChange={handleChange}
+            placeholder="Narrate today as your Future Self: 'I moved with mastery when...'"
+            className="w-full h-40 bg-primary-sage dark:bg-black/20 border border-secondary-sage/40 rounded-[40px] p-10 text-base font-medium outline-none focus:ring-1 focus:ring-accent-sage resize-none shadow-inner text-text-sage dark:text-stone-light italic mb-10 leading-relaxed"
+          />
+          <button
             type="submit" disabled={isSaving}
             className="px-24 py-8 bg-text-sage dark:bg-stone-light text-white dark:text-text-sage rounded-full font-black text-[14px] uppercase tracking-[0.5em] shadow-xl hover:scale-105 active:scale-95 transition-all"
           >
