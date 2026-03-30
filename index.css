@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --color-primary: #FF5252;
+    --color-secondary: #5E5CE6;
+    --bg-background: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --border-color: #CBD5E1;
+    
+    --accent-sage: var(--color-secondary);
+    --deep-coral: var(--color-primary);
+    --bg-primary-sage: var(--bg-background);
+    --bg-stone-dark: var(--bg-surface);
+}
+
+.dark {
+    --bg-background: #0F1229; 
+    --bg-surface: #161B3D;
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+    --border-color: #1E293B;
+    
+    --bg-primary-sage: var(--bg-background);
+    --bg-stone-dark: var(--bg-surface);
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-background);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+.font-header {
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.05em;
+}
+
+.font-accent {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Icon Glow Protocol */
+.icon-visionary {
+    filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.4));
+    stroke: #F59E0B;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-background);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 10px;
+}
+
+/* Custom range input styling */
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    cursor: pointer;
+    border: 3px solid var(--bg-surface);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: var(--color-primary);
+}
+.blueprint-grid {
+    background-image: radial-gradient(circle, var(--color-secondary) 0.5px, transparent 0.5px);
+    background-size: 16px 16px;
+    opacity: 0.05;
+}
+.gold-gradient-bg {
+    background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+}
+.dark .gold-gradient-bg {
+    background: linear-gradient(to bottom, #0F1229 0%, #161B3D 100%);
+}
+
+/* SE Connect Background Elements */
+.watermark-circles {
+    position: relative;
+    overflow: hidden;
+}
+.watermark-circles::before, .watermark-circles::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+.watermark-circles::before {
+    top: -20%;
+    right: -10%;
+    width: 350px;
+    height: 350px;
+    border: 2px solid rgba(94, 92, 230, 0.1); /* Secondary Nexus color fading */
+}
+.watermark-circles::after {
+    bottom: -15%;
+    left: -5%;
+    width: 250px;
+    height: 250px;
+    border: 2px solid rgba(94, 92, 230, 0.05);
+}
