@@ -293,7 +293,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <header className={`flex flex-col md:flex-row items-center md:items-start justify-between gap-12 transition-all duration-700 ${isGuardian ? 'lg:px-12' : ''}`}>
         <div className="text-center md:text-left space-y-8 flex-1 w-full">
           <div className="space-y-4">
-            <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black uppercase tracking-tighter leading-[0.85] transition-colors duration-700" style={{ color: getDisplayColor('text') }}>
+            <h2 className="text-2xl sm:text-6xl lg:text-8xl font-header font-black uppercase tracking-tighter leading-[0.85] transition-colors duration-700" style={{ color: getDisplayColor('text') }}>
               {activePersona.tagline.toUpperCase()}
             </h2>
             <div className="flex items-center justify-center md:justify-start space-x-6">
@@ -332,8 +332,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="bg-white/50 dark:bg-stone-dark/40 border-l-4 p-8 rounded-r-3xl shadow-sm" style={{ borderColor: getDisplayColor('border') }}>
-            <p className="text-xl sm:text-2xl font-accent italic leading-relaxed text-text-sage dark:text-stone-light">
+          <div className="bg-white/50 dark:bg-stone-dark/40 border-l-4 p-6 sm:p-8 rounded-r-3xl shadow-sm" style={{ borderColor: getDisplayColor('border') }}>
+            <p className="text-lg sm:text-2xl font-accent italic leading-relaxed text-text-sage dark:text-stone-light">
               "{activePersona.daily_prompt}"
             </p>
           </div>
@@ -342,7 +342,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <div className="shrink-0 w-full sm:w-auto flex flex-col gap-4">
           <button
             onClick={() => setShowLogForm(!showLogForm)}
-            className="w-full sm:w-auto text-white px-16 py-8 rounded-full shadow-xl transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center gap-4 border border-white/5"
+            className="w-full sm:w-auto text-white px-8 sm:px-16 py-6 sm:py-8 rounded-full shadow-xl transition-all font-black text-[11px] sm:text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center gap-4 border border-white/5"
             style={{ backgroundColor: getDisplayColor('button') }}
           >
             <span className="opacity-40 text-xl">{showLogForm ? '✕' : '+'}</span>
@@ -350,8 +350,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </button>
           <button
             onClick={() => onNavigate('life-audit')}
-            className="w-full sm:w-auto bg-white dark:bg-stone-dark text-text-sage dark:text-stone-light px-16 py-8 rounded-full border-2 border-secondary-sage/40 shadow-sm transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:border-accent-sage flex items-center justify-center gap-4"
+            className="w-full sm:w-auto bg-white dark:bg-stone-dark text-text-sage dark:text-stone-light px-8 sm:px-16 py-6 sm:py-8 rounded-full border-2 border-secondary-sage/40 shadow-sm transition-all font-black text-[11px] sm:text-[13px] uppercase tracking-[0.4em] hover:border-accent-sage flex items-center justify-center gap-4 group/audit"
           >
+            <div className="p-2.5 rounded-2xl bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/10 text-text-sage/40 group-hover/audit:text-accent-sage group-hover/audit:rotate-45 transition-all">
+                <MinimalIcon icon="rocket" size={18} color="inherit" />
+            </div>
             <span>LIFE AUDIT</span>
           </button>
         </div>

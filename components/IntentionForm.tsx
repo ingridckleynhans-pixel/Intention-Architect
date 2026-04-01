@@ -237,7 +237,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
         </div>
 
         {/* Calibration Card - Responsive */}
-        <div className="bg-white dark:bg-stone-dark px-8 py-10 sm:px-14 sm:py-12 rounded-[40px] sm:rounded-[56px] border border-secondary-sage/30 shadow-2xl flex flex-col space-y-6 sm:space-y-8 w-full max-w-[440px] relative overflow-hidden group">
+        <div className="bg-white dark:bg-stone-dark px-6 py-10 sm:px-14 sm:py-12 rounded-[40px] sm:rounded-[56px] border border-secondary-sage/30 shadow-2xl flex flex-col space-y-6 sm:space-y-8 w-full sm:max-w-[440px] relative overflow-hidden group">
           <div className="absolute inset-0 blueprint-grid opacity-[0.03] pointer-events-none"></div>
           <div className="flex justify-between items-center relative z-10">
             <div className="flex items-center space-x-3 sm:space-x-4">
@@ -249,17 +249,29 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
               <span className="text-xs sm:text-sm font-black text-white dark:text-text-sage font-mono">{area.alignmentScore}%</span>
             </div>
           </div>
-          <div className="relative pt-4 sm:pt-6 px-2 sm:px-4 z-10">
+          <div className="relative pt-6 sm:pt-8 px-2 sm:px-4 z-10 group/slider">
+            <div className="absolute -top-2 left-1/2 -translate-x-1/2 opacity-0 group-hover/slider:opacity-100 transition-opacity bg-text-sage text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest whitespace-nowrap z-20 pointer-events-none mb-2">Drag to Calibrate Trajectory</div>
             <input
               type="range"
               min="0"
               max="100"
               value={area.alignmentScore}
               onChange={(e) => onUpdate({ ...area, alignmentScore: parseInt(e.target.value) })}
-              className="w-full h-2 bg-secondary-sage/20 dark:bg-white/5 rounded-full appearance-none cursor-pointer accent-accent-sage"
+              className="w-full h-3 bg-secondary-sage/30 dark:bg-white/10 rounded-full appearance-none cursor-pointer accent-accent-sage border border-secondary-sage/20"
+              style={{
+                background: `linear-gradient(to right, var(--accent-sage) 0%, var(--accent-sage) ${area.alignmentScore}%, transparent ${area.alignmentScore}%, transparent 100%)`
+              }}
             />
+            <div className="flex justify-between mt-3 px-1">
+               {[0, 25, 50, 75, 100].map(val => (
+                 <div key={val} className="flex flex-col items-center">
+                    <div className="w-[1px] h-1.5 bg-secondary-sage/40 mb-1"></div>
+                    <span className="text-[7px] font-bold text-text-sage/20 uppercase tracking-tighter">{val}%</span>
+                 </div>
+               ))}
+            </div>
           </div>
-          <p className="text-[9px] font-black text-text-sage/20 dark:text-stone-light/10 uppercase tracking-[0.5em] text-center pt-2 sm:pt-4">Trajectory Alignment Protocol</p>
+          <p className="text-[9px] font-black text-text-sage/20 dark:text-stone-light/10 uppercase tracking-[0.5em] text-center pt-4 sm:pt-6">Trajectory Alignment Protocol</p>
         </div>
       </header>
 
@@ -447,23 +459,32 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <h3 className="text-[16px] sm:text-[20px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.6em]">New Manifestation</h3>
           </div>
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8">
-            <label className="flex items-center gap-3 sm:gap-4 cursor-pointer group">
-              <input type="checkbox" checked={formItem.isHighImpact} onChange={e => setFormItem({ ...formItem, isHighImpact: e.target.checked })} className="hidden" />
-              <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center transition-all ${formItem.isHighImpact ? 'bg-accent-coral border-accent-coral text-white shadow-lg' : 'border-secondary-sage/30'}`}>
-                <MinimalIcon icon="bolt" size={16} className="sm:scale-125" color="inherit" />
-              </div>
-              <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.4em] text-text-sage/40 group-hover:text-text-sage">High Impact</span>
-            </label>
-            <button
-              type="button"
-              onClick={toggleDailyProtocol}
-              className={`px-6 py-3 sm:px-10 sm:py-4 rounded-full border-2 transition-all duration-300 ${isDaily
-                ? 'bg-text-sage text-white border-text-sage dark:bg-stone-light dark:text-text-sage shadow-lg'
-                : 'bg-primary-sage/60 dark:bg-white/5 border-secondary-sage/40 text-text-sage/40 hover:border-text-sage/40'
-                }`}
-            >
-              <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-widest">{isDaily ? 'DAILY ACTIVE' : 'MARK DAILY'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-3 sm:gap-4 cursor-pointer group">
+                <input type="checkbox" checked={formItem.isHighImpact} onChange={e => setFormItem({ ...formItem, isHighImpact: e.target.checked })} className="hidden" />
+                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center transition-all ${formItem.isHighImpact ? 'bg-accent-coral border-accent-coral text-white shadow-lg' : 'border-secondary-sage/30'}`}>
+                  <MinimalIcon icon="bolt" size={16} className="sm:scale-125" color="inherit" />
+                </div>
+                <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.4em] text-text-sage/40 group-hover:text-text-sage">High Impact</span>
+              </label>
+              <InfoTooltip content="Designating an intention as 'High Impact' prioritizes it in the AI Coach's feedback loop and increases its weight in your overall Coherence Score." />
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={toggleDailyProtocol}
+                className={`flex items-center gap-3 px-6 py-3 sm:px-10 sm:py-4 rounded-full border-2 transition-all duration-300 ${isDaily
+                  ? 'bg-text-sage text-white border-text-sage dark:bg-stone-light dark:text-text-sage shadow-lg'
+                  : 'bg-primary-sage/60 dark:bg-white/5 border-secondary-sage/40 text-text-sage/40 hover:border-text-sage/40'
+                  }`}
+              >
+                <div className={`p-1 rounded-md ${isDaily ? 'bg-white/20' : 'bg-primary-sage'}`}>
+                   <MinimalIcon icon="calendar" size={14} color="inherit" />
+                </div>
+                <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-widest">{isDaily ? 'DAILY ACTIVE' : 'MARK DAILY'}</span>
+              </button>
+              <InfoTooltip content="Marking this as 'Daily' integrates it into your daily architecture log. This is reserved for consistent protocols that require high-frequency repetition to shift identity." />
+            </div>
           </div>
         </div>
 

@@ -86,8 +86,8 @@ const EvidenceVault: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-500 font-inter p-4 sm:p-6 md:p-12 
-      ${isQuietMode ? 'bg-slate-50 dark:bg-[#121633]' : 'bg-slate-100 dark:bg-black'}`}>
+    <div className={`transition-colors duration-500 font-inter 
+      ${isQuietMode ? 'bg-slate-50 dark:bg-[#121633]' : 'bg-slate-100 dark:bg-black'} rounded-[48px] overflow-hidden`}>
       
       {/* Container */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:p-8 h-full">

@@ -51,14 +51,14 @@ const SomaticHUD: React.FC<SomaticHUDProps> = ({ vagalState = 'ventral' }) => {
                 {/* Status Bar */}
                 <div className={`lg:w-80 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden ${stateConfig.bg}`}>
                     <div className="absolute inset-0 blueprint-grid opacity-10"></div>
-                    <div className="relative z-10 space-y-6">
+                    <div className="relative z-10 space-y-4 sm:space-y-6">
                         <h3 className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60">Somatic Baseline</h3>
                         <div className="space-y-2">
-                            <p className="text-3xl font-header font-black uppercase tracking-tighter leading-none">{stateConfig.label}</p>
+                            <p className="text-2xl sm:text-3xl font-header font-black uppercase tracking-tighter leading-none">{stateConfig.label}</p>
                             <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">Nervous System Status</p>
                         </div>
                     </div>
-                    <div className="relative z-10 pt-12">
+                    <div className="relative z-10 pt-8 sm:pt-12">
                         <p className="text-xs font-medium leading-relaxed opacity-90 italic">"{stateConfig.description}"</p>
                     </div>
                 </div>

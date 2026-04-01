@@ -195,8 +195,15 @@ const Layout: React.FC<LayoutProps> = ({
                 <p className="text-[8px] font-black text-accent-sage/40 uppercase tracking-widest">Architect</p>
               </div>
             </button>
-            <div className="flex items-center gap-2">
-              <button onClick={() => handleNavigation('blueprint')} className="p-2 text-text-sage/20 hover:text-accent-sage transition-colors" title="Master Blueprint"><MinimalIcon icon="rocket" size={16} color="inherit" /></button>
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => handleNavigation('blueprint')} 
+                className="flex items-center gap-2 p-3 rounded-2xl border border-secondary-sage/20 text-text-sage/40 hover:bg-accent-sage hover:text-white transition-all group/rocket"
+                title="Open Master Blueprint"
+              >
+                <MinimalIcon icon="rocket" size={14} color="inherit" />
+                <span className="text-[9px] font-black uppercase tracking-widest hidden lg:group-hover/rocket:block animate-in fade-in slide-in-from-right-1">Blueprint</span>
+              </button>
             </div>
           </div>
           <button onClick={onSignOut} className="w-full py-4 border border-secondary-sage/40 dark:border-white/10 rounded-xl text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em] hover:bg-stone-50 dark:hover:bg-white/5 transition-all shadow-sm">Sign Out</button>
@@ -240,8 +247,34 @@ const Layout: React.FC<LayoutProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8 lg:p-12 xl:p-16">
-          <div className="max-w-7xl mx-auto pb-24">{children}</div>
+          <div className="max-w-7xl mx-auto pb-32">{children}</div>
         </div>
+
+        {/* Mobile Bottom Navigation */}
+        <nav className="lg:hidden fixed bottom-6 left-6 right-6 h-20 bg-white/80 dark:bg-stone-dark/80 backdrop-blur-2xl rounded-[32px] border border-secondary-sage/20 dark:border-white/10 shadow-2xl flex items-center justify-around px-4 z-[40]">
+           {[
+             { id: 'dashboard', icon: 'dashboard', label: 'Home' },
+             { id: 'life-audit', icon: 'rocket', label: 'Audit' },
+             { id: 'evidence-vault', icon: 'suit', label: 'Vault' },
+             { id: 'profile', icon: 'bolt', label: 'Identity' }
+           ].map((item) => {
+             const isActive = activeId === item.id;
+             return (
+               <button 
+                 key={item.id}
+                 onClick={() => handleNavigation(item.id)}
+                 className={`flex flex-col items-center gap-1.5 p-2 transition-all duration-300 ${isActive ? 'scale-110' : 'opacity-40'}`}
+               >
+                 <div className={`p-3 rounded-2xl transition-colors ${isActive ? 'bg-primary-sage dark:bg-white/10' : ''}`}>
+                    <MinimalIcon icon={item.icon} size={20} color={isActive ? 'text-accent-sage' : 'text-text-sage'} />
+                 </div>
+                 <span className={`text-[8px] font-black uppercase tracking-widest ${isActive ? 'text-text-sage dark:text-stone-light' : 'hidden'}`}>
+                   {item.label}
+                 </span>
+               </button>
+             );
+           })}
+        </nav>
       </main>
     </div>
   );

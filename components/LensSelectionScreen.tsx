@@ -110,8 +110,8 @@ const LensSelectionScreen: React.FC<LensSelectionScreenProps> = ({ activePersona
            </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6 sm:p-12 custom-scrollbar">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-10">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-12 custom-scrollbar">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-10">
             {allPersonas.map((persona) => {
               const isActive = activePersonaId === persona.id;
               const isCustom = persona.id.startsWith('custom-');

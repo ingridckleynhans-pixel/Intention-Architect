@@ -157,7 +157,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
                     </div>
                   </header>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 sm:gap-12 lg:gap-16">
                     {horizons.map((horizon) => {
                       const activeLinkedProtocols = area.items.filter(item => item.targetHorizon === horizon.id);
                       const syncKey = `${area.id}-${horizon.id}`;
@@ -179,7 +179,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
                                 value={currentVisions[horizon.id] || ''}
                                 onChange={(e) => handleUpdateAreaVision(area.id, horizon.id, e.target.value)}
                                 placeholder={`The ${horizon.title.toLowerCase()} vision...`}
-                                className="relative w-full h-56 p-8 rounded-[40px] bg-primary-sage/40 dark:bg-black/20 border border-secondary-sage/10 focus:border-accent-gold/30 text-base font-medium focus:bg-white dark:focus:bg-stone-dark outline-none resize-none leading-relaxed transition-all shadow-inner text-text-sage dark:text-stone-light"
+                                className="relative w-full h-40 sm:h-56 p-6 sm:p-8 rounded-[40px] bg-primary-sage/40 dark:bg-black/20 border border-secondary-sage/10 focus:border-accent-gold/30 text-base font-medium focus:bg-white dark:focus:bg-stone-dark outline-none resize-none leading-relaxed transition-all shadow-inner text-text-sage dark:text-stone-light"
                               />
                             </div>
 
@@ -431,7 +431,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
       {showWriteModal && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-6 animate-in fade-in duration-300">
           <div className="absolute inset-0 bg-stone-dark/90 backdrop-blur-xl" onClick={() => setShowWriteModal(false)}></div>
-          <div className="relative w-full max-w-2xl bg-white dark:bg-stone-dark rounded-[56px] shadow-2xl border border-accent-gold/20 p-12 sm:p-20 space-y-12 animate-in zoom-in-95">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-stone-dark rounded-[48px] sm:rounded-[56px] shadow-2xl border border-accent-gold/20 p-8 sm:p-20 space-y-10 sm:space-y-12 animate-in zoom-in-95">
             <header className="space-y-4">
               <h3 className="text-3xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">Seal a Letter</h3>
               <p className="text-[10px] font-black text-accent-gold/60 uppercase tracking-[0.4em]">To be opened by your Future Self.</p>
@@ -445,7 +445,7 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
                 value={newLetterContent}
                 onChange={e => setNewLetterContent(e.target.value)}
                 placeholder="Dear Future Self..."
-                className="w-full h-64 bg-primary-sage/40 dark:bg-black/20 p-10 rounded-[48px] border border-secondary-sage/10 outline-none resize-none text-base italic leading-relaxed text-text-sage dark:text-stone-light"
+                className="w-full h-48 sm:h-64 bg-primary-sage/40 dark:bg-black/20 p-6 sm:p-10 rounded-[48px] border border-secondary-sage/10 outline-none resize-none text-base italic leading-relaxed text-text-sage dark:text-stone-light"
               />
             </div>
             <div className="flex gap-4">
