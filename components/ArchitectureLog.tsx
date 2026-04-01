@@ -12,6 +12,24 @@ interface ArchitectureLogProps {
 
 type AugmentedMetricGauge = MetricGauge & { entityName: string; entityType: string };
 
+const VAGAL_SENSATIONS = [
+  { term: 'Safe', state: 'ventral' },
+  { term: 'Connected', state: 'ventral' },
+  { term: 'Calm', state: 'ventral' },
+  { term: 'Curious', state: 'ventral' },
+  { term: 'Grounded', state: 'ventral' },
+  { term: 'Anxious', state: 'sympathetic' },
+  { term: 'Restless', state: 'sympathetic' },
+  { term: 'Frustrated', state: 'sympathetic' },
+  { term: 'Overwhelmed', state: 'sympathetic' },
+  { term: 'On Edge', state: 'sympathetic' },
+  { term: 'Numb', state: 'dorsal' },
+  { term: 'Disconnected', state: 'dorsal' },
+  { term: 'Exhausted', state: 'dorsal' },
+  { term: 'Hopeless', state: 'dorsal' },
+  { term: 'Shut Down', state: 'dorsal' },
+];
+
 const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, isSaving }) => {
   const today = new Date().toISOString().split('T')[0];
 
@@ -128,7 +146,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <section className="space-y-8">
             <div className="flex items-center space-x-4 ml-2">
-              <div className="w-1.5 h-10 bg-emerald-400 rounded-full"></div>
+              <div className="w-1.5 h-10 bg-brand-slate rounded-full"></div>
               <div>
                 <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Protocol Adherence</h3>
               </div>
@@ -137,15 +155,15 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
               {dailyIntentions.map(item => (
                 <button
                   key={item.id} type="button" onClick={() => toggleIntention(item.id)}
-                  className={`w-full flex items-center justify-between p-6 rounded-[32px] border transition-all ${completedIds.includes(item.id) ? 'bg-emerald-50 dark:bg-emerald-950/10 border-emerald-500/40 shadow-inner' : 'bg-primary-sage dark:bg-white/5 border-secondary-sage/30 hover:border-accent-sage'}`}
+                  className={`w-full flex items-center justify-between p-6 rounded-[32px] border transition-all ${completedIds.includes(item.id) ? 'bg-brand-slate/10 dark:bg-brand-slate/20 border-brand-slate/40 shadow-inner' : 'bg-primary-sage dark:bg-white/5 border-secondary-sage/30 hover:border-accent-sage'}`}
                 >
                   <div className="flex items-center space-x-5">
-                    <div className={`p-3 rounded-2xl ${completedIds.includes(item.id) ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-stone-dark text-accent-sage'}`}>
+                    <div className={`p-3 rounded-2xl ${completedIds.includes(item.id) ? 'bg-brand-slate text-white' : 'bg-white dark:bg-stone-dark text-accent-sage'}`}>
                       <MinimalIcon icon={item.areaIcon} size={18} color="inherit" />
                     </div>
                     <span className={`text-[11px] font-black uppercase tracking-tight text-left ${completedIds.includes(item.id) ? 'text-text-sage dark:text-stone-light' : 'text-text-sage/50 dark:text-stone-light/40'}`}>{item.result}</span>
                   </div>
-                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${completedIds.includes(item.id) ? 'bg-emerald-500 border-emerald-500 shadow-md' : 'border-secondary-sage/40'}`}>
+                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${completedIds.includes(item.id) ? 'bg-brand-slate border-brand-slate shadow-md' : 'border-secondary-sage/40'}`}>
                     {completedIds.includes(item.id) && <MinimalIcon icon="check" size={12} color="text-white" />}
                   </div>
                 </button>
@@ -196,20 +214,62 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
                 <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Internal Alignment (Nervous System)</label>
                 <div className="grid grid-cols-3 gap-3">
                   <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'ventral' } }))}
-                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'ventral' ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-emerald-500/50'}`}>
+                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'ventral' ? 'bg-brand-slate border-brand-slate text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-brand-slate/50'}`}>
                     <MinimalIcon icon="friendship" size={24} color="inherit" />
                     <span className="text-[8px] font-black uppercase tracking-widest leading-none">Safe & Social</span>
                   </button>
                   <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'sympathetic' } }))}
-                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'sympathetic' ? 'bg-orange-500 border-orange-500 text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-orange-500/50'}`}>
+                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'sympathetic' ? 'bg-brand-coral border-brand-coral text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-brand-coral/50'}`}>
                     <MinimalIcon icon="bolt" size={24} color="inherit" />
                     <span className="text-[8px] font-black uppercase tracking-widest leading-none">Fight / Flight</span>
                   </button>
                   <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'dorsal' } }))}
-                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'dorsal' ? 'bg-indigo-500 border-indigo-500 text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-indigo-500/50'}`}>
+                    className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'dorsal' ? 'bg-brand-midnight border-brand-midnight text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-brand-midnight/50'}`}>
                     <MinimalIcon icon="home" size={24} color="inherit" />
                     <span className="text-[8px] font-black uppercase tracking-widest leading-none">Freeze / Shut-down</span>
                   </button>
+                </div>
+                <div className="pt-8 border-t border-secondary-sage/20 space-y-5">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Or Map By Current Sensation:</span>
+                  <div className="flex flex-wrap gap-2.5">
+                    {VAGAL_SENSATIONS.map(s => {
+                      const isSelected = formData.emotionalState.actual.includes(s.term);
+                      let styleClass = '';
+                      if (s.state === 'ventral') styleClass = isSelected ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-md dark:border-slate-600' : 'bg-[#1E293B]/5 dark:bg-slate-800/80 text-[#1E293B] dark:text-slate-300 border-[#1E293B]/20 dark:border-slate-700 hover:bg-[#1E293B]/10 dark:hover:bg-slate-700';
+                      if (s.state === 'sympathetic') styleClass = isSelected ? 'bg-[#EB5E55] text-white border-[#EB5E55] shadow-md' : 'bg-[#EB5E55]/10 dark:bg-[#EB5E55]/10 text-[#EB5E55] dark:text-rose-400 border-[#EB5E55]/20 dark:border-[#EB5E55]/40 hover:bg-[#EB5E55]/20';
+                      if (s.state === 'dorsal') styleClass = isSelected ? 'bg-[#121633] text-white border-[#121633] shadow-md dark:border-slate-700' : 'bg-[#121633]/5 dark:bg-[#121633]/70 text-[#121633] dark:text-slate-400 border-[#121633]/20 dark:border-[#121633]/60 hover:bg-[#121633]/10 dark:hover:bg-[#121633]/90';
+                      
+                      return (
+                        <button
+                          key={s.term}
+                          type="button"
+                          onClick={() => {
+                            setFormData(prev => {
+                              const currentActual = prev.emotionalState.actual;
+                              const terms = currentActual ? currentActual.split(',').map(t => t.trim()) : [];
+                              let nextActual;
+                              if (isSelected) {
+                                nextActual = terms.filter(t => t !== s.term).join(', ');
+                              } else {
+                                nextActual = currentActual ? `${currentActual}, ${s.term}` : s.term;
+                              }
+                              return {
+                                ...prev,
+                                emotionalState: {
+                                  ...prev.emotionalState,
+                                  vagalState: s.state as 'ventral' | 'sympathetic' | 'dorsal',
+                                  actual: nextActual
+                                }
+                              };
+                            });
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest transition-all border ${styleClass}`}
+                        >
+                          {s.term}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

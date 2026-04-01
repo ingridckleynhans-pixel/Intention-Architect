@@ -1,5 +1,5 @@
-
 import React, { useState } from 'react';
+import { Sun, Moon } from 'lucide-react';
 import { IntentionArea, CategoryId, ProfessionalMode } from '../types';
 import MinimalIcon from './MinimalIcon';
 import { PERSONA_DATA } from '../constants';
@@ -79,7 +79,7 @@ const Layout: React.FC<LayoutProps> = ({
       <aside className={`
         fixed inset-y-0 left-0 z-50 w-72 sm:w-80 bg-white dark:bg-stone-dark border-r border-secondary-sage/30 dark:border-white/10
         flex flex-col transform transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1)
-        lg:translate-x-0 lg:static lg:block
+        lg:translate-x-0 lg:static
         ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
       `}>
         <div className="relative flex-shrink-0 pt-12 sm:pt-20 px-8 pb-10">
@@ -158,7 +158,7 @@ const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-secondary-sage/20 dark:border-white/5 bg-white dark:bg-stone-dark/50">
+        <div className="px-6 py-4 border-t border-secondary-sage/20 dark:border-white/5 bg-transparent">
           <nav className="space-y-1">
             {foundationNavItems.map((item) => {
               const isNotifications = item.id === 'notifications';
@@ -196,7 +196,6 @@ const Layout: React.FC<LayoutProps> = ({
             </button>
             <div className="flex items-center gap-2">
               <button onClick={() => handleNavigation('blueprint')} className="p-2 text-text-sage/20 hover:text-accent-sage transition-colors" title="Master Blueprint"><MinimalIcon icon="rocket" size={16} color="inherit" /></button>
-              <button onClick={onToggleDarkMode} className="p-2 text-text-sage/20 dark:text-stone-light/20 hover:text-accent-gold transition-colors"><MinimalIcon icon="star" size={16} color="inherit" /></button>
             </div>
           </div>
           <button onClick={onSignOut} className="w-full py-4 border border-secondary-sage/40 dark:border-white/10 rounded-xl text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.4em] hover:bg-stone-50 dark:hover:bg-white/5 transition-all shadow-sm">Sign Out</button>
@@ -205,7 +204,7 @@ const Layout: React.FC<LayoutProps> = ({
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         <header className="h-16 flex items-center justify-between px-6 lg:hidden bg-white/90 dark:bg-stone-dark/90 backdrop-blur-xl border-b border-secondary-sage/20 dark:border-white/10 shrink-0 z-30">
-          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors">
+          <button onClick={toggleSidebar} className="p-2 -ml-2 text-text-sage/60 dark:text-stone-light/40 hover:text-accent-sage transition-colors p-2.5">
             <MinimalIcon icon="menu" size={24} />
           </button>
 
@@ -220,8 +219,24 @@ const Layout: React.FC<LayoutProps> = ({
             </div>
           </button>
 
-          <div className="w-8"></div>
+          <button 
+            onClick={onToggleDarkMode} 
+            className="p-2.5 rounded-full bg-white dark:bg-white/10 border border-secondary-sage/20 hover:border-accent-sage transition-colors"
+          >
+            {isDarkMode ? <Sun size={18} className="text-stone-light hover:text-white" /> : <Moon size={18} className="text-text-sage hover:text-accent-sage" />}
+          </button>
         </header>
+
+        {/* Global Theme Toggle (Desktop Only Fixed Position) */}
+        <div className="hidden lg:block absolute top-6 right-8 z-50">
+          <button 
+            onClick={onToggleDarkMode} 
+            className="p-3 rounded-full bg-white/80 dark:bg-stone-dark/80 backdrop-blur-md border border-secondary-sage/20 dark:border-white/10 hover:border-accent-coral shadow-sm hover:shadow transition-all"
+            title="Toggle Theme"
+          >
+            {isDarkMode ? <Sun size={20} className="text-stone-light hover:text-white" /> : <Moon size={20} className="text-text-sage hover:text-accent-coral" />}
+          </button>
+        </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8 lg:p-12 xl:p-16">
           <div className="max-w-7xl mx-auto pb-24">{children}</div>

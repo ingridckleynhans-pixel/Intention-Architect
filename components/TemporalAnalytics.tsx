@@ -51,25 +51,25 @@ const TemporalAnalytics: React.FC = () => {
 
     const getStateColor = (state: string) => {
         switch (state) {
-            case 'ventral': return '#43C287'; // Green
-            case 'sympathetic': return '#E28B85'; // Reddish/Coral
-            case 'dorsal': return '#5B8FF9'; // Blue
+            case 'ventral': return '#1E293B'; // SE Slate
+            case 'sympathetic': return '#EB5E55'; // SE Coral
+            case 'dorsal': return '#64748B'; // Muted Slate
             default: return '#A2B1A3'; // Sage
         }
     };
 
     return (
-        <div className="space-y-24 animate-in fade-in duration-1000 max-w-7xl mx-auto px-4 pt-12">
-            <div className="text-center space-y-6 max-w-4xl mx-auto mb-20">
+        <div className="space-y-12 animate-in fade-in duration-1000 max-w-7xl mx-auto px-4 pt-12">
+            <div className="text-center space-y-6 max-w-4xl mx-auto mb-16">
                 <h3 className="text-5xl sm:text-7xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.9]">
                     Temporal<br />Intelligence
                 </h3>
                 <p className="text-[12px] font-black text-accent-gold uppercase tracking-[0.6em] opacity-70">Kinetic Pattern Analysis</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 sm:gap-16">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                 {/* Vagal State Heatmap */}
-                <div className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/10 shadow-sm space-y-10">
+                <div className="bg-white dark:bg-stone-dark p-6 sm:p-10 rounded-[32px] border border-secondary-sage/10 shadow-sm space-y-8">
                     <header className="flex justify-between items-center">
                         <div className="space-y-1">
                             <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">Nervous System Rhythm</h4>
@@ -97,22 +97,22 @@ const TemporalAnalytics: React.FC = () => {
 
                     <div className="flex justify-center gap-8 pt-4 border-t border-secondary-sage/5">
                         <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-[#43C287]" />
+                            <div className="w-2 h-2 rounded-full bg-[#1E293B]" />
                             <span className="text-[8px] font-black text-text-sage/40 uppercase tracking-widest">Ventral</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-[#E28B85]" />
+                            <div className="w-2 h-2 rounded-full bg-[#EB5E55]" />
                             <span className="text-[8px] font-black text-text-sage/40 uppercase tracking-widest">Sympathetic</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-[#5B8FF9]" />
+                            <div className="w-2 h-2 rounded-full bg-[#64748B]" />
                             <span className="text-[8px] font-black text-text-sage/40 uppercase tracking-widest">Dorsal</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Coherence Velocity */}
-                <div className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-secondary-sage/10 shadow-sm space-y-10">
+                <div className="bg-white dark:bg-stone-dark p-6 sm:p-10 rounded-[32px] border border-secondary-sage/10 shadow-sm space-y-8">
                     <header className="flex justify-between items-center">
                         <div className="space-y-1">
                             <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">Alignment Stability</h4>
@@ -134,9 +134,9 @@ const TemporalAnalytics: React.FC = () => {
                                 <Line
                                     type="monotone"
                                     dataKey="score"
-                                    stroke="#5E5CE6"
+                                    stroke="#475569"
                                     strokeWidth={4}
-                                    dot={{ r: 6, fill: '#5E5CE6', strokeWidth: 2, stroke: '#fff' }}
+                                    dot={{ r: 6, fill: '#475569', strokeWidth: 2, stroke: '#fff' }}
                                     activeDot={{ r: 10, strokeWidth: 0 }}
                                 />
                             </LineChart>
@@ -145,7 +145,7 @@ const TemporalAnalytics: React.FC = () => {
                 </div>
 
                 {/* Dimensional Pulse */}
-                <div className="lg:col-span-2 bg-white dark:bg-stone-dark p-12 sm:p-20 rounded-[64px] border border-secondary-sage/10 shadow-sm space-y-12">
+                <div className="lg:col-span-2 bg-white dark:bg-stone-dark p-8 sm:p-12 rounded-[32px] border border-secondary-sage/10 shadow-sm space-y-8">
                     <header className="text-center space-y-4">
                         <h4 className="text-[10px] font-black uppercase tracking-[0.6em] text-text-sage/30">Action Volume Overview</h4>
                         <p className="text-2xl font-black text-text-sage dark:text-stone-light uppercase tracking-[0.2em]">Dimensional Pulse</p>
@@ -160,7 +160,7 @@ const TemporalAnalytics: React.FC = () => {
                                     type="category"
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em', fill: '#5E5CE6' }}
+                                    tick={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em', fill: '#475569' }}
                                     width={120}
                                 />
                                 <Tooltip
@@ -169,7 +169,7 @@ const TemporalAnalytics: React.FC = () => {
                                 />
                                 <Bar dataKey="completions" radius={[0, 20, 20, 0]} barSize={40}>
                                     {consistencyData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#5E5CE6' : '#FF5252'} />
+                                        <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#475569' : '#EB5E55'} />
                                     ))}
                                 </Bar>
                             </BarChart>

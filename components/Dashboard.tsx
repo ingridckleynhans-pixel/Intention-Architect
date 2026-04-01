@@ -40,6 +40,17 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const activePersonaId = store.activePersonaId || 'architect';
   const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
 
+  const getDisplayColor = (type: 'text' | 'bg' | 'border' | 'button') => {
+    let color = activePersona.color;
+    if (isDarkMode) {
+      if (color === '#121633' || color === '#1E293B') {
+        if (type === 'text' || type === 'border') return '#94A3B8'; // Bright Slate for text
+        if (type === 'bg' || type === 'button') return '#334155'; // Contrasting Slate block
+      }
+    }
+    return color;
+  };
+
   const isAfterSixPM = useMemo(() => new Date().getHours() >= 18, []);
   const areas = (Object.values(store.areas)).filter(area => area.visible);
 
@@ -150,11 +161,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
   const isGuardian = activePersonaId === 'guardian';
   const chartData = areas.map(area => ({ subject: area.title, score: area.alignmentScore, fullMark: 100 }));
-  const SAGE_COLORS = ['#5E5CE6', '#FF5252', '#F59E0B', '#161B3D', '#0F1229'];
+  const SAGE_COLORS = isDarkMode 
+    ? ['#94A3B8', '#EB5E55', '#CBD5E1', '#64748B', '#E2E8F0'] 
+    : ['#475569', '#EB5E55', '#1E293B', '#121633', '#94A3B8'];
 
   return (
     <div className={`transition-all duration-1000 relative ${showBloom ? 'animate-bloom-pulse' : ''} 
-      ${isGuardian ? 'space-y-24 sm:space-y-32 lg:space-y-48 pb-40' : 'space-y-12 sm:space-y-16 lg:space-y-24'}`}>
+      ${isGuardian ? 'space-y-12 sm:space-y-16 lg:space-y-20 pb-40' : 'space-y-8 sm:space-y-12 lg:space-y-12'}`}>
 
       <VoiceConsultant state={store} onSpeakingStateChange={setIsVoiceSpeaking} onMarkIntroSeen={onMarkIntroSeen} />
 
@@ -207,16 +220,16 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <header className={`flex flex-col md:flex-row items-center md:items-start justify-between gap-12 transition-all duration-700 ${isGuardian ? 'lg:px-12' : ''}`}>
         <div className="text-center md:text-left space-y-8 flex-1 w-full">
           <div className="space-y-4">
-            <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black uppercase tracking-tighter leading-[0.85] transition-colors duration-700" style={{ color: activePersona.color }}>
+            <h2 className="text-4xl sm:text-6xl lg:text-8xl font-header font-black uppercase tracking-tighter leading-[0.85] transition-colors duration-700" style={{ color: getDisplayColor('text') }}>
               {activePersona.tagline.toUpperCase()}
             </h2>
             <div className="flex items-center justify-center md:justify-start space-x-6">
-              <div className="w-16 h-[1.5px]" style={{ backgroundColor: `${activePersona.color}40` }}></div>
-              <p className="text-[11px] font-black uppercase tracking-[0.5em]" style={{ color: `${activePersona.color}90` }}>{activePersona.name} Active</p>
+              <div className="w-16 h-[1.5px]" style={{ backgroundColor: getDisplayColor('border') }}></div>
+              <p className="text-[11px] font-black uppercase tracking-[0.5em]" style={{ color: getDisplayColor('text') }}>{activePersona.name} Active</p>
             </div>
           </div>
 
-          <div className="bg-white/50 dark:bg-stone-dark/40 border-l-4 p-8 rounded-r-3xl shadow-sm" style={{ borderColor: activePersona.color }}>
+          <div className="bg-white/50 dark:bg-stone-dark/40 border-l-4 p-8 rounded-r-3xl shadow-sm" style={{ borderColor: getDisplayColor('border') }}>
             <p className="text-xl sm:text-2xl font-accent italic leading-relaxed text-text-sage dark:text-stone-light">
               "{activePersona.daily_prompt}"
             </p>
@@ -226,8 +239,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <div className="shrink-0 w-full sm:w-auto flex flex-col gap-4">
           <button
             onClick={() => setShowLogForm(!showLogForm)}
-            className="w-full sm:w-auto text-white px-16 py-8 rounded-full shadow-xl transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center gap-4"
-            style={{ backgroundColor: activePersona.color }}
+            className="w-full sm:w-auto text-white px-16 py-8 rounded-full shadow-xl transition-all font-black text-[13px] uppercase tracking-[0.4em] hover:scale-105 active:scale-95 flex items-center justify-center gap-4 border border-white/5"
+            style={{ backgroundColor: getDisplayColor('button') }}
           >
             <span className="opacity-40 text-xl">{showLogForm ? '✕' : '+'}</span>
             <span>{showLogForm ? 'CLOSE PORTAL' : 'QUICK LOG'}</span>
@@ -248,9 +261,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             <div className="w-12 h-[1px] bg-accent-coral/30"></div>
             <h3 className="text-xs font-header font-black text-accent-coral/60 uppercase tracking-[0.8em]">Strategic Interventions</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {interventions.map((it) => (
-              <div key={it.itemId} className="bg-white dark:bg-stone-dark p-12 rounded-[56px] border border-accent-coral/20 shadow-xl relative overflow-hidden group">
+              <div key={it.itemId} className="bg-white dark:bg-stone-dark p-8 sm:p-10 rounded-[32px] border border-accent-coral/20 shadow-xl relative overflow-hidden group">
                 <div className="absolute top-0 left-0 w-2.5 h-full bg-accent-coral"></div>
                 <div className="space-y-8 relative z-10">
                   <header className="flex justify-between items-start">
@@ -328,7 +341,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
 
           {activeEntity && (
-            <div className={`bg-white dark:bg-stone-dark p-10 sm:p-20 rounded-[56px] border border-secondary-sage/20 shadow-xl overflow-hidden relative group transition-all duration-700`} style={{ borderColor: `${activePersona.color}20` }}>
+            <div className={`bg-white dark:bg-stone-dark p-8 sm:p-12 rounded-[32px] border border-secondary-sage/20 shadow-xl overflow-hidden relative group transition-all duration-700`} style={{ borderColor: `${activePersona.color}20` }}>
               <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16 relative z-10">
                 <div className="space-y-10 max-w-md text-center lg:text-left w-full">
@@ -367,7 +380,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                           <span className="text-[10px] opacity-30 uppercase tracking-widest">/ {goal.target} {goal.unit}</span>
                         </div>
                         <div className="h-1.5 w-full bg-secondary-sage/20 rounded-full overflow-hidden">
-                          <div className="h-full transition-all duration-1000" style={{ width: `${Math.min((goal.value / (goal.target || 1)) * 100, 100)}%`, backgroundColor: activePersona.color }} />
+                          <div className="h-full transition-all duration-1000" style={{ width: `${Math.min((goal.value / (goal.target || 1)) * 100, 100)}%`, backgroundColor: getDisplayColor('bg') }} />
                         </div>
                         <div className="flex justify-between text-[7px] font-bold text-text-sage/20 uppercase tracking-widest pt-2">
                           <span>Type: {goal.type}</span>
@@ -384,8 +397,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       )}
 
       {/* ANALYTICS GRID */}
-      <div className={`grid grid-cols-1 lg:grid-cols-2 gap-12 ${isGuardian ? 'lg:px-12' : ''}`}>
-        <div className={`bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border border-secondary-sage/30 shadow-sm transition-all duration-700`} style={{ borderColor: `${activePersona.color}20` }}>
+      <div className={`grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 ${isGuardian ? 'lg:px-12' : ''}`}>
+        <div className={`bg-white dark:bg-stone-dark p-6 sm:p-10 rounded-[32px] border border-secondary-sage/30 shadow-sm transition-all duration-700`} style={{ borderColor: getDisplayColor('border') }}>
           <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em] mb-12">Trajectory Dist.</h3>
           <div className="h-[300px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -400,14 +413,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </ResponsiveContainer>
           </div>
         </div>
-        <div className={`bg-white dark:bg-stone-dark p-10 sm:p-14 rounded-[56px] border border-secondary-sage/30 shadow-sm transition-all duration-700`} style={{ borderColor: `${activePersona.color}20` }}>
+        <div className={`bg-white dark:bg-stone-dark p-6 sm:p-10 rounded-[32px] border border-secondary-sage/30 shadow-sm transition-all duration-700`} style={{ borderColor: getDisplayColor('border') }}>
           <h3 className="text-[10px] font-header font-black text-text-sage/20 uppercase tracking-[0.8em] mb-12">Alignment Web</h3>
           <div className="h-[300px] sm:h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={chartData}>
                 <PolarGrid stroke={isDarkMode ? "#333" : "#eee"} />
                 <PolarAngleAxis dataKey="subject" tick={(props) => <text {...props} dy={4} fill={isDarkMode ? '#E5E7E5' : '#3A413A'} fontSize={6} fontWeight={900} textAnchor="middle" className="uppercase tracking-widest">{props.payload.value}</text>} />
-                <Radar name="Alignment" dataKey="score" stroke={activePersona.color} fill={activePersona.color} fillOpacity={0.1} strokeWidth={1.5} />
+                <Radar name="Alignment" dataKey="score" stroke={getDisplayColor('border')} fill={getDisplayColor('bg')} fillOpacity={0.1} strokeWidth={1.5} />
               </RadarChart>
             </ResponsiveContainer>
           </div>

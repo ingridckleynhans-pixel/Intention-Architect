@@ -77,32 +77,32 @@ const EvidenceVault: React.FC = () => {
 
   const getProofColor = (type: EvidenceEntry['type']) => {
     switch (type) {
-      case 'Environmental': return 'text-blue-400 bg-blue-400/10';
-      case 'Behavioral': return 'text-emerald-400 bg-emerald-400/10';
-      case 'Decision-based': return 'text-violet-400 bg-violet-400/10';
+      case 'Environmental': return 'bg-[#121633]/10 dark:bg-slate-800/50 text-[#121633] dark:text-slate-200';
+      case 'Behavioral': return 'bg-[#EB5E55]/10 dark:bg-[#EB5E55]/20 text-[#EB5E55] dark:text-[#FCA5A5]';
+      case 'Decision-based': return 'bg-[#1E293B]/10 dark:bg-slate-700/50 text-[#1E293B] dark:text-slate-200';
       default: return 'text-slate-400 bg-slate-400/10';
     }
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-500 font-inter p-6 md:p-12 
-      ${isQuietMode ? 'bg-slate-50 dark:bg-charcoal' : 'bg-slate-100 dark:bg-black'}`}>
+    <div className={`min-h-screen transition-colors duration-500 font-inter p-4 sm:p-6 md:p-12 
+      ${isQuietMode ? 'bg-slate-50 dark:bg-[#121633]' : 'bg-slate-100 dark:bg-black'}`}>
       
       {/* Container */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:p-8 h-full">
         
         {/* Left Rail & Center - Main Studio (8 columns) */}
         <div className="lg:col-span-8 space-y-8">
           
           {/* Identity Header */}
-          <header className={`p-8 rounded-[1.5rem] border border-slate-200 dark:border-white/10 transition-all duration-700
+          <header className={`p-6 sm:p-8 rounded-[1.5rem] border border-slate-200 dark:border-white/10 transition-all duration-700
             ${isQuietMode ? 'bg-white/40 dark:bg-white/5 backdrop-blur-sm' : 'bg-white dark:bg-slate-900 shadow-sm'}`}>
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-emerald-400/20 text-emerald-400 rounded-full">
+                <div className="p-2.5 bg-[#EB5E55]/20 text-[#EB5E55] dark:text-[#FCA5A5] rounded-full">
                   <ShieldCheck size={24} strokeWidth={1.75} />
                 </div>
-                <span className="text-xs font-outfit font-bold uppercase tracking-[0.2em] text-emerald-400">Current Identity Goal</span>
+                <span className="text-xs font-outfit font-bold uppercase tracking-[0.2em] text-brand-coral">Current Identity Goal</span>
               </div>
               <button 
                 onClick={() => setIsQuietMode(!isQuietMode)}
@@ -110,29 +110,29 @@ const EvidenceVault: React.FC = () => {
                 title={isQuietMode ? "Exit Quiet Mode" : "Quiet Reps Mode"}
               >
                 {isQuietMode ? (
-                  <Eye size={20} strokeWidth={1.75} className="text-slate-400 group-hover:text-emerald-400" />
+                  <Eye size={20} strokeWidth={1.75} className="text-slate-400 group-hover:text-[#EB5E55]" />
                 ) : (
-                  <EyeOff size={20} strokeWidth={1.75} className="text-slate-400 group-hover:text-emerald-400" />
+                  <EyeOff size={20} strokeWidth={1.75} className="text-slate-400 group-hover:text-[#EB5E55]" />
                 )}
               </button>
             </div>
-            <h1 className="text-3xl md:text-5xl font-outfit font-black text-slate-800 dark:text-white tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-outfit font-black text-slate-800 dark:text-white tracking-tight leading-tight">
               "{identityGoal}"
             </h1>
           </header>
 
           {/* Action Row */}
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-4">
             <button 
               onClick={() => setShowAddForm(true)}
-              className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-emerald-500 hover:bg-emerald-600 text-white p-5 rounded-[1.5rem] font-outfit font-bold uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-emerald-500/20"
+              className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-[#EB5E55] hover:opacity-90 text-white p-5 rounded-[1.5rem] font-outfit font-bold uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-[#EB5E55]/20"
             >
               <Plus size={20} strokeWidth={1.75} />
               Log Proof
             </button>
             <button 
               onClick={() => addEntry(true)}
-              className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-violet-600/10 border border-violet-500/30 text-violet-500 hover:bg-violet-600/20 p-5 rounded-[1.5rem] font-outfit font-bold uppercase tracking-widest transition-all hover:border-violet-500/50"
+              className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-[#1E293B]/10 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-[#1E293B] dark:text-slate-200 hover:bg-[#1E293B]/20 dark:hover:bg-slate-700 p-5 rounded-[1.5rem] font-outfit font-bold uppercase tracking-widest transition-all hover:border-[#1E293B]/50 dark:hover:border-slate-500"
             >
               <ZapOff size={20} strokeWidth={1.75} />
               Stop Negotiating
@@ -141,7 +141,7 @@ const EvidenceVault: React.FC = () => {
 
           {/* Logic Area / Form (Optional/Floating) */}
           {showAddForm && (
-            <div className="p-8 rounded-[1.5rem] bg-white dark:bg-slate-900 border border-emerald-500/30 animate-in fade-in slide-in-from-top-4 duration-300">
+            <div className="p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-900 border border-[#EB5E55]/30 animate-in fade-in slide-in-from-top-4 duration-300">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="font-outfit font-bold text-lg text-slate-800 dark:text-white uppercase tracking-widest">Archive Micro-Win</h3>
                 <button onClick={() => setShowAddForm(false)} className="text-slate-400 hover:text-white">✕</button>
@@ -154,7 +154,7 @@ const EvidenceVault: React.FC = () => {
                     value={newEntryTitle}
                     onChange={(e) => setNewEntryTitle(e.target.value)}
                     placeholder="e.g., Followed my schedule..."
-                    className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl p-4 text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl p-4 text-slate-800 dark:text-white focus:outline-none focus:border-[#EB5E55] transition-colors"
                   />
                 </div>
                 <div className="flex gap-4">
@@ -164,7 +164,7 @@ const EvidenceVault: React.FC = () => {
                       onClick={() => setNewEntryType(type)}
                       className={`flex-1 py-3 px-4 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all border
                         ${newEntryType === type 
-                          ? 'bg-emerald-500 border-emerald-500 text-white' 
+                          ? 'bg-[#EB5E55] border-[#EB5E55] text-white' 
                           : 'bg-transparent border-slate-200 dark:border-white/10 text-slate-400 hover:border-slate-300'}`}
                     >
                       {type}
@@ -173,7 +173,7 @@ const EvidenceVault: React.FC = () => {
                 </div>
                 <button 
                   onClick={() => addEntry()}
-                  className="w-full bg-emerald-500 text-white p-4 rounded-xl font-bold uppercase tracking-widest hover:bg-emerald-600 transition-colors"
+                  className="w-full bg-brand-coral text-white p-4 rounded-xl font-bold uppercase tracking-widest hover:bg-brand-coral/80 transition-colors"
                 >
                   Anchor Proof
                 </button>
@@ -197,8 +197,8 @@ const EvidenceVault: React.FC = () => {
                   key={entry.id} 
                   className={`group relative p-6 rounded-[1.5rem] border transition-all duration-300
                     ${entry.isStopNegotiating 
-                      ? 'bg-violet-500/5 border-violet-500/20 hover:border-violet-500/40' 
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 hover:border-emerald-500/30 shadow-sm'}`}
+                      ? 'bg-[#1E293B]/5 dark:bg-slate-800/80 border-[#1E293B]/20 dark:border-slate-700 hpver:border-[#1E293B]/40 dark:hover:border-slate-600' 
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 hover:border-[#EB5E55]/30 shadow-sm'}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-2">
@@ -210,7 +210,7 @@ const EvidenceVault: React.FC = () => {
                           {new Date(entry.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
-                      <h3 className="text-lg font-outfit font-bold text-slate-800 dark:text-white group-hover:text-emerald-400 transition-colors">
+                      <h3 className="text-lg font-outfit font-bold text-slate-800 dark:text-white group-hover:text-[#EB5E55] transition-colors">
                         {entry.title}
                       </h3>
                       <p className="text-sm text-slate-500 dark:text-slate-400 italic">
@@ -218,7 +218,7 @@ const EvidenceVault: React.FC = () => {
                       </p>
                     </div>
                     {entry.isStopNegotiating && (
-                      <div className="shrink-0 p-2 bg-violet-500/20 text-violet-500 rounded-lg">
+                      <div className="shrink-0 p-2 bg-[#1E293B]/20 dark:bg-slate-700 text-[#1E293B] dark:text-slate-300 rounded-lg">
                         <ZapOff size={18} strokeWidth={1.75} />
                       </div>
                     )}
@@ -234,9 +234,9 @@ const EvidenceVault: React.FC = () => {
           
           <div className="sticky top-12 space-y-8">
             {/* Evidence Stack */}
-            <div className="p-8 rounded-[1.5rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden relative group">
+            <div className="p-6 sm:p-8 rounded-[1.5rem] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden relative group">
               <div className="flex items-center gap-3 mb-8">
-                <div className="p-2.5 bg-violet-400/20 text-violet-400 rounded-full">
+                <div className="p-2.5 bg-[#1E293B]/20 dark:bg-slate-700 text-[#1E293B] dark:text-slate-300 rounded-full">
                   <Layers size={22} strokeWidth={1.75} />
                 </div>
                 <div>
@@ -251,14 +251,14 @@ const EvidenceVault: React.FC = () => {
                 {Array.from({ length: Math.min(entries.length, 12) }).map((_, i) => (
                   <div 
                     key={i}
-                    className="w-full h-8 rounded-lg bg-emerald-400/20 border border-emerald-400/40 flex items-center justify-center animate-in zoom-in-95 duration-500"
+                    className="w-full h-8 rounded-lg bg-[#EB5E55]/20 border border-[#EB5E55]/40 flex items-center justify-center animate-in zoom-in-95 duration-500"
                     style={{ 
                       width: `${100 - i * 4}%`,
                       opacity: 1 - i * 0.05,
                       filter: `blur(${i * 0.2}px)`
                     }}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]"></div>
+                    <div className="w-1.5 h-1.5 rounded-full bg-brand-coral shadow-[0_0_10px_rgba(235,94,85,0.5)]"></div>
                   </div>
                 ))}
                 
@@ -266,7 +266,7 @@ const EvidenceVault: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-transparent via-transparent to-white/80 dark:to-slate-900/80 pointer-events-none"></div>
                 
                 {entries.length > 12 && (
-                  <div className="absolute top-0 text-[10px] font-black text-emerald-400 uppercase tracking-widest bg-emerald-400/10 px-3 py-1 rounded-full border border-emerald-400/20">
+                  <div className="absolute top-0 text-[10px] font-black text-brand-coral uppercase tracking-widest bg-brand-coral/10 px-3 py-1 rounded-full border border-brand-coral/20">
                     +{entries.length - 12} more reps
                   </div>
                 )}
@@ -279,13 +279,13 @@ const EvidenceVault: React.FC = () => {
                     <p className="text-2xl font-outfit font-black text-slate-800 dark:text-white">{Math.min(entries.length * 8, 100)}%</p>
                   </div>
                   <div className="text-right space-y-1">
-                    <p className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Identity Threshold</p>
+                    <p className="text-[10px] font-bold text-brand-coral uppercase tracking-widest">Identity Threshold</p>
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">12 / 100 Proofs</p>
                   </div>
                 </div>
                 <div className="h-2 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
                   <div 
-                    className="h-full bg-emerald-400 transition-all duration-1000 shadow-[0_0_15px_rgba(52,211,153,0.4)]"
+                    className="h-full bg-brand-coral transition-all duration-1000 shadow-[0_0_15px_rgba(235,94,85,0.4)]"
                     style={{ width: `${Math.min(entries.length * 8, 100)}%` }}
                   ></div>
                 </div>
@@ -293,15 +293,15 @@ const EvidenceVault: React.FC = () => {
             </div>
 
             {/* Quick Stats/Insights */}
-            <div className="p-8 rounded-[1.5rem] bg-violet-600/10 border border-violet-500/20 space-y-6">
-              <h4 className="flex items-center gap-2 text-xs font-outfit font-bold text-violet-400 uppercase tracking-[0.2em]">
+            <div className="p-6 sm:p-8 rounded-[1.5rem] bg-[#1E293B]/10 dark:bg-slate-800 border-[#1E293B]/20 dark:border-slate-700 space-y-6">
+              <h4 className="flex items-center gap-2 text-xs font-outfit font-bold text-brand-slate uppercase tracking-[0.2em]">
                 <Brain size={16} strokeWidth={1.75} />
                 Identity Insight
               </h4>
-              <p className="text-sm italic text-violet-300 leading-relaxed font-inter">
+              <p className="text-sm italic text-[#1E293B]/80 dark:text-slate-400 leading-relaxed font-inter">
                 "Each 'Micro-Win' is a deposit into your new self-trust bank. The brain requires repetitive evidence, not intensity, to shift its belief system."
               </p>
-              <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-violet-400/60">
+              <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-[#1E293B]/60 dark:text-slate-500">
                 <span className="flex items-center gap-1"><Target size={12} /> Repetitive</span>
                 <span className="flex items-center gap-1"><Trophy size={12} /> Evidence-Based</span>
               </div>
@@ -317,10 +317,10 @@ const EvidenceVault: React.FC = () => {
         .font-inter { font-family: 'Inter', sans-serif; }
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.2); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(52, 211, 153, 0.4); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(235, 94, 85, 0.2); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(235, 94, 85, 0.4); }
         
-        .dark .bg-charcoal { background-color: #121212; }
+        .dark .bg-brand-midnight { background-color: #121633; }
       `}</style>
     </div>
   );

@@ -53,9 +53,9 @@ const LifeAudit: React.FC = () => {
         const dorsalCount = last7Logs.filter(l => l.emotionalState.vagalState === 'dorsal').length;
 
         return [
-            { name: 'Safe (Ventral)', value: ventralCount, color: '#5E5CE6' },
-            { name: 'Mobilized (Sympath)', value: sympatheticCount, color: '#F59E0B' },
-            { name: 'Shutdown (Dorsal)', value: dorsalCount, color: '#FF5252' },
+            { name: 'Safe (Ventral)', value: ventralCount, color: '#1E293B' },
+            { name: 'Mobilized (Sympath)', value: sympatheticCount, color: '#EB5E55' },
+            { name: 'Shutdown (Dorsal)', value: dorsalCount, color: '#64748B' },
         ];
     }, [architectureLogs]);
 
@@ -114,13 +114,13 @@ const LifeAudit: React.FC = () => {
                     <div className="h-[400px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <RadarChart cx="50%" cy="50%" outerRadius="80%" data={momentumData}>
-                                <PolarGrid stroke="#5E5CE640" />
+                                <PolarGrid stroke="#47556940" />
                                 <PolarAngleAxis dataKey="subject" tick={{ fill: '#3A413A60', fontSize: 10, fontWeight: 900 }} />
                                 <Radar
                                     name="Momentum"
                                     dataKey="A"
-                                    stroke="#5E5CE6"
-                                    fill="#5E5CE6"
+                                    stroke="#475569"
+                                    fill="#475569"
                                     fillOpacity={0.15}
                                     strokeWidth={3}
                                 />

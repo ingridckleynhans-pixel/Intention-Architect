@@ -26,7 +26,7 @@ export const PERSONA_DATA = [
       "The layout is clear. How shall we proceed?"
     ],
     daily_prompt: "What is the one brick you must lay today to ensure your future structure remains stable?",
-    color: "#5E5CE6",
+    color: "#1E293B",
     vocal_profile: {
       pitch: 0.95,
       rate: 0.95,
@@ -52,7 +52,7 @@ export const PERSONA_DATA = [
       "The path is open. What is the next leap?"
     ],
     daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
-    color: "#F59E0B",
+    color: "#EB5E55",
     vocal_profile: {
       pitch: 1.0,
       rate: 1.0,
@@ -78,7 +78,7 @@ export const PERSONA_DATA = [
       "I am here to guard your intent. What do you need?"
     ],
     daily_prompt: "What can you remove from your day to create more space for your true growth?",
-    color: "#FF5252",
+    color: "#121633",
     vocal_profile: {
       pitch: 0.85,
       rate: 0.9,

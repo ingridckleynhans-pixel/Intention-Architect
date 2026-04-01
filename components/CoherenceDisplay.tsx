@@ -73,7 +73,7 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
         </div>
       )}
 
-      <div className={`relative bg-white dark:bg-stone-dark p-8 sm:p-14 lg:p-20 rounded-[48px] sm:rounded-[64px] border transition-all duration-1000 overflow-hidden ${isAccelerating ? 'border-accent-gold shadow-2xl ring-4 ring-accent-gold/5' : 'border-secondary-sage/30 dark:border-white/5 shadow-sm'}`}>
+      <div className={`relative bg-white dark:bg-stone-dark p-6 sm:p-10 lg:p-12 rounded-[32px] border transition-all duration-1000 overflow-hidden ${isAccelerating ? 'border-accent-gold shadow-2xl ring-4 ring-accent-gold/5' : 'border-secondary-sage/30 dark:border-white/5 shadow-sm'}`}>
         <div className="flex flex-col md:flex-row items-center md:items-start lg:items-center justify-between gap-10">
           
           <div className="flex-1 w-full space-y-6">
@@ -114,9 +114,9 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
              </div>
           </div>
 
-          <div className="w-full md:w-auto shrink-0 flex items-center justify-center pt-4 md:pt-0">
+           <div className="w-full md:w-auto shrink-0 flex items-center justify-center pt-4 md:pt-0">
              {isAccelerating ? (
-               <div className="text-center space-y-4 sm:space-y-6 p-8 sm:p-10 bg-accent-gold/5 rounded-[40px] sm:rounded-[56px] border border-accent-gold/20 shadow-xl animate-gold-glow">
+               <div className="text-center space-y-4 sm:space-y-6 p-6 sm:p-8 bg-accent-gold/5 rounded-[24px] sm:rounded-[32px] border border-accent-gold/20 shadow-xl animate-gold-glow">
                   <div className="text-4xl sm:text-5xl animate-bounce">🚀</div>
                   <div className="space-y-1">
                     <p className="text-[10px] sm:text-[11px] font-black text-accent-gold uppercase tracking-[0.4em]">Acceleration Mode</p>
@@ -124,7 +124,7 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
                   </div>
                </div>
              ) : needsGuidance ? (
-               <div className="space-y-4 sm:space-y-6 p-8 sm:p-10 bg-accent-coral/5 rounded-[40px] sm:rounded-[56px] border border-accent-coral/20 w-full sm:w-64">
+               <div className="space-y-4 sm:space-y-6 p-6 sm:p-8 bg-accent-coral/5 rounded-[24px] sm:rounded-[32px] border border-accent-coral/20 w-full sm:w-64">
                   <div className="flex items-center space-x-3 text-accent-coral">
                     <MinimalIcon icon="info" size={16} className="sm:scale-110" color="inherit" />
                     <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em]">Correction</span>
@@ -134,10 +134,10 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
                   </p>
                </div>
              ) : (
-               <button onClick={handleIntegrityClick} className="group/integrity relative">
-                  <div className="absolute inset-0 bg-accent-sage/5 rounded-[56px] blur-2xl opacity-0 group-hover/integrity:opacity-100 transition-opacity"></div>
-                  <div className="relative text-center py-8 px-10 sm:py-12 sm:px-14 bg-white dark:bg-black/20 rounded-[40px] sm:rounded-[56px] border-2 border-secondary-sage/20 hover:border-accent-sage/40 transition-all shadow-sm active:scale-95">
-                    <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full border-2 border-secondary-sage/10 flex items-center justify-center mx-auto mb-6 sm:mb-8 group-hover/integrity:scale-110 transition-transform duration-700">
+               <button onClick={handleIntegrityClick} className="group/integrity relative cursor-pointer w-full sm:w-auto">
+                  <div className="absolute inset-0 bg-accent-sage/5 rounded-[32px] blur-2xl opacity-0 group-hover/integrity:opacity-100 transition-opacity"></div>
+                  <div className="relative text-center py-6 px-8 sm:py-10 sm:px-12 bg-white dark:bg-black/20 rounded-[24px] sm:rounded-[32px] border-2 border-secondary-sage/20 hover:border-accent-sage/40 transition-all shadow-sm active:scale-95">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-secondary-sage/10 flex items-center justify-center mx-auto mb-6 sm:mb-8 group-hover/integrity:scale-110 transition-transform duration-700">
                       <MinimalIcon icon="fun" size={28} className="sm:scale-125 opacity-20 group-hover/integrity:opacity-100 group-hover/integrity:rotate-12 transition-all duration-700" />
                     </div>
                     <div className="space-y-1 sm:space-y-2">

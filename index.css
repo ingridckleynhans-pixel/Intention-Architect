@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-    --color-primary: #FF5252;
-    --color-secondary: #5E5CE6;
+    --color-primary: #EB5E55;
+    --color-secondary: #475569;
     --bg-background: #F8FAFC;
     --bg-surface: #FFFFFF;
     --text-main: #0F172A;
@@ -18,11 +18,11 @@
 }
 
 .dark {
-    --bg-background: #0F1229; 
-    --bg-surface: #161B3D;
-    --text-main: #F8FAFC;
+    --bg-background: #121633;
+    --bg-surface: #1E293B;
+    --text-main: #FFFFFF;
     --text-muted: #94A3B8;
-    --border-color: #1E293B;
+    --border-color: rgba(255,255,255,0.1);
     
     --bg-primary-sage: var(--bg-background);
     --bg-stone-dark: var(--bg-surface);
@@ -51,8 +51,8 @@ body {
 
 /* Icon Glow Protocol */
 .icon-visionary {
-    filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.4));
-    stroke: #F59E0B;
+    filter: drop-shadow(0 0 5px rgba(235, 94, 85, 0.4));
+    stroke: var(--color-primary);
 }
 
 /* Custom scrollbar */
@@ -92,7 +92,7 @@ input[type=range]::-webkit-slider-thumb:hover {
     background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
 }
 .dark .gold-gradient-bg {
-    background: linear-gradient(to bottom, #0F1229 0%, #161B3D 100%);
+    background: linear-gradient(to bottom, var(--bg-background) 0%, var(--bg-surface) 100%);
 }
 
 /* SE Connect Background Elements */
@@ -112,12 +112,12 @@ input[type=range]::-webkit-slider-thumb:hover {
     right: -10%;
     width: 350px;
     height: 350px;
-    border: 2px solid rgba(94, 92, 230, 0.1); /* Secondary Nexus color fading */
+    border: 2px solid rgba(71, 85, 105, 0.1);
 }
 .watermark-circles::after {
     bottom: -15%;
     left: -5%;
     width: 250px;
     height: 250px;
-    border: 2px solid rgba(94, 92, 230, 0.05);
+    border: 2px solid rgba(71, 85, 105, 0.05);
 }

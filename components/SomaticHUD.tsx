@@ -14,26 +14,26 @@ const SomaticHUD: React.FC<SomaticHUDProps> = ({ vagalState = 'ventral' }) => {
     const stateConfig = {
         ventral: {
             label: 'Safe & Social',
-            color: 'emerald',
-            bg: 'bg-emerald-500',
-            border: 'border-emerald-500/20',
-            text: 'text-emerald-600 dark:text-emerald-400',
+            color: 'slate',
+            bg: 'bg-brand-slate',
+            border: 'border-white/20',
+            text: 'text-white dark:text-stone-light',
             description: 'System is regulated. Optimal for deep architectural work and expansion.'
         },
         sympathetic: {
             label: 'Fight or Flight',
-            color: 'orange',
-            bg: 'bg-orange-500',
-            border: 'border-orange-500/20',
-            text: 'text-orange-600 dark:text-orange-400',
+            color: 'coral',
+            bg: 'bg-brand-coral',
+            border: 'border-brand-coral/20',
+            text: 'text-white dark:text-white',
             description: 'System is mobilized. High friction detect. Deploy offloading protocols.'
         },
         dorsal: {
             label: 'Freeze or Shut-down',
-            color: 'indigo',
-            bg: 'bg-indigo-500',
-            border: 'border-indigo-500/20',
-            text: 'text-indigo-600 dark:text-indigo-400',
+            color: 'slate',
+            bg: 'bg-brand-slate dark:bg-black/40',
+            border: 'border-brand-slate/20',
+            text: 'text-stone-light dark:text-stone-light/70',
             description: 'System is immobilized. Connection severed. Focus on grounding and safety.'
         }
     }[vagalState] || {
@@ -46,10 +46,10 @@ const SomaticHUD: React.FC<SomaticHUDProps> = ({ vagalState = 'ventral' }) => {
     };
 
     return (
-        <section className="bg-white dark:bg-stone-dark rounded-[56px] border border-secondary-sage/20 shadow-xl overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-700">
+        <section className="bg-white dark:bg-stone-dark rounded-[32px] border border-secondary-sage/20 shadow-xl overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-700">
             <div className="flex flex-col lg:flex-row">
                 {/* Status Bar */}
-                <div className={`lg:w-80 p-12 text-white flex flex-col justify-between relative overflow-hidden ${stateConfig.bg}`}>
+                <div className={`lg:w-80 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden ${stateConfig.bg}`}>
                     <div className="absolute inset-0 blueprint-grid opacity-10"></div>
                     <div className="relative z-10 space-y-6">
                         <h3 className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60">Somatic Baseline</h3>
@@ -64,7 +64,7 @@ const SomaticHUD: React.FC<SomaticHUDProps> = ({ vagalState = 'ventral' }) => {
                 </div>
 
                 {/* Resources */}
-                <div className="flex-1 p-12 sm:p-14 space-y-10">
+                <div className="flex-1 p-8 sm:p-10 space-y-8">
                     <header className="flex items-center justify-between">
                         <h4 className={`text-[10px] font-black uppercase tracking-[0.4em] ${stateConfig.text}`}>Recommended Regulation Protocols</h4>
                         <div className="h-[1px] flex-1 bg-secondary-sage/10 ml-8"></div>
@@ -72,7 +72,7 @@ const SomaticHUD: React.FC<SomaticHUDProps> = ({ vagalState = 'ventral' }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {resources.map((res, i) => (
-                            <div key={i} className="group p-8 rounded-[40px] bg-primary-sage/20 dark:bg-white/5 border border-secondary-sage/10 hover:border-secondary-sage/40 transition-all cursor-default relative overflow-hidden">
+                            <div key={i} className="group p-6 rounded-[24px] bg-primary-sage/20 dark:bg-white/5 border border-secondary-sage/10 hover:border-secondary-sage/40 transition-all cursor-default relative overflow-hidden">
                                 <div className="relative z-10 space-y-4">
                                     <div className="flex items-center gap-4">
                                         <div className="p-3 rounded-2xl bg-white dark:bg-stone-dark shadow-sm">
