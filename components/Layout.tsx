@@ -27,7 +27,8 @@ const Layout: React.FC<LayoutProps> = ({
   const [showMindsetSelector, setShowMindsetSelector] = useState(false);
 
   const coreDimensions = (Object.values(areas)).filter(area => area.visible);
-  const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
+  const allPersonas = [...PERSONA_DATA, ...store.customPersonas];
+  const activePersona = allPersonas.find(p => p.id === activePersonaId) || allPersonas[0];
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const handleNavigation = (id: string) => {

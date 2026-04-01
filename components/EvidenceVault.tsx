@@ -15,6 +15,7 @@ import {
   Brain,
   Quote
 } from 'lucide-react';
+import InfoTooltip from './InfoTooltip';
 
 interface EvidenceEntry {
   id: string;
@@ -103,6 +104,7 @@ const EvidenceVault: React.FC = () => {
                   <ShieldCheck size={24} strokeWidth={1.75} />
                 </div>
                 <span className="text-xs font-outfit font-bold uppercase tracking-[0.2em] text-brand-coral">Current Identity Goal</span>
+                <InfoTooltip content="The core belief system you are currently constructing. Every piece of proof logged below acts as a 'deposit' into this identity's validity." />
               </div>
               <button 
                 onClick={() => setIsQuietMode(!isQuietMode)}
@@ -130,13 +132,16 @@ const EvidenceVault: React.FC = () => {
               <Plus size={20} strokeWidth={1.75} />
               Log Proof
             </button>
-            <button 
-              onClick={() => addEntry(true)}
-              className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-[#1E293B]/10 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-[#1E293B] dark:text-slate-200 hover:bg-[#1E293B]/20 dark:hover:bg-slate-700 p-5 rounded-[1.5rem] font-outfit font-bold uppercase tracking-widest transition-all hover:border-[#1E293B]/50 dark:hover:border-slate-500"
-            >
-              <ZapOff size={20} strokeWidth={1.75} />
-              Stop Negotiating
-            </button>
+            <div className="flex items-center gap-4 flex-1 min-w-[200px]">
+                <button 
+                onClick={() => addEntry(true)}
+                className="w-full flex items-center justify-center gap-3 bg-[#1E293B]/10 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-[#1E293B] dark:text-slate-200 hover:bg-[#1E293B]/20 dark:hover:bg-slate-700 p-5 rounded-[1.5rem] font-outfit font-bold uppercase tracking-widest transition-all hover:border-[#1E293B]/50 dark:hover:border-slate-500"
+                >
+                <ZapOff size={20} strokeWidth={1.75} />
+                Stop Negotiating
+                </button>
+                <InfoTooltip content="Log this when you feel internal resistance or 'negotiation' from your old self, but choose to act as your Future Self anyway. This is the highest-leverage way to shift identity." />
+            </div>
           </div>
 
           {/* Logic Area / Form (Optional/Floating) */}
@@ -240,7 +245,10 @@ const EvidenceVault: React.FC = () => {
                   <Layers size={22} strokeWidth={1.75} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-outfit font-bold text-slate-800 dark:text-white uppercase tracking-widest">Evidence Stack</h3>
+                    <div className="flex items-center gap-4">
+                        <h3 className="text-sm font-outfit font-bold text-slate-800 dark:text-white uppercase tracking-widest">Evidence Stack</h3>
+                        <InfoTooltip content="Visualizing the cumulative structural integrity of your new identity. 12 repetitive proofs often mark a psychological 'tipping point' for a new belief." />
+                    </div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Identity Familiarity</p>
                 </div>
               </div>

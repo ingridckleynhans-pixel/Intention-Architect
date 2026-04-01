@@ -17,6 +17,27 @@ export type TimeHorizon = 'proximity' | 'emerging' | 'ultimate';
 export type MilestoneStatus = 'on-track' | 'attention' | 'delayed' | 'completed';
 export type VagalState = 'ventral' | 'sympathetic' | 'dorsal';
 
+export interface Persona {
+  id: string;
+  name: string;
+  tagline: string;
+  description: string;
+  bestUsedWhen: string;
+  commitment: string;
+  intro_message: string;
+  first_voice_script: string;
+  greetings: string[];
+  daily_prompt: string;
+  color: string;
+  vocal_profile: {
+    pitch: number;
+    rate: number;
+    gender: 'male' | 'female';
+    lang: string;
+    keywords: string[];
+  };
+}
+
 export enum ProfessionalMode {
   SOLO_CAREER = 'SOLO_CAREER',
   BUSINESS_OWNER = 'BUSINESS_OWNER',
@@ -155,6 +176,7 @@ export interface IntentionItem {
   isHighImpact?: boolean;
   linkedEntityId?: string;
   revenueTarget?: number;
+  sortOrder?: number;
 }
 
 export interface VaultNote {
@@ -180,6 +202,7 @@ export interface AppState {
   coherentDates: string[];
   voiceIntroductionsSeen: string[];
   isVoiceCalibrated: boolean;
+  customPersonas: Persona[];
 }
 
 export interface IntentionArea {

@@ -42,6 +42,9 @@ interface AppActions {
     handleMarkIntroSeen: (id: string) => void;
     handleSaveVaultNote: (note: VaultNote) => void;
     handleDeleteVaultNote: (id: string) => void;
+    handleReorderIntentions: (orderedIds: string[]) => void;
+    handleAddCustomPersona: (persona: any) => void;
+    handleDeleteCustomPersona: (id: string) => void;
     checkSystems: () => void; // Called periodically to check notification schedules
 }
 
@@ -92,6 +95,7 @@ export const useAppStore = create<AppStore>()(
             coherentDates: [],
             voiceIntroductionsSeen: [],
             isVoiceCalibrated: true,
+            customPersonas: [],
 
             // Actions
             setDarkMode: (isDark) => set({ darkMode: isDark }),
@@ -323,6 +327,33 @@ export const useAppStore = create<AppStore>()(
 
             handleDeleteVaultNote: (id) => set((state) => ({
                 vaultNotes: state.vaultNotes.filter(n => n.id !== id),
+                lastUpdated: new Date().toISOString()
+            })),
+
+            handleReorderIntentions: (orderedIds) => set((state) => {
+                const newAreas = { ...state.areas };
+                orderedIds.forEach((id, index) => {
+                    for (const areaId in newAreas) {
+                        const area = newAreas[areaId];
+                        const itemIdx = area.items.findIndex(i => i.id === id);
+                        if (itemIdx !== -1) {
+                            const updatedItems = [...area.items];
+                            updatedItems[itemIdx] = { ...updatedItems[itemIdx], sortOrder: index };
+                            newAreas[areaId] = { ...area, items: updatedItems };
+                            break;
+                        }
+                    }
+                });
+                return { areas: newAreas, lastUpdated: new Date().toISOString() };
+            }),
+
+            handleAddCustomPersona: (persona) => set((state) => ({
+                customPersonas: [...state.customPersonas, persona],
+                lastUpdated: new Date().toISOString()
+            })),
+
+            handleDeleteCustomPersona: (id) => set((state) => ({
+                customPersonas: state.customPersonas.filter(p => p.id !== id),
                 lastUpdated: new Date().toISOString()
             })),
 

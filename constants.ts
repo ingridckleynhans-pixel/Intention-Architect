@@ -1,5 +1,5 @@
 
-import { CategoryId, IntentionArea, IntentionItem, CareerEntity } from './types';
+import { CategoryId, IntentionArea, IntentionItem, CareerEntity, Persona } from './types';
 
 export const PERFORMANCE_TARGETS = {
   WAKE_UP_TIME: '04:30',
@@ -8,7 +8,7 @@ export const PERFORMANCE_TARGETS = {
   INVESTMENT_TARGET: 500000,
 };
 
-export const PERSONA_DATA = [
+export const PERSONA_DATA: Persona[] = [
   {
     id: "architect",
     name: "The Master Architect",
@@ -39,7 +39,7 @@ export const PERSONA_DATA = [
     id: "visionary",
     name: "The Evolved Visionary",
     tagline: "See the Horizon",
-    description: "Focused on temporal collapse and the embodiment of your Future Self identity. This lens targets the integration of Immediate, Emergent, and Legacy horizons.",
+    description: "Focused on temporal collapse and the embodiment of your Future Self identity. This lens targets the integration of Proximity, Emerging, and Ultimate horizons.",
     bestUsedWhen: "You are ready for rapid expansion and need to anchor your daily actions in your ultimate identity.",
     commitment: "I commit to the collapse of time and the total embodiment of my highest self in the present moment.",
     intro_message: "Horizon Unified.",
@@ -51,7 +51,7 @@ export const PERSONA_DATA = [
       "How can I help you embody your ultimate self?",
       "The path is open. What is the next leap?"
     ],
-    daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon?",
+    daily_prompt: "Do your actions today reflect the person you intend to be in your ultimate horizon (5y+)?",
     color: "#EB5E55",
     vocal_profile: {
       pitch: 1.0,

@@ -5,6 +5,7 @@ import MinimalIcon from './MinimalIcon';
 import { EMOTION_DICTIONARY } from '../constants';
 import { useAppStore } from '../store';
 import TemporalAnalytics from './TemporalAnalytics';
+import InfoTooltip from './InfoTooltip';
 
 interface FutureSelfTrackerProps { }
 
@@ -95,8 +96,8 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
 
   const horizons = [
     { id: 'proximity' as TimeHorizon, title: 'Proximity Self', sub: 'Foundation', period: '0-2y', icon: 'sprout' },
-    { id: 'emerging' as TimeHorizon, title: 'Emerging Self', sub: 'Expansion', period: '3-5y', icon: 'rocket' },
-    { id: 'ultimate' as TimeHorizon, title: 'Ultimate Self', sub: 'Mastery', period: '10y+', icon: 'star' }
+    { id: 'emerging' as TimeHorizon, title: 'Emerging Self', sub: 'Expansion', period: '2-5y', icon: 'rocket' },
+    { id: 'ultimate' as TimeHorizon, title: 'Ultimate Self', sub: 'Mastery', period: '5y+', icon: 'star' }
   ];
 
   const sortedLetters = [...letters].sort((a, b) => new Date(a.deliveryDate).getTime() - new Date(b.deliveryDate).getTime());
@@ -147,7 +148,10 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
                         <MinimalIcon icon={area.icon} size={32} color="text-accent-gold" title={`${area.title} symbol`} />
                       </div>
                       <div>
-                        <h4 className="text-3xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-tight">{area.title} Evolution</h4>
+                        <div className="flex items-center gap-4">
+                            <h4 className="text-3xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter leading-tight">{area.title} Evolution</h4>
+                            <InfoTooltip content="The long-range vision for this life dimension. Shift your identity by mapping your trajectory from current foundation (Proximity) to ultimate mastery." />
+                        </div>
                         <p className="text-[11px] font-black text-accent-gold/60 uppercase tracking-[0.4em] mt-1">Trajectory Alignment</p>
                       </div>
                     </div>
@@ -181,7 +185,10 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
 
                             <div className="space-y-6">
                               <div className="flex items-center justify-between px-2">
-                                <p className="text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.3em]">Protocol Pipeline</p>
+                                <div className="flex items-center gap-4">
+                                    <p className="text-[10px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.3em]">Protocol Pipeline</p>
+                                    <InfoTooltip content="Specific commitments linked to this temporal horizon. Anchoring these ensures your daily protocols are directly pulling you toward this future version of yourself." />
+                                </div>
                                 <button
                                   onClick={() => {
                                     setIsSyncing(syncKey);
@@ -239,9 +246,12 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
       {activeTab === 'horizons' && (
         <div className="space-y-24 animate-in fade-in duration-1000 max-w-[1400px] mx-auto px-4 pt-12">
           <div className="text-center space-y-6 max-w-4xl mx-auto mb-20">
-            <h3 className="text-5xl sm:text-8xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.9]">
-              The Life<br />Map
-            </h3>
+            <div className="flex items-center justify-center gap-6">
+                <h3 className="text-5xl sm:text-8xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase tracking-tighter leading-[0.9]">
+                The Life<br />Map
+                </h3>
+                <InfoTooltip content="A serialized view of your identity evolution. This map shows how your visions collapse into reality across Proximity, Emerging, and Ultimate horizons." />
+            </div>
             <p className="text-[14px] font-black text-accent-gold uppercase tracking-[0.6em] opacity-70">Serialized Identity Evolution</p>
           </div>
 
@@ -325,7 +335,10 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
         <div className="space-y-16 animate-in slide-in-from-bottom-8 duration-500 max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 px-2">
             <div className="space-y-4 text-center md:text-left">
-              <h3 className="text-4xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">The Time Vault</h3>
+              <div className="flex items-center gap-6 justify-center md:justify-start">
+                <h3 className="text-4xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">The Time Vault</h3>
+                <InfoTooltip content="Temporal archiving. Write letters to your future self to be unlocked on specific dates. These messages anchor your perspective across time." />
+              </div>
               <p className="text-[12px] font-black text-accent-gold uppercase tracking-[0.4em] opacity-60">Temporal Archiving</p>
             </div>
             <button onClick={() => setShowWriteModal(true)} className="bg-[#2E332E] dark:bg-stone-light dark:text-text-sage text-white px-12 py-7 rounded-[40px] text-[12px] font-black uppercase tracking-[0.4em] shadow-2xl hover:bg-accent-gold transition-all w-full md:w-auto">Seal New Message</button>
@@ -377,7 +390,10 @@ const FutureSelfTracker: React.FC<FutureSelfTrackerProps> = () => {
         <div className="space-y-16 animate-in slide-in-from-bottom-8 duration-500 max-w-7xl mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 px-2">
             <div className="space-y-4 text-center md:text-left">
-              <h3 className="text-4xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">Knowledge Vault</h3>
+              <div className="flex items-center gap-6 justify-center md:justify-start">
+                 <h3 className="text-4xl sm:text-5xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tighter">Knowledge Vault</h3>
+                 <InfoTooltip content="Identity philosophy and manuals. Store the 'source code' of your new operating system here: limiting beliefs, mental models, and strategic protocols." />
+              </div>
               <p className="text-[12px] font-black text-accent-gold uppercase tracking-[0.4em] opacity-60">Identity Philosophy & Manuals</p>
             </div>
             <button onClick={() => setIsAddingNote(true)} className="bg-[#2E332E] dark:bg-stone-light dark:text-text-sage text-white px-12 py-7 rounded-[40px] text-[12px] font-black uppercase tracking-[0.4em] shadow-2xl hover:bg-accent-gold transition-all w-full md:w-auto">+ New Insight</button>

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import MinimalIcon from './MinimalIcon';
 import { UserProfile, CategoryId } from '../types';
+import InfoTooltip from './InfoTooltip';
 
 interface CoherenceDisplayProps {
   score: number;
@@ -83,8 +84,9 @@ const CoherenceDisplay: React.FC<CoherenceDisplayProps> = ({ score, lastAffirmat
                 </div>
                 <div className="flex items-center space-x-3">
                   <h3 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage/40 dark:text-stone-light/40 uppercase tracking-[0.4em]">Master Coherence</h3>
+                  <InfoTooltip content="Aggregate of your total system alignment across protocol consistency (40%), emotional resonance (40%), and identity shift (20%)." />
                   <button onClick={() => setShowExplanation(!showExplanation)} className="text-accent-sage/30 hover:text-accent-sage transition-colors p-1">
-                    <MinimalIcon icon="info" size={14} color="inherit" />
+                    <MinimalIcon icon="settings" size={14} color="inherit" />
                   </button>
                   <div className="px-3 py-1 sm:px-4 sm:py-1.5 bg-primary-sage dark:bg-white/5 border border-secondary-sage/20 rounded-full">
                     <span className="text-[7px] sm:text-[8px] font-black text-text-sage/40 dark:text-stone-light/30 uppercase tracking-[0.3em]">

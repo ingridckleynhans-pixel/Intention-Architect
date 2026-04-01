@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { CategoryId, GapAnalysis, StrategicIntervention } from '../types';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { analyzeSentiment, calculateMasterCoherence } from '../services/coherenceEngine';
-import { getGapAnalysis, getStrategicGuidance } from '../services/geminiService';
+import { getGapAnalysis, getStrategicGuidance, getIdentityTransmission } from '../services/geminiService';
 import MinimalIcon from './MinimalIcon';
 import CoherenceDisplay from './CoherenceDisplay';
 import ArchitectureLogForm from './ArchitectureLog';
@@ -11,6 +11,8 @@ import VoiceConsultant from './VoiceConsultant';
 import SomaticHUD from './SomaticHUD';
 import { PERSONA_DATA, EMOTION_DICTIONARY } from '../constants';
 import { useAppStore } from '../store';
+import VagalAmbientBackground from './VagalAmbientBackground';
+import InfoTooltip from './InfoTooltip';
 
 interface DashboardProps {
   onNavigate: (id: string) => void;
@@ -31,6 +33,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [activeAffirmationIndex, setActiveAffirmationIndex] = useState(0);
   const [integratingId, setIntegratingId] = useState<string | null>(null);
   const [showMantraPortal, setShowMantraPortal] = useState(false);
+  const [showPersonaWorkshop, setShowPersonaWorkshop] = useState(false);
+  const [identityTransmission, setIdentityTransmission] = useState<string | null>(null);
+  const [isTransmitting, setIsTransmitting] = useState(false);
 
   // Debrief States
   const [visionaryMilestones, setVisionaryMilestones] = useState<string[]>([]);
@@ -38,7 +43,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [celebrationAcknowledged, setCelebrationAcknowledged] = useState(false);
 
   const activePersonaId = store.activePersonaId || 'architect';
-  const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
+  const allPersonas = [...PERSONA_DATA, ...store.customPersonas];
+  const activePersona = allPersonas.find(p => p.id === activePersonaId) || allPersonas[0];
 
   const getDisplayColor = (type: 'text' | 'bg' | 'border' | 'button') => {
     let color = activePersona.color;
@@ -140,6 +146,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     // NEW: If coherence is high, increment the streak
     if (coherence >= 80) {
       store.handleIncrementStreak();
+      setShowBloom(true);
+      setTimeout(() => setShowBloom(false), 4000); // 4 second cinematic explosion
     }
 
     setIsCalculating(false);
@@ -159,6 +167,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     }, 800);
   };
 
+  const handleTransmitIdentity = async () => {
+    setIsTransmitting(true);
+    const trans = await getIdentityTransmission(store);
+    setIdentityTransmission(trans);
+    setIsTransmitting(false);
+  };
+
   const isGuardian = activePersonaId === 'guardian';
   const chartData = areas.map(area => ({ subject: area.title, score: area.alignmentScore, fullMark: 100 }));
   const SAGE_COLORS = isDarkMode 
@@ -169,12 +184,55 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     <div className={`transition-all duration-1000 relative ${showBloom ? 'animate-bloom-pulse' : ''} 
       ${isGuardian ? 'space-y-12 sm:space-y-16 lg:space-y-20 pb-40' : 'space-y-8 sm:space-y-12 lg:space-y-12'}`}>
 
+      <VagalAmbientBackground state={store.architectureLogs.length > 0 ? store.architectureLogs[store.architectureLogs.length - 1].emotionalState.vagalState : 'ventral'} />
+
+
       <VoiceConsultant state={store} onSpeakingStateChange={setIsVoiceSpeaking} onMarkIntroSeen={onMarkIntroSeen} />
 
       {showBloom && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-6 pointer-events-none animate-in fade-in duration-500">
-          <div className="bg-white/80 dark:bg-black/80 backdrop-blur-md px-12 py-8 rounded-[40px] border-2 border-accent-gold shadow-[0_0_100px_rgba(212,175,55,0.4)] text-center max-w-sm">
-            <p className="text-3xl font-header font-black text-accent-gold uppercase tracking-tighter">Identity Integrated</p>
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-6 pointer-events-none animate-in fade-in duration-500 overflow-hidden">
+          <style>{`
+            @keyframes particle-explosion {
+              0% { transform: translate(0, 0) rotate(0deg) scale(0); opacity: 1; }
+              10% { opacity: 1; transform: translate(calc(var(--tx) * 0.1), calc(var(--ty) * 0.1)) rotate(calc(var(--rot) * 0.1)) scale(1.5); }
+              100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0); opacity: 0; }
+            }
+          `}</style>
+          
+          {/* Particle System */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            {[...Array(60)].map((_, i) => {
+              const tx = (Math.random() - 0.5) * (window.innerWidth < 768 ? 400 : 800);
+              const ty = (Math.random() - 0.5) * (window.innerWidth < 768 ? 600 : 800);
+              const rot = Math.random() * 720;
+              const size = Math.random() * 12 + 4;
+              const colors = ['#EB5E55', '#D4AF37', '#94A3B8', '#1E293B', '#CBD5E1'];
+              const color = colors[Math.floor(Math.random() * colors.length)];
+              const isCircle = Math.random() > 0.5;
+              return (
+                <div 
+                  key={i}
+                  className="absolute opacity-0 shadow-lg"
+                  style={{
+                    backgroundColor: color,
+                    width: `${size}px`,
+                    height: `${size}px`,
+                    borderRadius: isCircle ? '50%' : '4px',
+                    animation: `particle-explosion ${Math.random() * 1.5 + 1.5}s cubic-bezier(0.1, 0.8, 0.3, 1) forwards`,
+                    animationDelay: `${Math.random() * 0.1}s`,
+                    '--tx': `${tx}px`,
+                    '--ty': `${ty}px`,
+                    '--rot': `${rot}deg`
+                  } as any}
+                />
+              );
+            })}
+          </div>
+
+          <div className="bg-white/90 dark:bg-stone-dark/95 backdrop-blur-xl px-8 sm:px-16 py-10 sm:py-12 rounded-[40px] sm:rounded-[64px] border border-accent-gold/40 shadow-[0_0_100px_rgba(212,175,55,0.3)] text-center relative z-10 animate-in zoom-in-50 duration-700">
+            <div className="absolute -inset-4 bg-accent-gold/20 blur-3xl rounded-full -z-10 animate-pulse"></div>
+            <p className="text-3xl sm:text-5xl lg:text-6xl font-header font-black text-transparent bg-clip-text bg-gradient-to-r from-accent-gold via-[#EB5E55] to-accent-gold uppercase tracking-tighter mb-4">Identity Integrated</p>
+            <p className="text-[10px] sm:text-[12px] font-black uppercase tracking-[0.4em] text-text-sage/60 dark:text-stone-light/60">Master Coherence Alignment Verified</p>
           </div>
         </div>
       )}
@@ -217,6 +275,21 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
       )}
 
+      <style>{`
+        @keyframes crystal-float {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          50% { transform: translateY(-10px) rotate(10deg); }
+        }
+        @keyframes crystal-pulse {
+          0%, 100% { opacity: 0.6; filter: blur(8px) contrast(1.1); }
+          50% { opacity: 1; filter: blur(12px) contrast(1.5); }
+        }
+        @keyframes heat-throb {
+          0%, 100% { box-shadow: 0 0 20px rgba(235, 94, 85, 0.4); border-color: rgba(235, 94, 85, 0.6); }
+          50% { box-shadow: 0 0 40px rgba(235, 94, 85, 0.8); border-color: rgba(235, 94, 85, 1); }
+        }
+      `}</style>
+
       <header className={`flex flex-col md:flex-row items-center md:items-start justify-between gap-12 transition-all duration-700 ${isGuardian ? 'lg:px-12' : ''}`}>
         <div className="text-center md:text-left space-y-8 flex-1 w-full">
           <div className="space-y-4">
@@ -225,7 +298,37 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
             </h2>
             <div className="flex items-center justify-center md:justify-start space-x-6">
               <div className="w-16 h-[1.5px]" style={{ backgroundColor: getDisplayColor('border') }}></div>
-              <p className="text-[11px] font-black uppercase tracking-[0.5em]" style={{ color: getDisplayColor('text') }}>{activePersona.name} Active</p>
+              <div className="flex items-center gap-4">
+                <p className="text-[11px] font-black uppercase tracking-[0.5em]" style={{ color: getDisplayColor('text') }}>{activePersona.name} Active</p>
+                
+                {/* COHERENCE CRYSTAL SYSTEM */}
+                {store.alignmentStreak > 0 && (
+                  <div className="flex items-center gap-3 bg-primary-sage/30 dark:bg-black/20 pl-4 pr-6 py-2 rounded-full border border-secondary-sage/30 group/crystal cursor-help relative overflow-hidden" title={`${store.alignmentStreak} Day Consistency Milestone`}>
+                    <div className="relative flex items-center justify-center w-8 h-8">
+                       {store.alignmentStreak >= 7 ? (
+                         <>
+                           <div className="absolute inset-0 bg-accent-gold/40 rounded-full blur-xl animate-pulse"></div>
+                           <div className="relative z-10 w-6 h-6 rotate-45 border-4 border-accent-gold bg-gradient-to-br from-white to-accent-gold shadow-lg animate-[crystal-float_4s_ease-in-out_infinite]"></div>
+                         </>
+                       ) : store.alignmentStreak >= 3 ? (
+                         <>
+                           <div className="absolute inset-0 bg-accent-coral/20 rounded-full blur-md"></div>
+                           <div className="relative z-10 w-5 h-5 rounded-lg bg-brand-coral border-2 border-white/20 animate-[heat-throb_2s_ease-in-out_infinite]"></div>
+                         </>
+                       ) : (
+                         <div className="w-4 h-4 rounded-sm rotate-12 bg-slate-400 border border-slate-500 shadow-sm opacity-60"></div>
+                       )}
+                    </div>
+                    <div className="flex flex-col">
+                       <span className="text-[8px] font-black text-text-sage/40 dark:text-stone-light/30 uppercase tracking-widest leading-none">Milestone</span>
+                       <span className={`text-[10px] font-black uppercase tracking-widest leading-normal ${store.alignmentStreak >= 7 ? 'text-accent-gold animate-pulse' : store.alignmentStreak >= 3 ? 'text-accent-coral' : 'text-slate-500'}`}>
+                         {store.alignmentStreak >= 7 ? 'Coherence Crystal' : store.alignmentStreak >= 3 ? 'Coral Ember' : 'Slate Stone'}
+                       </span>
+                    </div>
+                    <div className="absolute top-0 right-0 h-full w-1 bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -309,6 +412,52 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
       <div className={isGuardian ? 'lg:px-12' : ''}>
         <CoherenceDisplay score={latestCoherence} lastAffirmation={store.areas[CategoryId.IMMEDIATE]?.affirmations?.[0]} user={store.user} onNavigate={onNavigate} />
+      </div>
+
+      {/* IDENTITY TRANSMISSION HUB */}
+      <div className={isGuardian ? 'lg:px-12' : ''}>
+        <section className="bg-gradient-to-br from-stone-dark via-[#1E293B] to-stone-dark rounded-[48px] p-10 sm:p-16 border border-accent-gold/20 shadow-2xl relative overflow-hidden group">
+            <div className="absolute inset-0 blueprint-grid opacity-5 pointer-events-none"></div>
+            <div className="absolute top-0 right-0 p-12 opacity-5 scale-150 rotate-12 group-hover:rotate-45 transition-transform duration-1000">
+                <MinimalIcon icon="futureself" size={120} color="text-accent-gold" />
+            </div>
+
+            <div className="relative z-10 space-y-12">
+               <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div className="space-y-2">
+                     <div className="flex items-center gap-4">
+                        <h3 className="text-xs font-header font-black text-accent-gold/80 uppercase tracking-[0.8em]">Identity Transmission</h3>
+                        <InfoTooltip content="High-frequency AI-generated mantras designed to anchor your subconscious focus. Recalibrate daily to manifest your target identity." />
+                     </div>
+                     <p className="text-[10px] font-black text-stone-light/40 uppercase tracking-[0.4em]">High-Frequency Mindset Anchoring</p>
+                  </div>
+                  <button 
+                    onClick={handleTransmitIdentity}
+                    disabled={isTransmitting}
+                    className={`px-10 py-5 rounded-full border border-accent-gold/40 text-accent-gold text-[10px] font-black uppercase tracking-[0.3em] hover:bg-accent-gold hover:text-white transition-all active:scale-95 flex items-center gap-4 ${isTransmitting ? 'opacity-40 animate-pulse' : ''}`}
+                  >
+                    {isTransmitting ? 'RE-CENTERING...' : 'MANIFEST NEW IDENTITY'}
+                  </button>
+               </header>
+
+               <div className="min-h-[120px] flex items-center justify-center text-center px-4">
+                  {identityTransmission ? (
+                    <p className="text-2xl sm:text-4xl lg:text-5xl font-header font-black text-transparent bg-clip-text bg-gradient-to-r from-stone-light via-white to-accent-gold uppercase tracking-tighter leading-tight animate-in zoom-in-95 duration-1000">
+                      "{identityTransmission}"
+                    </p>
+                  ) : (
+                    <p className="text-lg sm:text-xl font-accent italic text-stone-light/20 uppercase tracking-[0.2em]">Ready for Transmission Protocol...</p>
+                  )}
+               </div>
+
+               <footer className="flex justify-center sm:justify-start">
+                  <div className="flex items-center gap-3 bg-white/5 py-3 px-6 rounded-full border border-white/10">
+                     <div className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
+                     <span className="text-[8px] font-black text-stone-light/40 uppercase tracking-widest">{activePersona.name} Perspective Active</span>
+                  </div>
+               </footer>
+            </div>
+        </section>
       </div>
 
       {/* SOMATIC HUD - Nervous System Intelligence */}

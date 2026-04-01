@@ -6,6 +6,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, BarC
 import MinimalIcon from './MinimalIcon';
 import { getDeepBlueprintScan } from '../services/geminiService';
 import { useState } from 'react';
+import InfoTooltip from './InfoTooltip';
 
 const LifeAudit: React.FC = () => {
     const store = useAppStore();
@@ -110,7 +111,10 @@ const LifeAudit: React.FC = () => {
                 {/* Momentum Radar */}
                 <div className="bg-white dark:bg-stone-dark p-12 sm:p-20 rounded-[80px] border border-secondary-sage/30 shadow-xl relative overflow-hidden group">
                     <div className="absolute inset-0 blueprint-grid opacity-[0.02] pointer-events-none"></div>
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.6em] text-text-sage/20 mb-16 underline decoration-accent-sage/30 underline-offset-8">Momentum Distribution</h3>
+                    <div className="flex items-center gap-4 mb-16">
+                        <h3 className="text-[11px] font-black uppercase tracking-[0.6em] text-text-sage/20 underline decoration-accent-sage/30 underline-offset-8">Momentum Distribution</h3>
+                        <InfoTooltip content="This radar graph visualizes your consistency across all active dimensions over the past 7 days. Ideally, your momentum should be symmetrical to avoid system imbalance." />
+                    </div>
                     <div className="h-[400px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <RadarChart cx="50%" cy="50%" outerRadius="80%" data={momentumData}>
@@ -132,7 +136,10 @@ const LifeAudit: React.FC = () => {
                 {/* Somatic Resource Hub */}
                 <div className="bg-white dark:bg-stone-dark p-12 sm:p-20 rounded-[80px] border border-secondary-sage/30 shadow-xl space-y-16">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-[11px] font-black uppercase tracking-[0.6em] text-text-sage/20 underline decoration-accent-sage/30 underline-offset-8">Somatic Resilience</h3>
+                        <div className="flex items-center gap-4">
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.6em] text-text-sage/20 underline decoration-accent-sage/30 underline-offset-8">Somatic Resilience</h3>
+                            <InfoTooltip content="Tracks how long your nervous system remained in a Safe/Ventral state. Frequent shifts into Mobilization or Shutdown drain your manifesting capacity." />
+                        </div>
                         <div className="p-3 bg-primary-sage dark:bg-white/5 rounded-2xl"><MinimalIcon icon="gratitude" size={24} color="text-accent-sage" /></div>
                     </div>
 
@@ -224,11 +231,17 @@ const LifeAudit: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
                                 <div className="space-y-12">
                                     <div className="space-y-4">
-                                        <p className="text-[9px] font-black text-accent-gold uppercase tracking-[0.4em]">01. Actual Trajectory</p>
+                                        <div className="flex items-center gap-3">
+                                            <p className="text-[9px] font-black text-accent-gold uppercase tracking-[0.4em]">01. Actual Trajectory</p>
+                                            <InfoTooltip content="Where your current habits and emotional presence are actually leading you, regardless of your stated goals." />
+                                        </div>
                                         <p className="text-2xl font-medium leading-relaxed italic opacity-80">"{scanResult.trajectory}"</p>
                                     </div>
                                     <div className="space-y-4">
-                                        <p className="text-[9px] font-black text-accent-coral uppercase tracking-[0.4em]">02. System Bottleneck</p>
+                                        <div className="flex items-center gap-3">
+                                            <p className="text-[9px] font-black text-accent-coral uppercase tracking-[0.4em]">02. System Bottleneck</p>
+                                            <InfoTooltip content="The primary friction point or limiting belief that is currently preventing a quantum leap in your architecture." />
+                                        </div>
                                         <p className="text-2xl font-medium leading-relaxed italic opacity-80">"{scanResult.bottleneck}"</p>
                                     </div>
                                 </div>

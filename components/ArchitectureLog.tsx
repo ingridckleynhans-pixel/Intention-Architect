@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { ArchitectureLog, AppState, IntentionArea, CategoryId, MetricGauge, PhysicalActivity } from '../types';
 import { EMOTION_DICTIONARY } from '../constants';
 import MinimalIcon from './MinimalIcon';
+import InfoTooltip from './InfoTooltip';
 
 interface ArchitectureLogProps {
   state: AppState;
@@ -41,7 +42,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
         areaTitle: a.title,
         areaIcon: a.icon
       }))
-    );
+    ).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   }, [state.areas]);
 
   const [completedIds, setCompletedIds] = useState<string[]>(() =>
@@ -54,6 +55,7 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
 
   const [fieroMessage, setFieroMessage] = useState<string | null>(null);
   const [gratitudeSeed, setGratitudeSeed] = useState('');
+  const [isRegulating, setIsRegulating] = useState(false);
 
   const [formData, setFormData] = useState({
     date: today,
@@ -82,6 +84,31 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
       }));
     } else {
       setFormData(prev => ({ ...prev, [name]: isNaN(parseFloat(value)) ? value : parseFloat(value) }));
+    }
+  };
+
+  const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
+
+  const handleDragStart = (id: string) => {
+    setDraggedItemId(id);
+  };
+
+  const handleDragOver = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    if (draggedItemId === targetId) return;
+    
+    const itemsIds = dailyIntentions.map(i => i.id);
+    const draggedIdx = itemsIds.indexOf(draggedItemId!);
+    const targetIdx = itemsIds.indexOf(targetId);
+    
+    if (draggedIdx === -1 || targetIdx === -1) return;
+    
+    const nextIds = [...itemsIds];
+    nextIds.splice(draggedIdx, 1);
+    nextIds.splice(targetIdx, 0, draggedItemId!);
+    
+    if (typeof (state as any).handleReorderIntentions === 'function') {
+        (state as any).handleReorderIntentions(nextIds);
     }
   };
 
@@ -147,26 +174,43 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
           <section className="space-y-8">
             <div className="flex items-center space-x-4 ml-2">
               <div className="w-1.5 h-10 bg-brand-slate rounded-full"></div>
-              <div>
+              <div className="flex items-center gap-4">
                 <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Protocol Adherence</h3>
+                <InfoTooltip content="Check off the daily protocols you've executed. Consistent adherence to these anchors is what fundamentally builds your identity architecture." />
               </div>
             </div>
             <div className="space-y-4">
               {dailyIntentions.map(item => (
-                <button
-                  key={item.id} type="button" onClick={() => toggleIntention(item.id)}
-                  className={`w-full flex items-center justify-between p-6 rounded-[32px] border transition-all ${completedIds.includes(item.id) ? 'bg-brand-slate/10 dark:bg-brand-slate/20 border-brand-slate/40 shadow-inner' : 'bg-primary-sage dark:bg-white/5 border-secondary-sage/30 hover:border-accent-sage'}`}
+                <div
+                  key={item.id}
+                  draggable
+                  onDragStart={() => handleDragStart(item.id)}
+                  onDragOver={(e) => handleDragOver(e, item.id)}
+                  onDragEnd={() => setDraggedItemId(null)}
+                  className={`w-full group/item relative cursor-grab active:cursor-grabbing transition-all duration-300 ${draggedItemId === item.id ? 'opacity-20 scale-95 blur-sm' : ''}`}
                 >
-                  <div className="flex items-center space-x-5">
-                    <div className={`p-3 rounded-2xl ${completedIds.includes(item.id) ? 'bg-brand-slate text-white' : 'bg-white dark:bg-stone-dark text-accent-sage'}`}>
-                      <MinimalIcon icon={item.areaIcon} size={18} color="inherit" />
-                    </div>
-                    <span className={`text-[11px] font-black uppercase tracking-tight text-left ${completedIds.includes(item.id) ? 'text-text-sage dark:text-stone-light' : 'text-text-sage/50 dark:text-stone-light/40'}`}>{item.result}</span>
-                  </div>
-                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${completedIds.includes(item.id) ? 'bg-brand-slate border-brand-slate shadow-md' : 'border-secondary-sage/40'}`}>
-                    {completedIds.includes(item.id) && <MinimalIcon icon="check" size={12} color="text-white" />}
-                  </div>
-                </button>
+                    <button
+                      type="button" onClick={() => toggleIntention(item.id)}
+                      className={`w-full flex items-center justify-between p-6 rounded-[32px] border transition-all ${completedIds.includes(item.id) ? 'bg-brand-slate/10 dark:bg-brand-slate/20 border-brand-slate/40 shadow-inner' : 'bg-primary-sage dark:bg-white/5 border-secondary-sage/30 hover:border-accent-sage'} active:scale-95`}
+                    >
+                      <div className="flex items-center space-x-5 pointer-events-none">
+                        <div className="flex items-center gap-2 opacity-20 group-hover/item:opacity-60 transition-opacity">
+                           <div className="flex flex-col gap-0.5">
+                              <div className="w-4 h-[1.5px] bg-text-sage"></div>
+                              <div className="w-4 h-[1.5px] bg-text-sage"></div>
+                              <div className="w-4 h-[1.5px] bg-text-sage"></div>
+                           </div>
+                        </div>
+                        <div className={`p-3 rounded-2xl ${completedIds.includes(item.id) ? 'bg-brand-slate text-white' : 'bg-white dark:bg-stone-dark text-accent-sage'}`}>
+                          <MinimalIcon icon={item.areaIcon} size={18} color="inherit" />
+                        </div>
+                        <span className={`text-[11px] font-black uppercase tracking-tight text-left ${completedIds.includes(item.id) ? 'text-text-sage dark:text-stone-light' : 'text-text-sage/50 dark:text-stone-light/40'}`}>{item.result}</span>
+                      </div>
+                      <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 pointer-events-none ${completedIds.includes(item.id) ? 'bg-brand-slate border-brand-slate shadow-md' : 'border-secondary-sage/40'}`}>
+                        {completedIds.includes(item.id) && <MinimalIcon icon="check" size={12} color="text-white" />}
+                      </div>
+                    </button>
+                </div>
               ))}
             </div>
           </section>
@@ -174,8 +218,9 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
           <section className="space-y-8">
             <div className="flex items-center space-x-4 ml-2">
               <div className="w-1.5 h-10 bg-accent-sage rounded-full"></div>
-              <div>
+              <div className="flex items-center gap-4">
                 <h3 className="text-xs font-header font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Biological Baseline</h3>
+                <InfoTooltip content="Calibrate your physiological state. Tracking wake times and emotional intensity reveals hidden patterns in your energetic capacity." />
               </div>
             </div>
 
@@ -210,9 +255,81 @@ const ArchitectureLogForm: React.FC<ArchitectureLogProps> = ({ state, onSave, is
                 <input type="range" name="emotionalState.intensity" min="1" max="10" value={formData.emotionalState.intensity} onChange={handleChange} className="w-full h-1.5 bg-secondary-sage/40 rounded-full appearance-none cursor-pointer accent-accent-sage" />
               </div>
 
-              <div className="bg-primary-sage dark:bg-white/5 p-8 rounded-[40px] border border-secondary-sage/30 space-y-6">
-                <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40 ml-2">Internal Alignment (Nervous System)</label>
-                <div className="grid grid-cols-3 gap-3">
+              <div className="bg-primary-sage dark:bg-white/5 p-8 rounded-[40px] border border-secondary-sage/30 space-y-6 relative overflow-hidden">
+                <style>{`
+                  @keyframes breath-ventral {
+                    0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(30, 41, 59, 0.2); }
+                    50% { transform: scale(1.15); box-shadow: 0 0 40px rgba(30, 41, 59, 0.4); }
+                  }
+                  @keyframes breath-sympathetic {
+                    0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(235, 94, 85, 0.3); }
+                    50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(235, 94, 85, 0.6); }
+                  }
+                  @keyframes breath-dorsal {
+                    0%, 100% { transform: scale(0.9); opacity: 0.5; box-shadow: 0 0 5px rgba(18, 22, 51, 0.1); }
+                    50% { transform: scale(0.92); opacity: 0.3; box-shadow: 0 0 10px rgba(18, 22, 51, 0.2); }
+                  }
+                  @keyframes breath-regulate {
+                    0% { transform: scale(1); box-shadow: 0 0 20px rgba(30, 41, 59, 0.2); }
+                    21% { transform: scale(1.6); box-shadow: 0 0 80px rgba(30, 41, 59, 0.5); } 
+                    58% { transform: scale(1.6); box-shadow: 0 0 80px rgba(30, 41, 59, 0.5); } 
+                    100% { transform: scale(1); box-shadow: 0 0 20px rgba(30, 41, 59, 0.2); }
+                  }
+                  @keyframes text-regulate {
+                    0%, 20% { content: "INHALE"; }
+                    21%, 57% { content: "HOLD"; }
+                    58%, 100% { content: "EXHALE"; }
+                  }
+                  .regulate-text::before {
+                    content: "INHALE";
+                    animation: text-regulate 19s infinite;
+                  }
+                `}</style>
+                
+                <div className="flex justify-between items-center ml-2 relative z-10">
+                  <div className="flex items-center gap-4">
+                    <label className="text-[9px] font-black uppercase tracking-widest text-text-sage/40">Somatic State (Polyvagal)</label>
+                    <InfoTooltip content="Ventral: Safe/Flow state. Sympathetic: Mobilized/Stressed. Dorsal: Shutdown/Numb. Identify your primary state to understand your resilience." />
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <InfoTooltip content="Initiates a 4-7-8 breathing sequence to physically shift your nervous system back into a Ventral (Safe) state." />
+                    <button type="button" onClick={() => setIsRegulating(!isRegulating)} className={`px-4 py-2 text-[8px] font-black uppercase tracking-widest rounded-full shadow-md hover:scale-105 transition-all ${isRegulating ? 'bg-[#EB5E55] text-white' : 'bg-brand-slate text-white'}`}>
+                        {isRegulating ? 'Stop Regulation' : 'Regulate Me'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center justify-center py-8 relative z-0">
+                  <div className="relative flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32">
+                    <div 
+                      className={`absolute inset-0 rounded-full transition-colors duration-1000 ${
+                        isRegulating ? 'bg-brand-slate' : 
+                        formData.emotionalState.vagalState === 'ventral' ? 'bg-brand-slate dark:bg-slate-700' : 
+                        formData.emotionalState.vagalState === 'sympathetic' ? 'bg-[#EB5E55]' : 
+                        'bg-brand-midnight dark:bg-slate-800'
+                      }`}
+                      style={{
+                        animation: isRegulating ? 'breath-regulate 19s linear infinite' :
+                                   formData.emotionalState.vagalState === 'ventral' ? 'breath-ventral 8s ease-in-out infinite' :
+                                   formData.emotionalState.vagalState === 'sympathetic' ? 'breath-sympathetic 1.5s ease-in-out infinite' :
+                                   'breath-dorsal 12s ease-in-out infinite'
+                      }}
+                    />
+                    <span className="relative z-10 text-[9px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-white opacity-90 drop-shadow-md">
+                      {isRegulating ? <span className="regulate-text"></span> : 
+                        formData.emotionalState.vagalState === 'ventral' ? 'Flow' :
+                        formData.emotionalState.vagalState === 'sympathetic' ? 'Alert' : 'Freeze'}
+                    </span>
+                  </div>
+                  {isRegulating && (
+                    <div className="mt-8 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+                      <p className="text-[11px] font-black text-brand-slate dark:text-stone-light uppercase tracking-widest">4-7-8 Protocol</p>
+                      <p className="text-[9px] font-bold text-text-sage/50 dark:text-stone-light/40 uppercase tracking-widest mt-2 bg-primary-sage dark:bg-black/20 px-4 py-2 rounded-full border border-secondary-sage/20 shadow-sm">Inhale 4s &nbsp;•&nbsp; Hold 7s &nbsp;•&nbsp; Exhale 8s</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 relative z-10">
                   <button type="button" onClick={() => setFormData(p => ({ ...p, emotionalState: { ...p.emotionalState, vagalState: 'ventral' } }))}
                     className={`flex flex-col items-center gap-3 p-6 rounded-3xl border transition-all ${formData.emotionalState.vagalState === 'ventral' ? 'bg-brand-slate border-brand-slate text-white shadow-lg scale-105' : 'bg-white dark:bg-stone-dark border-secondary-sage/20 text-text-sage/30 hover:border-brand-slate/50'}`}>
                     <MinimalIcon icon="friendship" size={24} color="inherit" />

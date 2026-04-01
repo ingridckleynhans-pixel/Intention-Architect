@@ -22,7 +22,8 @@ const VoiceConsultant: React.FC<VoiceConsultantProps> = ({ state, onSpeakingStat
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const activePersonaId = state.activePersonaId || 'architect';
-  const activePersona = PERSONA_DATA.find(p => p.id === activePersonaId) || PERSONA_DATA[0];
+  const allPersonas = [...PERSONA_DATA, ...state.customPersonas];
+  const activePersona = allPersonas.find(p => p.id === activePersonaId) || allPersonas[0];
 
   useEffect(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;

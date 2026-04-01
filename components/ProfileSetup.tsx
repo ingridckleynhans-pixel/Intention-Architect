@@ -20,6 +20,7 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
 
     // UI States
     const [isCalibrating, setIsCalibrating] = useState(false);
+    const [isRegulating, setIsRegulating] = useState(false);
     const [scanPulse, setScanPulse] = useState(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -173,31 +174,107 @@ const ProfileSetup: React.FC<ProfileSetupProps> = ({ onComplete }) => {
                 );
             case 2: // Somatic Baseline
                 return (
-                    <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                    <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500 relative overflow-hidden">
+                        <style>{`
+                          @keyframes breath-ventral {
+                            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(30, 41, 59, 0.2); }
+                            50% { transform: scale(1.15); box-shadow: 0 0 40px rgba(30, 41, 59, 0.4); }
+                          }
+                          @keyframes breath-sympathetic {
+                            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(235, 94, 85, 0.3); }
+                            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(235, 94, 85, 0.6); }
+                          }
+                          @keyframes breath-dorsal {
+                            0%, 100% { transform: scale(0.9); opacity: 0.5; box-shadow: 0 0 5px rgba(18, 22, 51, 0.1); }
+                            50% { transform: scale(0.92); opacity: 0.3; box-shadow: 0 0 10px rgba(18, 22, 51, 0.2); }
+                          }
+                          @keyframes breath-regulate {
+                            0% { transform: scale(1); box-shadow: 0 0 20px rgba(30, 41, 59, 0.2); }
+                            21% { transform: scale(1.6); box-shadow: 0 0 80px rgba(30, 41, 59, 0.6); } 
+                            58% { transform: scale(1.6); box-shadow: 0 0 80px rgba(30, 41, 59, 0.6); } 
+                            100% { transform: scale(1); box-shadow: 0 0 20px rgba(30, 41, 59, 0.2); }
+                          }
+                          @keyframes text-regulate {
+                            0%, 20% { content: "INHALE"; }
+                            21%, 57% { content: "HOLD"; }
+                            58%, 100% { content: "EXHALE"; }
+                          }
+                          .regulate-text-onboard::before {
+                            content: "INHALE";
+                            animation: text-regulate 19s infinite;
+                          }
+                        `}</style>
                         <div className="space-y-8">
-                             <div className="relative">
+                             <div className="relative z-10">
                                 <label className="absolute -top-3 left-6 px-2 bg-white text-[8px] font-black uppercase tracking-[0.3em] text-brand-nexus/60 z-10">Identity Inception Date</label>
                                 <input 
                                     type="date" 
                                     value={dob} 
                                     onChange={(e) => setDob(e.target.value)} 
-                                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-[24px] px-8 py-5 text-sm font-black uppercase tracking-widest focus:border-brand-nexus focus:bg-white outline-none transition-all" 
+                                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-[24px] px-8 py-5 text-sm font-black uppercase tracking-widest focus:border-brand-nexus focus:bg-white outline-none transition-all cursor-pointer" 
                                 />
                             </div>
 
-                            <div className="space-y-4">
-                                <p className="text-[10px] font-black text-brand-nexus/60 uppercase tracking-[0.4em] text-center mb-6">Current Vagal Baseline</p>
-                                <div className="grid grid-cols-3 gap-3">
-                                    {['dorsal', 'sympathetic', 'ventral'].map((s) => (
-                                        <button 
-                                            key={s}
-                                            onClick={() => setVagalInitial(s as VagalState)}
-                                            className={`p-6 rounded-[32px] flex flex-col items-center gap-3 border-2 transition-all ${vagalInitial === s ? 'bg-brand-nexus border-brand-nexus text-white shadow-lg scale-105' : 'bg-slate-50 border-slate-100 text-slate-400 hover:border-brand-nexus/30'}`}
-                                        >
-                                            <MinimalIcon icon={s === 'ventral' ? 'bolt' : s === 'sympathetic' ? 'bolt' : 'bolt'} size={18} color="inherit" />
-                                            <span className="text-[7px] font-black uppercase tracking-widest">{s}</span>
-                                        </button>
-                                    ))}
+                            <div className="space-y-6 bg-slate-50 p-6 md:p-8 rounded-[40px] border border-slate-100 relative">
+                                <div className="flex justify-between items-center z-10 relative px-2">
+                                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Current Vagal Baseline</label>
+                                  <button type="button" onClick={() => setIsRegulating(!isRegulating)} className={`px-4 py-2 text-[8px] font-black uppercase tracking-widest rounded-full shadow-sm hover:scale-105 transition-all outline-none ${isRegulating ? 'bg-[#EB5E55] text-white' : 'bg-[#1E293B] text-white'}`}>
+                                    {isRegulating ? 'Stop Regulation' : 'Regulate Me'}
+                                  </button>
+                                </div>
+
+                                <div className="flex flex-col items-center justify-center py-6 relative z-0">
+                                  <div className="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28">
+                                    <div 
+                                      className={`absolute inset-0 rounded-full transition-colors duration-1000 ${
+                                        isRegulating ? 'bg-[#1E293B]' : 
+                                        vagalInitial === 'ventral' ? 'bg-[#1E293B]' : 
+                                        vagalInitial === 'sympathetic' ? 'bg-[#EB5E55]' : 
+                                        'bg-[#121633]'
+                                      }`}
+                                      style={{
+                                        animation: isRegulating ? 'breath-regulate 19s linear infinite' :
+                                                   vagalInitial === 'ventral' ? 'breath-ventral 8s ease-in-out infinite' :
+                                                   vagalInitial === 'sympathetic' ? 'breath-sympathetic 1.5s ease-in-out infinite' :
+                                                   'breath-dorsal 12s ease-in-out infinite'
+                                      }}
+                                    />
+                                    <span className="relative z-10 text-[9px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-white opacity-90 drop-shadow-md">
+                                      {isRegulating ? <span className="regulate-text-onboard"></span> : 
+                                        vagalInitial === 'ventral' ? 'Flow' :
+                                        vagalInitial === 'sympathetic' ? 'Alert' : 'Freeze'}
+                                    </span>
+                                  </div>
+                                  {isRegulating && (
+                                    <div className="mt-8 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                      <p className="text-[11px] font-black text-slate-800 uppercase tracking-widest mb-2">4-7-8 Protocol</p>
+                                      <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest bg-white px-4 py-2 rounded-full border border-slate-200">Inhale 4s &nbsp;•&nbsp; Hold 7s &nbsp;•&nbsp; Exhale 8s</p>
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-3 relative z-10">
+                                    {['dorsal', 'sympathetic', 'ventral'].map((s) => {
+                                        let bkg = 'bg-white';
+                                        let brd = 'border-slate-100';
+                                        let txt = 'text-slate-400';
+                                        if (vagalInitial === s) {
+                                           if (s === 'ventral') { bkg = 'bg-[#1E293B]'; brd = 'border-[#1E293B]'; txt = 'text-white'; }
+                                           if (s === 'sympathetic') { bkg = 'bg-[#EB5E55]'; brd = 'border-[#EB5E55]'; txt = 'text-white'; }
+                                           if (s === 'dorsal') { bkg = 'bg-[#121633]'; brd = 'border-[#121633]'; txt = 'text-white'; }
+                                        }
+
+                                        return (
+                                          <button 
+                                              key={s}
+                                              onClick={() => setVagalInitial(s as VagalState)}
+                                              className={`py-4 rounded-[24px] flex flex-col items-center gap-2 border-2 transition-all ${bkg} ${brd} ${txt} ${vagalInitial !== s ? 'hover:border-slate-300' : 'shadow-lg scale-105'}`}
+                                          >
+                                              <MinimalIcon icon={s === 'ventral' ? 'bolt' : s === 'sympathetic' ? 'bolt' : 'bolt'} size={14} color="inherit" />
+                                              <span className="text-[7.5px] font-black uppercase tracking-[0.2em]">{s}</span>
+                                          </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>

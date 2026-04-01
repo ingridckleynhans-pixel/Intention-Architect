@@ -4,6 +4,7 @@ import { IntentionArea, IntentionItem, CategoryId, Milestone, MilestoneStatus, I
 import { EMOTION_DICTIONARY } from '../constants';
 import { generateAffirmationsForItem } from '../services/geminiService';
 import MinimalIcon from './MinimalIcon';
+import InfoTooltip from './InfoTooltip';
 import { useAppStore } from '../store';
 
 interface IntentionFormProps {
@@ -242,7 +243,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <div className="flex items-center space-x-3 sm:space-x-4">
               <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-secondary-sage dark:bg-stone-light/40 rounded-full"></div>
               <label className="text-[10px] sm:text-[12px] font-black text-text-sage/40 dark:text-stone-light/40 uppercase tracking-[0.3em] sm:tracking-[0.4em]">Subjective Calibration</label>
-              <MinimalIcon icon="info" size={12} className="sm:scale-110" color="text-text-sage/20" />
+              <InfoTooltip content="Rate your current alignment with this dimension's vision. Frequent calibration helps detect system drift before it affects momentum." />
             </div>
             <div className="bg-text-sage dark:bg-stone-light px-4 py-2 rounded-2xl shadow-lg">
               <span className="text-xs sm:text-sm font-black text-white dark:text-text-sage font-mono">{area.alignmentScore}%</span>
@@ -422,8 +423,11 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
       {/* BLUEPRINT FORM */}
       <section ref={formRef} className="space-y-12 sm:space-y-16 pt-16 sm:pt-24 border-t-2 border-secondary-sage/10">
         <div className="flex flex-col items-center justify-center space-y-6">
-          <p className="text-[10px] sm:text-[12px] font-black text-text-sage/30 uppercase tracking-[0.4em] sm:tracking-[0.6em]">Future Self Horizon</p>
-          <div className="flex items-center bg-white dark:bg-stone-dark border border-secondary-sage/40 rounded-full p-1.5 sm:p-2.5 shadow-2xl gap-1 sm:gap-2">
+            <div className="flex items-center gap-4">
+              <p className="text-[10px] sm:text-[12px] font-black text-text-sage/30 uppercase tracking-[0.4em] sm:tracking-[0.6em]">Future Self Horizon</p>
+              <InfoTooltip content="Temporal distance of this intention. Proximity = 0-2y. Emerging = 2-5y. Ultimate = 5y+ permanent identity shift." />
+            </div>
+            <div className="flex items-center bg-white dark:bg-stone-dark border border-secondary-sage/40 rounded-full p-1.5 sm:p-2.5 shadow-2xl gap-1 sm:gap-2">
             {(['proximity', 'emerging', 'ultimate'] as TimeHorizon[]).map((horizon) => (
               <button
                 key={horizon}
@@ -502,6 +506,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="spiritual" size={20} className="sm:scale-125" />
               <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">The Vision</h4>
+              <InfoTooltip content="Describe the specific outcome as if it has already occurred. Use present tense to collapse the timeline." />
             </div>
             <textarea
               name="result" value={formItem.result} onChange={handleInputChange}
@@ -514,6 +519,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="bolt" size={20} className="sm:scale-125" />
               <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Action Protocol</h4>
+              <InfoTooltip content="The single high-leverage action that will force the vision into reality. Focus on consistency over intensity." />
             </div>
             <textarea
               name="action" value={formItem.action} onChange={handleInputChange}

@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { useAppStore } from '../store';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, LineChart, Line, CartesianGrid } from 'recharts';
 import MinimalIcon from './MinimalIcon';
+import InfoTooltip from './InfoTooltip';
 
 const TemporalAnalytics: React.FC = () => {
     const store = useAppStore();
@@ -72,7 +73,10 @@ const TemporalAnalytics: React.FC = () => {
                 <div className="bg-white dark:bg-stone-dark p-6 sm:p-10 rounded-[32px] border border-secondary-sage/10 shadow-sm space-y-8">
                     <header className="flex justify-between items-center">
                         <div className="space-y-1">
-                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">Nervous System Rhythm</h4>
+                            <div className="flex items-center gap-4">
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">Nervous System Rhythm</h4>
+                                <InfoTooltip content="Historical view of your primary somatic state. Frequent Ventral (Safe) states are the foundation of quantum jumps in productivity." />
+                            </div>
                             <p className="text-lg font-black text-text-sage dark:text-stone-light uppercase tracking-widest">7-Day Vagal Balance</p>
                         </div>
                         <div className="p-4 bg-primary-sage dark:bg-white/5 rounded-2xl">
@@ -115,7 +119,10 @@ const TemporalAnalytics: React.FC = () => {
                 <div className="bg-white dark:bg-stone-dark p-6 sm:p-10 rounded-[32px] border border-secondary-sage/10 shadow-sm space-y-8">
                     <header className="flex justify-between items-center">
                         <div className="space-y-1">
-                            <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">Alignment Stability</h4>
+                            <div className="flex items-center gap-4">
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-text-sage/30">Alignment Stability</h4>
+                                <InfoTooltip content="Measures the rate of change in your coherence. High velocity with low volatility indicates a stable, integrated lifestyle transition." />
+                            </div>
                             <p className="text-lg font-black text-text-sage dark:text-stone-light uppercase tracking-widest">Coherence Velocity</p>
                         </div>
                         <div className="p-4 bg-primary-sage dark:bg-white/5 rounded-2xl">
@@ -147,7 +154,10 @@ const TemporalAnalytics: React.FC = () => {
                 {/* Dimensional Pulse */}
                 <div className="lg:col-span-2 bg-white dark:bg-stone-dark p-8 sm:p-12 rounded-[32px] border border-secondary-sage/10 shadow-sm space-y-8">
                     <header className="text-center space-y-4">
-                        <h4 className="text-[10px] font-black uppercase tracking-[0.6em] text-text-sage/30">Action Volume Overview</h4>
+                        <div className="flex items-center justify-center gap-4">
+                            <h4 className="text-[10px] font-black uppercase tracking-[0.6em] text-text-sage/30">Action Volume Overview</h4>
+                            <InfoTooltip content="Cumulative proof across all architectural dimensions. Visualizes where your physical activity is most concentrated over time." />
+                        </div>
                         <p className="text-2xl font-black text-text-sage dark:text-stone-light uppercase tracking-[0.2em]">Dimensional Pulse</p>
                     </header>
 

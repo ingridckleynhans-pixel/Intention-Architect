@@ -176,14 +176,10 @@ export const getVoiceConsultation = async (state: AppState, userMessage: string)
   const visionsText = Object.entries(state.futureSelfVision.areaVisions).map(([id, h]) => `${state.areas[id]?.title || id}: Ultimate: ${h.ultimate}`).join('\n');
   const vaultText = state.vaultNotes?.map(n => `[${n.category}] ${n.title}: ${n.content}`).join('\n') || "No notes.";
 
-  let pInstr = "";
-  if (activePersonaId === 'architect') {
-    pInstr = `Persona: MASTER ARCHITECT. Style: Methodical. Focus: Structural integrity of daily habits and career trajectory. Ensure foundation supports professional expansion.`;
-  } else if (activePersonaId === 'visionary') {
-    pInstr = `Persona: EVOLVED VISIONARY. Style: Expansive. Focus: Portals to Ultimate Horizon. Frame professional streams as unified for Legacy Foundation.`;
-  } else if (activePersonaId === 'guardian') {
-    pInstr = `Persona: PRESENCE GUARDIAN. Style: Minimalist. Focus: Energy leakage. Monitor friction and subtract non-essential noise.`;
-  }
+  const allPersonas = [...PERSONA_DATA, ...state.customPersonas];
+  const activePersona = allPersonas.find(p => p.id === activePersonaId) || allPersonas[0];
+
+  const pInstr = `Persona: ${activePersona.name.toUpperCase()}. Tagline: ${activePersona.tagline}. Description: ${activePersona.description}. Focus on anchoring the user's focus in this specific perspective.`;
 
   const systemInstruction = `
     ${pInstr}
@@ -263,5 +259,25 @@ export const getDeepBlueprintScan = async (state: AppState) => {
       alignment: 50,
       summary: "System recalibrating."
     };
+  }
+};
+
+export const getIdentityTransmission = async (state: AppState) => {
+  const activePersonaId = state.activePersonaId || 'architect';
+  const intentions = (Object.values(state.areas) as IntentionArea[])
+    .flatMap(a => a.items.filter(i => i.goalDate === 'Daily').map(i => i.result))
+    .slice(0, 5)
+    .join(', ');
+  const prompt = `User Intentions: ${intentions}. Active Persona: ${activePersonaId}. Create a single, high-frequency "Identity Transmission" (mantra). Style: Esoteric, Command-based, Future-Self focused. Limit: One sentence. Maximum 15 words.`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-1.5-flash',
+      contents: prompt,
+      config: { systemInstruction: "You are the Voice of the Ultimate Horizon. Use cold, elegant, and resonant commands. No hashtags. No quotes." }
+    });
+    return response.text || "I am the architect of my own reality.";
+  } catch (error) {
+    return "The path is clear. Proceed with absolute intent.";
   }
 };
