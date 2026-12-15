@@ -46,6 +46,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   const strategicNavItems = [
     { id: 'today', label: 'Today', icon: 'star', tip: 'Morning & Evening Ritual' },
+    { id: 'plan', label: 'Plan', icon: 'target', tip: 'Goals, Week & Review' },
     { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', tip: 'Performance Overview' },
     { id: 'life-audit', label: 'Life Audit', icon: 'rocket', tip: 'System Diagnosis' },
     { id: 'evidence-vault', label: 'Evidence Vault', icon: 'suit', tip: 'Identity Architecture' },
@@ -255,8 +256,8 @@ const Layout: React.FC<LayoutProps> = ({
         <nav className="lg:hidden fixed bottom-6 left-6 right-6 h-20 bg-white/80 dark:bg-stone-dark/80 backdrop-blur-2xl rounded-[32px] border border-secondary-sage/20 dark:border-white/10 shadow-2xl flex items-center justify-around px-4 z-[40]">
            {[
              { id: 'today', icon: 'star', label: 'Today' },
+             { id: 'plan', icon: 'target', label: 'Plan' },
              { id: 'dashboard', icon: 'dashboard', label: 'Home' },
-             { id: 'life-audit', icon: 'rocket', label: 'Audit' },
              { id: 'evidence-vault', icon: 'suit', label: 'Vault' },
              { id: 'profile', icon: 'bolt', label: 'Identity' }
            ].map((item) => {

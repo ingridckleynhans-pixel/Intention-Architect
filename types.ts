@@ -204,6 +204,47 @@ export interface AppState {
   isVoiceCalibrated: boolean;
   customPersonas: Persona[];
   dailyCheckIns: Record<string, DailyCheckIn>;
+  goals: Goal[];
+  weeklyPlans: Record<string, WeeklyPlan>;
+}
+
+export interface GoalMilestone {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+// A 90-day goal inside one life area, stepping toward that area's future-self vision.
+export interface Goal {
+  id: string;
+  areaId: string;
+  title: string;
+  why: string;
+  quarter: string;         // e.g. "2027-Q1"
+  milestones: GoalMilestone[];
+  status: 'active' | 'done' | 'dropped';
+  createdAt: string;
+}
+
+export interface WeeklyPriority {
+  id: string;
+  text: string;
+  goalId?: string;
+  done: boolean;
+}
+
+export interface WeeklyReview {
+  wentWell: string;
+  learned: string;
+  adjust: string;
+  completedAt: string;
+}
+
+export interface WeeklyPlan {
+  weekStart: string;       // local YYYY-MM-DD of the Monday
+  priorities: WeeklyPriority[];
+  plannedAt?: string;
+  review?: WeeklyReview;
 }
 
 export interface MorningCheckIn {
@@ -227,6 +268,7 @@ export interface DailyCheckIn {
   date: string;            // local YYYY-MM-DD
   morning?: MorningCheckIn;
   evening?: EveningCheckIn;
+  priorityTicks?: string[]; // weekly priority ids worked on this day
 }
 
 export interface IntentionArea {

@@ -5,17 +5,10 @@ import { getThoughtReframe } from '../services/geminiService';
 import { AI_OFFLINE_MESSAGE, AI_ENABLED } from '../services/aiClient';
 import { daysSinceLastBackup } from '../services/backup';
 import MinimalIcon from './MinimalIcon';
+import { localDate, addDays, weekStartOf, parseLocal } from '../services/dates';
 
 // ---------- helpers ----------
 
-export const localDate = (d: Date = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-const addDays = (d: Date, n: number) => {
-  const c = new Date(d);
-  c.setDate(c.getDate() + n);
-  return c;
-};
 
 // Classic cognitive-reframing questions. They work with no AI and nothing leaves the device.
 const GUIDED_QUESTIONS = [
@@ -96,12 +89,20 @@ interface TodayScreenProps {
 
 const TodayScreen: React.FC<TodayScreenProps> = ({ onNavigate }) => {
   const store = useAppStore();
-  const { user, areas, futureSelfVision, dailyCheckIns = {}, saveMorningCheckIn, saveEveningCheckIn, toggleItemCompletion } = store;
+  const { user, areas, futureSelfVision, dailyCheckIns = {}, saveMorningCheckIn, saveEveningCheckIn, toggleItemCompletion, weeklyPlans = {}, goals = [], togglePriorityTick } = store;
 
   const today = localDate();
   const todayCheckIn = dailyCheckIns[today];
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  // This week's priorities (from the Plan screen).
+  const thisWeek = weekStartOf();
+  const weekPlan = weeklyPlans[thisWeek];
+  const priorities = weekPlan?.priorities || [];
+  const todayTicks = todayCheckIn?.priorityTicks || [];
+  const isSunday = new Date().getDay() === 0;
+  const needsReview = isSunday && !weekPlan?.review;
 
   // All intentions, daily ones first.
   const focusOptions: FocusOption[] = useMemo(() => {
@@ -271,6 +272,44 @@ const TodayScreen: React.FC<TodayScreenProps> = ({ onNavigate }) => {
           </div>
         )}
       </Card>
+
+      {/* Weekly plan nudges and priorities */}
+      {(priorities.length === 0 || needsReview) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-stone-dark border border-secondary-sage/30 dark:border-white/10 text-sm text-text-sage dark:text-stone-light">
+          <span>{needsReview ? "It's Sunday. Take 10 minutes to review your week and plan the next one." : "You haven't chosen this week's priorities yet."}</span>
+          <button type="button" onClick={() => onNavigate('plan')} className="text-xs font-black uppercase tracking-widest text-accent-coral">
+            {needsReview ? 'Review my week' : 'Plan my week'}
+          </button>
+        </div>
+      )}
+
+      {priorities.length > 0 && (
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-header font-black text-text-sage dark:text-stone-light">This week's priorities</h3>
+            <button type="button" onClick={() => onNavigate('plan')} className="text-xs font-black uppercase tracking-widest text-accent-sage">Plan</button>
+          </div>
+          <p className="text-xs text-text-sage/50 dark:text-stone-light/50 mb-4">Tick the ones you moved forward today.</p>
+          <div className="space-y-2">
+            {priorities.map(p => {
+              const g = goals.find(x => x.id === p.goalId);
+              const on = todayTicks.includes(p.id);
+              return (
+                <button key={p.id} type="button" onClick={() => togglePriorityTick(today, p.id)}
+                  className={`w-full flex items-start gap-4 text-left p-4 rounded-2xl border transition-all ${on ? 'bg-accent-sage/10 border-accent-sage/40' : 'border-secondary-sage/30 dark:border-white/10 hover:border-accent-sage/50'}`}>
+                  <span className={`mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${on ? 'bg-accent-sage border-accent-sage' : 'border-secondary-sage'}`}>
+                    {on && <MinimalIcon icon="check" size={14} color="text-white" />}
+                  </span>
+                  <span>
+                    <span className={`block text-sm font-semibold text-text-sage dark:text-stone-light ${p.done ? 'opacity-60' : ''}`}>{p.text}{p.done ? ' (done for the week)' : ''}</span>
+                    {g && <span className="block text-xs text-text-sage/50 dark:text-stone-light/50 mt-1">Moves forward: {g.title} · {areas[g.areaId]?.title}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       {/* Morning */}
       <Card>

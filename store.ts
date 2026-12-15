@@ -14,7 +14,10 @@ import {
     TimeHorizon,
     GratitudeEntry,
     MorningCheckIn,
-    EveningCheckIn
+    EveningCheckIn,
+    Goal,
+    WeeklyPlan,
+    WeeklyReview
 } from './types';
 
 interface AppActions {
@@ -51,6 +54,13 @@ interface AppActions {
     saveMorningCheckIn: (date: string, morning: MorningCheckIn) => void;
     saveEveningCheckIn: (date: string, evening: EveningCheckIn) => void;
     toggleItemCompletion: (areaId: string, itemId: string, date: string) => void;
+    saveGoal: (goal: Goal) => void;
+    toggleGoalMilestone: (goalId: string, milestoneId: string) => void;
+    setGoalStatus: (goalId: string, status: Goal['status']) => void;
+    saveWeeklyPlan: (plan: WeeklyPlan) => void;
+    togglePriorityDone: (weekStart: string, priorityId: string) => void;
+    togglePriorityTick: (date: string, priorityId: string) => void;
+    saveWeeklyReview: (weekStart: string, review: WeeklyReview) => void;
 }
 
 export type AppStore = AppState & AppActions & { darkMode: boolean };
@@ -102,6 +112,8 @@ export const useAppStore = create<AppStore>()(
             isVoiceCalibrated: true,
             customPersonas: [],
             dailyCheckIns: {},
+            goals: [],
+            weeklyPlans: {},
 
             // Actions
             setDarkMode: (isDark) => set({ darkMode: isDark }),
@@ -421,6 +433,66 @@ export const useAppStore = create<AppStore>()(
                 });
                 return { areas: { ...state.areas, [areaId]: { ...area, items } }, lastUpdated: new Date().toISOString() };
             }),
+
+            saveGoal: (goal) => set((state) => ({
+                goals: state.goals.some(g => g.id === goal.id)
+                    ? state.goals.map(g => (g.id === goal.id ? goal : g))
+                    : [...state.goals, goal],
+                lastUpdated: new Date().toISOString()
+            })),
+
+            toggleGoalMilestone: (goalId, milestoneId) => set((state) => ({
+                goals: state.goals.map(g => g.id !== goalId ? g : {
+                    ...g,
+                    milestones: g.milestones.map(m => (m.id === milestoneId ? { ...m, done: !m.done } : m))
+                }),
+                lastUpdated: new Date().toISOString()
+            })),
+
+            setGoalStatus: (goalId, status) => set((state) => ({
+                goals: state.goals.map(g => (g.id === goalId ? { ...g, status } : g)),
+                lastUpdated: new Date().toISOString()
+            })),
+
+            saveWeeklyPlan: (plan) => set((state) => ({
+                weeklyPlans: {
+                    ...state.weeklyPlans,
+                    [plan.weekStart]: { ...(state.weeklyPlans[plan.weekStart] || {}), ...plan }
+                },
+                lastUpdated: new Date().toISOString()
+            })),
+
+            togglePriorityDone: (weekStart, priorityId) => set((state) => {
+                const plan = state.weeklyPlans[weekStart];
+                if (!plan) return state;
+                return {
+                    weeklyPlans: {
+                        ...state.weeklyPlans,
+                        [weekStart]: { ...plan, priorities: plan.priorities.map(p => (p.id === priorityId ? { ...p, done: !p.done } : p)) }
+                    },
+                    lastUpdated: new Date().toISOString()
+                };
+            }),
+
+            togglePriorityTick: (date, priorityId) => set((state) => {
+                const day = state.dailyCheckIns[date] || { date };
+                const ticks = day.priorityTicks || [];
+                return {
+                    dailyCheckIns: {
+                        ...state.dailyCheckIns,
+                        [date]: { ...day, priorityTicks: ticks.includes(priorityId) ? ticks.filter(t => t !== priorityId) : [...ticks, priorityId] }
+                    },
+                    lastUpdated: new Date().toISOString()
+                };
+            }),
+
+            saveWeeklyReview: (weekStart, review) => set((state) => ({
+                weeklyPlans: {
+                    ...state.weeklyPlans,
+                    [weekStart]: { ...(state.weeklyPlans[weekStart] || { weekStart, priorities: [] }), review }
+                },
+                lastUpdated: new Date().toISOString()
+            })),
 
             checkSystems: () => set((state) => {
                 let updated = false;
