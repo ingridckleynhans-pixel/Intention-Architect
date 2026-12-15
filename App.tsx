@@ -18,6 +18,7 @@ import PlanScreen from './components/PlanScreen';
 import ProgressScreen from './components/ProgressScreen';
 import JournalScreen from './components/JournalScreen';
 import SettingsScreen from './components/SettingsScreen';
+import AreaScreen from './components/AreaScreen';
 import { useAppStore } from './store';
 
 const App: React.FC = () => {
@@ -105,7 +106,7 @@ const App: React.FC = () => {
       ) : activeView === 'life-audit' ? (
         <LifeAudit />
       ) : activeAreaData ? (
-        <IntentionForm areaId={activeView} />
+        <AreaScreen key={activeView} areaId={activeView} onNavigate={setActiveView} />
       ) : null}
     </Layout>
   );
