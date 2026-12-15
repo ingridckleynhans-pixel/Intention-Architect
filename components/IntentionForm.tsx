@@ -3,6 +3,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { IntentionArea, IntentionItem, CategoryId, Milestone, MilestoneStatus, ItemStatus, TimeHorizon, CareerEntity, CareerEntityType, CareerEntityStatus, MetricGauge, MetricType, DisplayMode } from '../types';
 import { EMOTION_DICTIONARY } from '../constants';
 import { generateAffirmationsForItem } from '../services/geminiService';
+import { AI_ENABLED } from '../services/aiClient';
 import MinimalIcon from './MinimalIcon';
 import InfoTooltip from './InfoTooltip';
 import { useAppStore } from '../store';
@@ -54,6 +55,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
 
   const [entityStatus, setEntityStatus] = useState<CareerEntityStatus>('Active');
   const [isPrimaryStream, setIsPrimaryStream] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   const initialFormState = useMemo((): Omit<IntentionItem, 'id'> => ({
     userId,
@@ -70,7 +72,8 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
     milestones: [],
     isHighImpact: false,
     linkedEntityId: '',
-    revenueTarget: 0
+    revenueTarget: 0,
+    goalId: ''
   }), [userId]);
 
   const [formItem, setFormItem] = useState<Omit<IntentionItem, 'id'>>(initialFormState);
@@ -136,6 +139,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
   };
 
   const handleEditItem = (item: IntentionItem) => {
+    setShowMore(!!(item.affirmations?.some(a => a.trim()) || item.milestones?.length));
     setEditingId(item.id);
     setFormItem({ ...item, affirmations: item.affirmations?.length ? item.affirmations : ['', '', ''] });
     if (formRef.current) {
@@ -218,6 +222,20 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
   };
 
   const isDaily = formItem.goalDate === 'Daily';
+  const areaGoals = store.goals.filter(g => g.areaId === area.id && (g.status === 'active' || g.id === formItem.goalId));
+  const goalTitle = (id?: string) => store.goals.find(g => g.id === id)?.title;
+
+  // Simple, offline affirmation starters built from what was typed.
+  const fillStarterAffirmations = () => {
+    const clean = (t: string) => t.trim().replace(/^i (intend to|will|want to)\s+/i, '').replace(/[.!]+$/, '');
+    const r = clean(formItem.result), a = clean(formItem.action), f = formItem.feeling.trim().replace(/[.!]+$/, '').toLowerCase();
+    const starters = [
+      r && (/^i\s/i.test(r) ? `I${r.slice(1)}.` : `I am becoming someone who ${r.charAt(0).toLowerCase() + r.slice(1)}.`),
+      a && `Every day I show up: ${a.charAt(0).toLowerCase() + a.slice(1)}.`,
+      f ? `I allow myself to feel ${f}.` : 'I am worthy of what I am building.',
+    ];
+    setFormItem(prev => ({ ...prev, affirmations: [0, 1, 2].map(i => (prev.affirmations?.[i]?.trim() ? prev.affirmations[i] : starters[i] || '')) }));
+  };
   const isCareer = area.id === CategoryId.CAREER;
 
   return (
@@ -232,7 +250,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <h2 className="text-4xl sm:text-5xl lg:text-7xl font-header font-black text-text-sage dark:text-stone-light uppercase tracking-tight leading-none">
               {area.title}
             </h2>
-            <p className="text-text-sage/30 dark:text-stone-light/20 font-black uppercase tracking-[0.4em] sm:tracking-[0.5em] text-[10px] sm:text-xs mt-3">Strategic Blueprinting HUD</p>
+            <p className="text-text-sage/30 dark:text-stone-light/20 font-black uppercase tracking-[0.4em] sm:tracking-[0.5em] text-[10px] sm:text-xs mt-3">Your intentions for this area</p>
           </div>
         </div>
 
@@ -242,7 +260,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
           <div className="flex justify-between items-center relative z-10">
             <div className="flex items-center space-x-3 sm:space-x-4">
               <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-secondary-sage dark:bg-stone-light/40 rounded-full"></div>
-              <label className="text-[10px] sm:text-[12px] font-black text-text-sage/40 dark:text-stone-light/40 uppercase tracking-[0.3em] sm:tracking-[0.4em]">Subjective Calibration</label>
+              <label className="text-[10px] sm:text-[12px] font-black text-text-sage/40 dark:text-stone-light/40 uppercase tracking-[0.3em] sm:tracking-[0.4em]">How aligned I feel right now</label>
               <InfoTooltip content="Rate your current alignment with this dimension's vision. Frequent calibration helps detect system drift before it affects momentum." />
             </div>
             <div className="bg-text-sage dark:bg-stone-light px-4 py-2 rounded-2xl shadow-lg">
@@ -456,7 +474,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 px-2 border-b border-secondary-sage/10 pb-10">
           <div className="flex items-center space-x-6 sm:space-x-8">
             <div className="w-16 sm:w-24 h-[1.5px] bg-secondary-sage/30"></div>
-            <h3 className="text-[16px] sm:text-[20px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.6em]">New Manifestation</h3>
+            <h3 className="text-[16px] sm:text-[20px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.6em]">New intention</h3>
           </div>
           <div className="flex flex-wrap justify-center items-center gap-6 sm:gap-8">
             <div className="flex items-center gap-2">
@@ -481,11 +499,26 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                 <div className={`p-1 rounded-md ${isDaily ? 'bg-white/20' : 'bg-primary-sage'}`}>
                    <MinimalIcon icon="calendar" size={14} color="inherit" />
                 </div>
-                <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-widest">{isDaily ? 'DAILY ACTIVE' : 'MARK DAILY'}</span>
+                <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-widest">{isDaily ? 'Daily habit' : 'Make it daily'}</span>
               </button>
               <InfoTooltip content="Marking this as 'Daily' integrates it into your daily architecture log. This is reserved for consistent protocols that require high-frequency repetition to shift identity." />
             </div>
           </div>
+        </div>
+
+        <div className="px-2 sm:px-6 space-y-2">
+          <label htmlFor="goalId" className="text-[11px] font-black uppercase tracking-[0.25em] text-accent-sage">Supports which 90-day goal?</label>
+          {areaGoals.length ? (
+            <select
+              id="goalId" name="goalId" value={formItem.goalId || ''} onChange={handleInputChange}
+              className="w-full bg-white dark:bg-stone-dark border border-secondary-sage/30 px-5 py-4 rounded-2xl text-sm outline-none text-text-sage dark:text-stone-light"
+            >
+              <option value="">Not linked to a goal</option>
+              {areaGoals.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
+            </select>
+          ) : (
+            <p className="text-sm text-text-sage/60 dark:text-stone-light/60">No 90-day goal for {area.title} yet. Set one on the Plan page, then link this intention to it.</p>
+          )}
         </div>
 
         {isCareer && (
@@ -526,38 +559,38 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
           <div className="space-y-4 sm:space-y-6">
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="spiritual" size={20} className="sm:scale-125" />
-              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">The Vision</h4>
+              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">What I want</h4>
               <InfoTooltip content="Describe the specific outcome as if it has already occurred. Use present tense to collapse the timeline." />
             </div>
             <textarea
               name="result" value={formItem.result} onChange={handleInputChange}
               className="w-full h-44 sm:h-56 p-8 sm:p-12 rounded-[40px] sm:rounded-[64px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-[0_32px_64px_rgba(0,0,0,0.05)] focus:border-secondary-sage outline-none resize-none transition-all text-base sm:text-lg font-medium text-text-sage dark:text-stone-light leading-relaxed"
-              placeholder="I intend to..."
+              placeholder="Describe it as if it\'s already true. e.g. I feel strong and run 5 km easily."
             />
           </div>
 
           <div className="space-y-4 sm:space-y-6">
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="bolt" size={20} className="sm:scale-125" />
-              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Action Protocol</h4>
+              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">What I'll do</h4>
               <InfoTooltip content="The single high-leverage action that will force the vision into reality. Focus on consistency over intensity." />
             </div>
             <textarea
               name="action" value={formItem.action} onChange={handleInputChange}
               className="w-full h-44 sm:h-56 p-8 sm:p-12 rounded-[40px] sm:rounded-[64px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-[0_32px_64px_rgba(0,0,0,0.05)] focus:border-secondary-sage outline-none resize-none transition-all text-base sm:text-lg font-medium text-text-sage dark:text-stone-light leading-relaxed"
-              placeholder="The daily protocol is..."
+              placeholder="The small action I\'ll repeat. e.g. A 20-minute walk after lunch."
             />
           </div>
 
           <div className="space-y-4 sm:space-y-6">
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="thought" size={20} className="sm:scale-125" />
-              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Mindset Alignment</h4>
+              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">What I believe</h4>
             </div>
             <textarea
               name="thought" value={formItem.thought} onChange={handleInputChange}
               className="w-full h-44 sm:h-56 p-8 sm:p-12 rounded-[40px] sm:rounded-[64px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-[0_32px_64px_rgba(0,0,0,0.05)] focus:border-secondary-sage outline-none resize-none transition-all text-base sm:text-lg font-medium text-text-sage dark:text-stone-light leading-relaxed"
-              placeholder="I have..."
+              placeholder="The belief that helps. e.g. I am someone who keeps promises to myself."
             />
           </div>
 
@@ -565,7 +598,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 ml-6 sm:ml-10 mr-6 sm:mr-14">
               <div className="flex items-center space-x-4 sm:space-x-6 opacity-30">
                 <MinimalIcon icon="feeling" size={20} className="sm:scale-125" />
-                <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Target Emotion</h4>
+                <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">How I want to feel</h4>
               </div>
               <button type="button" onClick={() => setShowAtlas(true)} className="flex items-center gap-3 px-5 py-2 bg-primary-sage/60 dark:bg-white/5 border border-accent-gold/20 rounded-full text-[9px] font-black uppercase tracking-widest text-accent-gold hover:bg-accent-gold/10 transition-all shadow-sm w-fit">
                 <MinimalIcon icon="star" size={12} color="inherit" />
@@ -575,11 +608,18 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             <textarea
               name="feeling" value={formItem.feeling} onChange={handleInputChange}
               className="w-full h-44 sm:h-56 p-8 sm:p-12 rounded-[40px] sm:rounded-[64px] bg-white dark:bg-stone-dark border-2 border-transparent shadow-[0_32px_64px_rgba(0,0,0,0.05)] focus:border-secondary-sage outline-none resize-none transition-all text-base sm:text-lg font-medium text-text-sage dark:text-stone-light leading-relaxed"
-              placeholder="Grateful, Abundant..."
+              placeholder="Calm, confident, proud..."
             />
           </div>
         </div>
 
+        <div className="flex justify-center">
+          <button type="button" onClick={() => setShowMore(v => !v)} aria-expanded={showMore} className="text-xs font-black uppercase tracking-widest text-accent-sage">
+            {showMore ? 'Hide affirmations, date and milestones' : 'Add affirmations, a date or milestones'}
+          </button>
+        </div>
+
+        {showMore && (<>
         {/* AFFIRMATION PROTOCOLS */}
         <section className="space-y-10 sm:space-y-12 bg-[#FDFBF7] dark:bg-black/20 p-8 sm:p-20 rounded-[48px] sm:rounded-[80px] border border-accent-gold/20 shadow-inner">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-8 mb-4 sm:mb-6">
@@ -588,11 +628,11 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                 <MinimalIcon icon="star" size={28} className="sm:scale-125" color="text-accent-gold" />
               </div>
               <div className="text-center sm:text-left">
-                <h4 className="text-base sm:text-lg font-header font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] text-text-sage dark:text-stone-light">Affirmation Protocols</h4>
-                <p className="text-[9px] sm:text-[11px] font-black text-accent-gold/50 uppercase tracking-[0.5em] sm:tracking-[0.6em] mt-1 sm:mt-2">Linguistic Identity Synchronization</p>
+                <h4 className="text-base sm:text-lg font-header font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] text-text-sage dark:text-stone-light">Affirmations</h4>
+                <p className="text-[9px] sm:text-[11px] font-black text-accent-gold/50 uppercase tracking-[0.5em] sm:tracking-[0.6em] mt-1 sm:mt-2">Short statements to read each morning</p>
               </div>
             </div>
-            <button
+            {AI_ENABLED && <button
               type="button"
               onClick={handleAiAffirmations}
               disabled={isGeneratingAffirmations || !formItem.result.trim()}
@@ -600,7 +640,17 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
             >
               <MinimalIcon icon="star" size={16} className="sm:scale-125 group-hover:rotate-12 transition-transform" color="inherit" />
               <span>Forge AI Affirmations</span>
-            </button>
+            </button>}
+            {!AI_ENABLED && (
+              <button
+                type="button"
+                onClick={fillStarterAffirmations}
+                disabled={!formItem.result.trim()}
+                className="px-8 py-4 bg-white dark:bg-stone-dark text-accent-gold border-2 border-accent-gold/40 rounded-full text-[11px] font-black uppercase tracking-widest hover:bg-accent-gold hover:text-white transition-all disabled:opacity-40"
+              >
+                Suggest starters from what I wrote
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-10">
@@ -609,7 +659,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                 <textarea
                   value={formItem.affirmations?.[i] || ''}
                   onChange={e => handleAffirmationChange(i, e.target.value)}
-                  placeholder={`Anchor ${i + 1}...`}
+                  placeholder={`Affirmation ${i + 1}`}
                   className="w-full h-32 sm:h-40 p-6 sm:p-10 rounded-[32px] sm:rounded-[48px] bg-white dark:bg-stone-dark border border-secondary-sage/10 text-xs sm:text-[14px] font-medium leading-relaxed italic outline-none focus:border-accent-gold/30 shadow-lg resize-none text-text-sage dark:text-stone-light"
                 />
               </div>
@@ -622,7 +672,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
           <div className="space-y-6 sm:space-y-10">
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="calendar" size={20} className="sm:scale-125" />
-              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Overall Target Date</h4>
+              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Target date</h4>
             </div>
             <div className="bg-white dark:bg-stone-dark p-10 sm:p-16 rounded-[48px] sm:rounded-[72px] border border-secondary-sage/10 shadow-2xl flex flex-col items-center justify-center relative group min-h-[160px]">
               <div className="absolute inset-0 blueprint-grid opacity-[0.03] pointer-events-none"></div>
@@ -637,7 +687,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                     type="button" onClick={toggleDailyProtocol}
                     className="text-[9px] font-black text-accent-sage uppercase tracking-[0.4em] hover:text-text-sage transition-colors"
                   >
-                    Set as Daily Protocol
+                    Make it a daily habit
                   </button>
                 </div>
               ) : (
@@ -645,8 +695,8 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                   type="button" onClick={toggleDailyProtocol}
                   className="w-full flex flex-col items-center justify-center space-y-4 animate-in fade-in zoom-in-95 group/toggle"
                 >
-                  <span className="text-base sm:text-xl font-black tracking-[0.4em] sm:tracking-[0.5em] text-text-sage dark:text-stone-light uppercase group-hover/toggle:text-accent-sage transition-colors">Daily Protocol</span>
-                  <span className="text-[9px] font-black text-text-sage/30 uppercase tracking-[0.4em]">Click to set specific date</span>
+                  <span className="text-base sm:text-xl font-black tracking-[0.4em] sm:tracking-[0.5em] text-text-sage dark:text-stone-light uppercase group-hover/toggle:text-accent-sage transition-colors">Daily habit</span>
+                  <span className="text-[9px] font-black text-text-sage/30 uppercase tracking-[0.4em]">Tap to set a date instead</span>
                 </button>
               )}
             </div>
@@ -655,13 +705,13 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
           <div className="space-y-6 sm:space-y-10">
             <div className="flex items-center space-x-4 sm:space-x-6 ml-6 sm:ml-10 opacity-30">
               <MinimalIcon icon="career" size={20} className="sm:scale-125" />
-              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Milestone Architecture</h4>
+              <h4 className="text-[11px] sm:text-[13px] font-header font-black text-text-sage dark:text-stone-light uppercase tracking-[0.4em] sm:tracking-[0.5em]">Milestones</h4>
             </div>
             <div className="bg-white dark:bg-stone-dark p-8 sm:p-16 rounded-[48px] sm:rounded-[72px] border border-secondary-sage/10 shadow-2xl space-y-6 sm:space-y-8">
               <input
                 value={milestoneLabel}
                 onChange={e => setMilestoneLabel(e.target.value)}
-                placeholder="Draft Milestone Label..."
+                placeholder="Milestone, e.g. First 5 km run"
                 className="w-full bg-primary-sage/40 dark:bg-black/20 px-8 py-5 sm:px-10 sm:py-6 rounded-[24px] sm:rounded-[32px] text-xs sm:text-sm font-black outline-none border border-secondary-sage/10 text-text-sage dark:text-stone-light shadow-inner"
               />
               <input
@@ -673,18 +723,19 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                 onClick={handleAddMilestone}
                 className="w-full py-6 sm:py-8 bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] rounded-[32px] sm:rounded-[40px] text-[10px] sm:text-[12px] font-black uppercase tracking-[0.4em] sm:tracking-[0.5em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all"
               >
-                Anchor Milestone
+                Add milestone
               </button>
             </div>
           </div>
         </div>
+        </>)}
 
         <div className="pt-16 sm:pt-24 flex justify-center pb-12 sm:pb-20">
           <button
             type="button" onClick={() => handleAddItem()}
             className="w-full max-w-2xl py-10 sm:py-12 bg-[#3A413A] dark:bg-stone-light text-white dark:text-[#3A413A] rounded-[40px] sm:rounded-[56px] text-[15px] sm:text-[18px] font-black uppercase tracking-[0.5em] sm:tracking-[0.7em] shadow-[0_48px_96px_rgba(0,0,0,0.2)] hover:scale-105 active:scale-95 transition-all"
           >
-            {editingId ? 'Update Master Blueprint' : 'Anchor Intention'}
+            {editingId ? 'Save changes' : 'Save intention'}
           </button>
         </div>
       </section>
@@ -693,12 +744,12 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
       <section className="space-y-12 sm:space-y-16 pt-24 sm:pt-32 border-t-2 border-secondary-sage/10 relative">
         <div className="px-2 flex items-center space-x-6 sm:space-x-10">
           <div className="w-16 sm:w-24 h-[1.5px] bg-secondary-sage/40"></div>
-          <h3 className="text-lg sm:text-xl font-header font-black text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.6em] sm:tracking-[0.8em]">Manifestation Ledger</h3>
+          <h3 className="text-lg sm:text-xl font-header font-black text-text-sage/30 dark:text-stone-light/20 uppercase tracking-[0.6em] sm:tracking-[0.8em]">Your intentions</h3>
         </div>
 
         {area.items.length === 0 ? (
           <div className="py-32 sm:py-40 text-center bg-white dark:bg-stone-dark/30 rounded-[48px] sm:rounded-[80px] border-4 border-dashed border-secondary-sage/40 px-6 sm:px-10">
-            <p className="text-xl sm:text-2xl font-black text-text-sage/10 uppercase tracking-[0.6em] sm:tracking-[0.8em]">Architecture Ledger Clear.</p>
+            <p className="text-xl sm:text-2xl font-black text-text-sage/10 uppercase tracking-[0.6em] sm:tracking-[0.8em]">No intentions yet</p>
           </div>
         ) : (
           <div className="space-y-8 sm:space-y-12">
@@ -712,22 +763,22 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
                     <div className="flex-1 space-y-10 sm:space-y-12 pl-4 sm:pl-10">
                       <div className="space-y-6 sm:space-y-8">
                         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-                          <div className="bg-primary-sage/60 dark:bg-white/5 border border-secondary-sage/30 rounded-full px-5 py-2 sm:px-8 sm:py-3">
-                            <span className="text-[9px] sm:text-[11px] font-black uppercase tracking-[0.3em] sm:tracking-[0.5em] text-text-sage/30">{item.targetHorizon || 'Proximity'} Horizon</span>
-                          </div>
                           {item.isHighImpact && <span className="text-accent-coral text-xl sm:text-2xl animate-pulse">★</span>}
+                          {goalTitle(item.goalId) && (
+                            <span className="rounded-full px-4 py-2 bg-accent-sage/15 text-accent-sage text-[11px] font-black">Goal: {goalTitle(item.goalId)}</span>
+                          )}
                           <div className="ml-auto flex items-center gap-3">
-                            <span className="text-[8px] sm:text-[10px] font-black text-text-sage/20 uppercase tracking-widest">{item.goalDate === 'Daily' ? 'RECURRING' : 'TARGETED'}</span>
+                            <span className="text-[8px] sm:text-[10px] font-black text-text-sage/20 uppercase tracking-widest">{item.goalDate === 'Daily' ? 'Daily' : `By ${item.goalDate}`}</span>
                           </div>
                         </div>
                         <h4 className="text-2xl sm:text-4xl font-header font-black text-[#2E332E] dark:text-stone-light uppercase leading-tight tracking-tight">{item.result}</h4>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 pt-4 sm:pt-6">
                           <div className="space-y-2 sm:space-y-3">
-                            <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-text-sage/30">Protocol</p>
+                            <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-text-sage/30">Action</p>
                             <p className="text-sm sm:text-lg font-medium opacity-70 italic text-text-sage dark:text-stone-light">"{item.action}"</p>
                           </div>
                           <div className="space-y-2 sm:space-y-3">
-                            <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-text-sage/30">Resonance</p>
+                            <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-text-sage/30">Feeling</p>
                             <p className="text-sm sm:text-lg font-medium opacity-70 italic text-text-sage dark:text-stone-light">"{item.feeling}"</p>
                           </div>
                         </div>
@@ -735,7 +786,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
 
                       {item.affirmations && item.affirmations.some(a => a.trim()) && (
                         <div className="pt-8 sm:pt-10 border-t border-secondary-sage/10 space-y-4 sm:space-y-6">
-                          <p className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.5em] sm:tracking-[0.6em] text-accent-gold/60">Active Identity Synchronizations</p>
+                          <p className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.5em] sm:tracking-[0.6em] text-accent-gold/60">Affirmations</p>
                           <div className="flex flex-col gap-3 sm:gap-4">
                             {item.affirmations.filter(a => a.trim()).map((a, i) => (
                               <p key={i} className="text-xs sm:text-[15px] font-medium italic text-text-sage/60 dark:text-stone-light/50 border-l-2 sm:border-l-3 border-accent-gold/10 pl-6 sm:pl-8 py-1 sm:py-1.5">"{a}"</p>
@@ -746,7 +797,7 @@ const IntentionForm: React.FC<IntentionFormProps> = ({ areaId }) => {
 
                       {item.milestones && item.milestones.length > 0 && (
                         <div className="pt-8 sm:pt-10 space-y-4 sm:space-y-6">
-                          <p className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.5em] sm:tracking-[0.6em] text-text-sage/30">Milestones Architecture</p>
+                          <p className="text-[8px] sm:text-[9px] font-black uppercase tracking-[0.5em] sm:tracking-[0.6em] text-text-sage/30">Milestones</p>
                           <div className="flex flex-wrap gap-4 sm:gap-6">
                             {item.milestones.map(m => (
                               <div key={m.id} className="bg-primary-sage/40 dark:bg-white/5 border border-secondary-sage/20 rounded-[24px] sm:rounded-3xl px-5 py-3 sm:px-8 sm:py-4 flex items-center gap-3 sm:gap-5">

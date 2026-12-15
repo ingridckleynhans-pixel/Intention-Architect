@@ -23,7 +23,7 @@ type FocusOption = { key: string; areaId: string; areaTitle: string; item: Inten
 
 const isDoneToday = (item: IntentionItem, date: string) => (item.dailyCompletions || []).includes(date);
 
-const computeStreak = (checkIns: Record<string, DailyCheckIn>) => {
+export const computeStreak = (checkIns: Record<string, DailyCheckIn>) => {
   const did = (d: Date) => {
     const c = checkIns[localDate(d)];
     return !!(c?.morning || c?.evening);

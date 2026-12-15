@@ -403,6 +403,14 @@ const PlanScreen: React.FC = () => {
                           </button>
                         ))}
                       </div>
+                      {a.items.some(i => i.goalId === g.id) && (
+                        <div className="mt-3 pt-3 border-t border-secondary-sage/20 dark:border-white/10">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-text-sage/50 dark:text-stone-light/50 mb-1">Supporting intentions</p>
+                          {a.items.filter(i => i.goalId === g.id).map(i => (
+                            <p key={i.id} className="text-sm text-text-sage/80 dark:text-stone-light/80">• {i.result}{i.goalDate === 'Daily' ? ' (daily)' : ''}</p>
+                          ))}
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-4 mt-4">
                         <LinkButton onClick={() => setEditingGoal(g)}>Edit</LinkButton>
                         {g.status === 'active'
