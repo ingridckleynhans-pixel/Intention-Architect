@@ -15,6 +15,7 @@ import BlueprintScreen from './components/BlueprintScreen';
 import LifeAudit from './components/LifeAudit';
 import EvidenceVault from './components/EvidenceVault';
 import TodayScreen from './components/TodayScreen';
+import PlanScreen from './components/PlanScreen';
 import { useAppStore } from './store';
 
 const App: React.FC = () => {
@@ -69,6 +70,8 @@ const App: React.FC = () => {
 
       {activeView === 'today' ? (
         <TodayScreen onNavigate={setActiveView} />
+      ) : activeView === 'plan' ? (
+        <PlanScreen />
       ) : activeView === 'dashboard' ? (
         <Dashboard
           onNavigate={setActiveView}
