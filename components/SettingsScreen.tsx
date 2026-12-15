@@ -3,6 +3,7 @@ import { useAppStore } from '../store';
 import { PERSONA_DATA } from '../constants';
 import LensSelectionScreen from './LensSelectionScreen';
 import BackupPanel from './BackupPanel';
+import PhoneAppPanel from './PhoneAppPanel';
 import { Card, H3, PageHeader, RowLink } from './ui';
 
 interface SettingsScreenProps {
@@ -39,6 +40,8 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ onNavigate, onOpenNotif
           <RowLink icon="star" title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} text="Change how the app looks" onClick={toggleDarkMode} />
         </div>
       </Card>
+
+      <PhoneAppPanel />
 
       <BackupPanel />
 

@@ -20,6 +20,7 @@ import JournalScreen from './components/JournalScreen';
 import SettingsScreen from './components/SettingsScreen';
 import AreaScreen from './components/AreaScreen';
 import { useAppStore } from './store';
+import { checkReminders } from './services/reminders';
 
 const App: React.FC = () => {
   const store = useAppStore();
@@ -33,8 +34,12 @@ const App: React.FC = () => {
 
   // Periodic system checks (Notifications)
   useEffect(() => {
-    const interval = setInterval(store.checkSystems, 30000);
-    store.checkSystems();
+    const tick = () => {
+      store.checkSystems();
+      checkReminders(useAppStore.getState().dailyCheckIns);
+    };
+    const interval = setInterval(tick, 30000);
+    tick();
     return () => clearInterval(interval);
   }, [store.checkSystems]);
 

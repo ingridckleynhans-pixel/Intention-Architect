@@ -512,12 +512,14 @@ export const useAppStore = create<AppStore>()(
                 const currentTimeStr = now.toTimeString().slice(0, 5);
 
                 if (reminderEnabled && lastReminderSentDate !== today && currentTimeStr >= reminderTime) {
-                    if (Notification.permission === 'granted') {
-                        new Notification('Gratitude Check! ✨', {
-                            body: 'Pause for a moment of thanks. Anchor your wins in the Intention Architect.',
-                            icon: '/favicon.ico',
-                            silent: false
-                        });
+                    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                        try {
+                            new Notification('Gratitude Check! ✨', {
+                                body: 'Pause for a moment of thanks. Anchor your wins in the Intention Architect.',
+                                icon: '/icons/icon-192.png',
+                                silent: false
+                            });
+                        } catch { /* phones only allow service-worker notifications */ }
                         updates.notificationSettings = { ...state.notificationSettings, lastReminderSentDate: today };
                         updated = true;
                     }
