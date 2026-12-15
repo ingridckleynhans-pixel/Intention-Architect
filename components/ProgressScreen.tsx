@@ -6,6 +6,8 @@ import { DailyCheckIn, LifeWheel } from '../types';
 import { localDate, addDays, parseLocal, weekStartOf, quarterOf, quarterLabel } from '../services/dates';
 import { computeStreak } from './TodayScreen';
 import { goalProgress } from './PlanScreen';
+import { areaTrend, TREND_LABEL } from '../services/areaTrends';
+import { MiniBars } from './AreaTrendCard';
 import { Card, Label, H3, PageHeader, PrimaryButton, LinkButton, ProgressBar, Stat } from './ui';
 
 const dayMood = (c?: DailyCheckIn) => {
@@ -69,7 +71,8 @@ const CheckInCalendar: React.FC<{ checkIns: Record<string, DailyCheckIn> }> = ({
     const c = checkIns[d];
     return (c?.morning ? 1 : 0) + (c?.evening ? 1 : 0);
   };
-  const cls = ['bg-primary-sage dark:bg-white/5', 'bg-accent-sage/40', 'bg-accent-sage'];
+  // accent-sage is a CSS variable, so Tailwind's /40 opacity has no effect; use opacity instead.
+  const cls = ['bg-primary-sage dark:bg-white/5', 'bg-accent-sage opacity-40', 'bg-accent-sage'];
   const sel = picked ? checkIns[picked] : undefined;
 
   return (
@@ -191,7 +194,8 @@ const LifeWheelCard: React.FC = () => {
 
 // ---------- page ----------
 const ProgressScreen: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }) => {
-  const { dailyCheckIns, goals, weeklyPlans, areas, lifeWheels } = useAppStore();
+  const store = useAppStore();
+  const { dailyCheckIns, goals, weeklyPlans, areas, lifeWheels } = store;
   const q = quarterOf();
 
   const stats = useMemo(() => {
@@ -261,6 +265,25 @@ const ProgressScreen: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavi
             ))}
           </div>
         )}
+      </Card>
+
+      <Card>
+        <Label>Life areas at a glance</Label>
+        <p className="text-xs text-text-sage/60 dark:text-stone-light/60 mb-4">Activity over the last 4 weeks and your latest life-wheel score. Tap an area to open it.</p>
+        <div className="divide-y divide-secondary-sage/20 dark:divide-white/10">
+          {Object.values(areas).filter(a => a.visible).map(a => {
+            const t = areaTrend(store, a.id);
+            const l = TREND_LABEL[t.direction];
+            return (
+              <button key={a.id} type="button" onClick={() => onNavigate(a.id)} className="w-full flex items-center gap-4 py-3 text-left">
+                <span className="flex-1 min-w-0 text-sm font-semibold text-text-sage dark:text-stone-light truncate">{a.title}</span>
+                <MiniBars counts={t.weeks.map(w => w.count)} />
+                <span className={`w-24 text-xs font-semibold ${l.tone}`}>{l.arrow} {l.text}</span>
+                <span className="w-12 text-right text-xs text-text-sage/70 dark:text-stone-light/70">{t.score !== undefined ? `${t.score}/10` : '–'}</span>
+              </button>
+            );
+          })}
+        </div>
       </Card>
 
       {attention.length > 0 && (
