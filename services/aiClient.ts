@@ -10,9 +10,14 @@ interface GenerateRequest {
 
 export class AIUnavailableError extends Error {}
 
+// AI is switched off: the app runs fully privately with no API key and nothing to pay.
+// Set to true (and add GEMINI_API_KEY in Vercel) to turn AI suggestions back on.
+export const AI_ENABLED = false;
+
 export const ai = {
   models: {
     generateContent: async ({ contents, config }: GenerateRequest): Promise<{ text: string }> => {
+      if (!AI_ENABLED) throw new AIUnavailableError('AI is turned off');
       const res = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,4 +45,6 @@ export const Type = {
   OBJECT: 'OBJECT',
 } as const;
 
-export const AI_OFFLINE_MESSAGE = "The AI coach couldn't be reached just now. Please try again in a moment.";
+export const AI_OFFLINE_MESSAGE = AI_ENABLED
+  ? "The AI coach couldn't be reached just now. Please try again in a moment."
+  : "AI suggestions are turned off. Everything you write stays private on this device.";

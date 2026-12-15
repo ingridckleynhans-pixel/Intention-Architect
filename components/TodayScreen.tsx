@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useAppStore } from '../store';
 import { IntentionArea, IntentionItem, DailyCheckIn } from '../types';
 import { getThoughtReframe } from '../services/geminiService';
-import { AI_OFFLINE_MESSAGE } from '../services/aiClient';
+import { AI_OFFLINE_MESSAGE, AI_ENABLED } from '../services/aiClient';
 import { daysSinceLastBackup } from '../services/backup';
 import MinimalIcon from './MinimalIcon';
 
@@ -404,22 +404,22 @@ const TodayScreen: React.FC<TodayScreenProps> = ({ onNavigate }) => {
               <textarea className={inputClass} rows={2} placeholder="A thought that held me back today" value={eThought} onChange={e => setEThought(e.target.value)} />
               <input className={`${inputClass} mt-2`} placeholder="How did that thought make me feel?" value={eThoughtFeeling} onChange={e => setEThoughtFeeling(e.target.value)} />
               <div className="flex flex-wrap items-center gap-3 mt-3">
-                <button
+                {AI_ENABLED && <button
                   type="button"
                   onClick={askForReframe}
                   disabled={!eThought.trim() || aiLoading}
                   className="px-5 py-2.5 rounded-2xl border border-accent-sage/50 text-accent-sage text-xs font-black uppercase tracking-widest disabled:opacity-40"
                 >
                   {aiLoading ? 'Thinking…' : 'Help me reframe it'}
-                </button>
+                </button>}
                 {!showGuide && (
                   <button
                     type="button"
                     onClick={() => setShowGuide(true)}
                     disabled={!eThought.trim()}
-                    className="px-5 py-2.5 rounded-2xl text-text-sage/60 dark:text-stone-light/60 text-xs font-black uppercase tracking-widest disabled:opacity-40"
+                    className={`px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-widest disabled:opacity-40 ${AI_ENABLED ? 'text-text-sage/60 dark:text-stone-light/60' : 'border border-accent-sage/50 text-accent-sage'}`}
                   >
-                    Work through it myself
+                    {AI_ENABLED ? 'Work through it myself' : 'Help me reframe it'}
                   </button>
                 )}
               </div>
