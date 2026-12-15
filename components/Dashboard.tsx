@@ -8,6 +8,7 @@ import MinimalIcon from './MinimalIcon';
 import CoherenceDisplay from './CoherenceDisplay';
 import ArchitectureLogForm from './ArchitectureLog';
 import VoiceConsultant from './VoiceConsultant';
+import { AI_ENABLED } from '../services/aiClient';
 import SomaticHUD from './SomaticHUD';
 import { PERSONA_DATA, EMOTION_DICTIONARY } from '../constants';
 import { useAppStore } from '../store';
@@ -111,7 +112,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         setIsAnalyzing(false);
       }
     };
-    runAudit();
+    if (AI_ENABLED) runAudit();
   }, [store.areas]);
 
   const handleLogArchitecture = async (
@@ -187,7 +188,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
       <VagalAmbientBackground state={store.architectureLogs.length > 0 ? store.architectureLogs[store.architectureLogs.length - 1].emotionalState.vagalState : 'ventral'} />
 
 
-      <VoiceConsultant state={store} onSpeakingStateChange={setIsVoiceSpeaking} onMarkIntroSeen={onMarkIntroSeen} />
+      {AI_ENABLED && <VoiceConsultant state={store} onSpeakingStateChange={setIsVoiceSpeaking} onMarkIntroSeen={onMarkIntroSeen} />}
 
       {showBloom && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-6 pointer-events-none animate-in fade-in duration-500 overflow-hidden">
@@ -417,8 +418,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
         <CoherenceDisplay score={latestCoherence} lastAffirmation={store.areas[CategoryId.IMMEDIATE]?.affirmations?.[0]} user={store.user} onNavigate={onNavigate} />
       </div>
 
-      {/* IDENTITY TRANSMISSION HUB */}
-      <div className={isGuardian ? 'lg:px-12' : ''}>
+      {/* IDENTITY TRANSMISSION HUB (needs AI) */}
+      {AI_ENABLED && <div className={isGuardian ? 'lg:px-12' : ''}>
         <section className="bg-gradient-to-br from-stone-dark via-[#1E293B] to-stone-dark rounded-[48px] p-10 sm:p-16 border border-accent-gold/20 shadow-2xl relative overflow-hidden group">
             <div className="absolute inset-0 blueprint-grid opacity-5 pointer-events-none"></div>
             <div className="absolute top-0 right-0 p-12 opacity-5 scale-150 rotate-12 group-hover:rotate-45 transition-transform duration-1000">
@@ -461,7 +462,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                </footer>
             </div>
         </section>
-      </div>
+      </div>}
 
       {/* SOMATIC HUD - Nervous System Intelligence */}
       <div className={isGuardian ? 'lg:px-12' : ''}>

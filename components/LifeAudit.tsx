@@ -5,6 +5,7 @@ import { CategoryId, IntentionArea, ArchitectureLog, VagalState } from '../types
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, AreaChart, Area } from 'recharts';
 import MinimalIcon from './MinimalIcon';
 import { getDeepBlueprintScan } from '../services/geminiService';
+import { AI_ENABLED } from '../services/aiClient';
 import { useState } from 'react';
 import InfoTooltip from './InfoTooltip';
 
@@ -200,8 +201,8 @@ const LifeAudit: React.FC = () => {
                 </div>
             </section>
 
-            {/* QUARTERLY HORIZON */}
-            <section className="pb-32 text-center">
+            {/* QUARTERLY HORIZON (needs AI) */}
+            {AI_ENABLED && <section className="pb-32 text-center">
                 <button
                     onClick={handleBluePrintScan}
                     disabled={isScanning}
@@ -210,7 +211,7 @@ const LifeAudit: React.FC = () => {
                     {isScanning ? 'SCANNING IDENTITY...' : 'Initiate Deep Blueprint Scan'}
                 </button>
                 <p className="text-[9px] font-black text-text-sage/20 uppercase tracking-widest mt-8">AI-Synthesized Identity Reconnaissance</p>
-            </section>
+            </section>}
 
             {/* SCAN RESULT MODAL */}
             {scanResult && (

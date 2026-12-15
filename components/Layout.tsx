@@ -45,20 +45,14 @@ const Layout: React.FC<LayoutProps> = ({
   const userInitial = user?.name?.charAt(0).toUpperCase() || 'A';
 
   const strategicNavItems = [
-    { id: 'today', label: 'Today', icon: 'star', tip: 'Morning & Evening Ritual' },
-    { id: 'plan', label: 'Plan', icon: 'target', tip: 'Goals, Week & Review' },
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', tip: 'Performance Overview' },
-    { id: 'life-audit', label: 'Life Audit', icon: 'rocket', tip: 'System Diagnosis' },
-    { id: 'evidence-vault', label: 'Evidence Vault', icon: 'suit', tip: 'Identity Architecture' },
-    { id: 'coherence-map', label: 'Coherence Map', icon: 'calendar', tip: 'Continuity Ledger' },
-    { id: 'gratitude', label: 'Gratitude Vault', icon: 'gratitude', tip: 'Abundance Archiving' },
-    { id: 'future-self', label: 'Future Self Tracker', icon: 'star', tip: 'Identity Architecture' }
+    { id: 'today', label: 'Today', icon: 'star', tip: 'Morning and evening check-in' },
+    { id: 'plan', label: 'Plan', icon: 'target', tip: 'Goals, week and review' },
+    { id: 'progress', label: 'Progress', icon: 'trophy', tip: 'See how you are growing' },
+    { id: 'journal', label: 'Journal', icon: 'book', tip: 'Gratitude, wins, reflections, future self' }
   ];
 
   const foundationNavItems = [
-    { id: 'notifications', label: 'Notifications', icon: 'info', tip: 'System Transmissions' },
-    { id: 'profile', label: 'Identity Profile', icon: 'bolt', tip: 'Core Calibration' },
-    { id: 'settings', label: 'Area Settings', icon: 'settings', tip: 'Dimension Config' }
+    { id: 'app-settings', label: 'Settings', icon: 'settings', tip: 'Profile, life areas, backup, reminders' }
   ];
 
   return (
@@ -97,18 +91,7 @@ const Layout: React.FC<LayoutProps> = ({
           </div>
         </div>
 
-        <div className="px-6 pb-6">
-          <button
-            onClick={() => setShowMindsetSelector(true)}
-            className="w-full flex items-center justify-between px-5 py-4 rounded-2xl bg-primary-sage dark:bg-white/5 border border-secondary-sage/40 hover:border-accent-sage transition-all group"
-          >
-            <div className="flex items-center space-x-3">
-              <div className="w-3 h-3 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-text-sage dark:text-stone-light">Lens: {activePersona.id}</span>
-            </div>
-            <MinimalIcon icon="info" size={14} color="text-text-sage/30" />
-          </button>
-        </div>
+
 
         <div className="flex-1 overflow-y-auto px-6 custom-scrollbar space-y-10 pb-6">
           <nav className="space-y-1">
@@ -136,7 +119,7 @@ const Layout: React.FC<LayoutProps> = ({
           </nav>
 
           <div className="space-y-4">
-            <div className="px-5 text-[10px] font-black text-accent-sage/40 dark:text-accent-sage/50 uppercase tracking-[0.5em]">Dimensions</div>
+            <div className="px-5 text-[10px] font-black text-accent-sage/40 dark:text-accent-sage/50 uppercase tracking-[0.5em]">Life areas</div>
             <nav className="space-y-1">
               {coreDimensions.map((area) => {
                 const isActive = activeId === area.id;
@@ -218,16 +201,7 @@ const Layout: React.FC<LayoutProps> = ({
             <MinimalIcon icon="menu" size={24} />
           </button>
 
-          <button
-            onClick={() => setShowMindsetSelector(true)}
-            className="flex items-center space-x-3 px-4 py-2 rounded-full hover:bg-primary-sage dark:hover:bg-white/5 active:scale-95 transition-all border border-transparent active:border-secondary-sage/20"
-          >
-            <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: activePersona.color }}></div>
-            <div className="flex flex-col items-center">
-              <h2 className="text-[9px] font-header font-black uppercase tracking-[0.4em] text-accent-sage leading-none mb-0.5">{activePersona.id}</h2>
-              <p className="text-[7px] font-black text-text-sage/30 dark:text-stone-light/30 uppercase tracking-[0.2em]">Switch Lens</p>
-            </div>
-          </button>
+          <h1 className="text-[11px] font-header font-black uppercase tracking-[0.3em] text-text-sage dark:text-stone-light">Intention Architect</h1>
 
           <button 
             onClick={onToggleDarkMode} 
@@ -257,9 +231,9 @@ const Layout: React.FC<LayoutProps> = ({
            {[
              { id: 'today', icon: 'star', label: 'Today' },
              { id: 'plan', icon: 'target', label: 'Plan' },
-             { id: 'dashboard', icon: 'dashboard', label: 'Home' },
-             { id: 'evidence-vault', icon: 'suit', label: 'Vault' },
-             { id: 'profile', icon: 'bolt', label: 'Identity' }
+             { id: 'progress', icon: 'trophy', label: 'Progress' },
+             { id: 'journal', icon: 'book', label: 'Journal' },
+             { id: 'app-settings', icon: 'settings', label: 'Settings' }
            ].map((item) => {
              const isActive = activeId === item.id;
              return (

@@ -16,6 +16,9 @@ import LifeAudit from './components/LifeAudit';
 import EvidenceVault from './components/EvidenceVault';
 import TodayScreen from './components/TodayScreen';
 import PlanScreen from './components/PlanScreen';
+import ProgressScreen from './components/ProgressScreen';
+import JournalScreen from './components/JournalScreen';
+import SettingsScreen from './components/SettingsScreen';
 import { useAppStore } from './store';
 
 const App: React.FC = () => {
@@ -72,6 +75,12 @@ const App: React.FC = () => {
         <TodayScreen onNavigate={setActiveView} />
       ) : activeView === 'plan' ? (
         <PlanScreen />
+      ) : activeView === 'progress' ? (
+        <ProgressScreen onNavigate={setActiveView} />
+      ) : activeView === 'journal' ? (
+        <JournalScreen />
+      ) : activeView === 'app-settings' ? (
+        <SettingsScreen onNavigate={setActiveView} onOpenNotifications={() => setShowNotifications(true)} />
       ) : activeView === 'dashboard' ? (
         <Dashboard
           onNavigate={setActiveView}

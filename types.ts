@@ -177,6 +177,7 @@ export interface IntentionItem {
   linkedEntityId?: string;
   revenueTarget?: number;
   sortOrder?: number;
+  goalId?: string;          // linked 90-day goal
 }
 
 export interface VaultNote {
@@ -206,6 +207,14 @@ export interface AppState {
   dailyCheckIns: Record<string, DailyCheckIn>;
   goals: Goal[];
   weeklyPlans: Record<string, WeeklyPlan>;
+  lifeWheels: LifeWheel[];
+}
+
+// A self-rating (1-10) of each life area, taken about once a quarter.
+export interface LifeWheel {
+  id: string;
+  date: string;            // local YYYY-MM-DD
+  scores: Record<string, number>;
 }
 
 export interface GoalMilestone {

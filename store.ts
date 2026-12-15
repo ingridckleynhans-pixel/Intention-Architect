@@ -17,7 +17,8 @@ import {
     EveningCheckIn,
     Goal,
     WeeklyPlan,
-    WeeklyReview
+    WeeklyReview,
+    LifeWheel
 } from './types';
 
 interface AppActions {
@@ -61,6 +62,7 @@ interface AppActions {
     togglePriorityDone: (weekStart: string, priorityId: string) => void;
     togglePriorityTick: (date: string, priorityId: string) => void;
     saveWeeklyReview: (weekStart: string, review: WeeklyReview) => void;
+    saveLifeWheel: (wheel: LifeWheel) => void;
 }
 
 export type AppStore = AppState & AppActions & { darkMode: boolean };
@@ -114,6 +116,7 @@ export const useAppStore = create<AppStore>()(
             dailyCheckIns: {},
             goals: [],
             weeklyPlans: {},
+            lifeWheels: [],
 
             // Actions
             setDarkMode: (isDark) => set({ darkMode: isDark }),
@@ -491,6 +494,11 @@ export const useAppStore = create<AppStore>()(
                     ...state.weeklyPlans,
                     [weekStart]: { ...(state.weeklyPlans[weekStart] || { weekStart, priorities: [] }), review }
                 },
+                lastUpdated: new Date().toISOString()
+            })),
+
+            saveLifeWheel: (wheel) => set((state) => ({
+                lifeWheels: [...state.lifeWheels.filter(w => w.id !== wheel.id), wheel].sort((a, b) => a.date.localeCompare(b.date)),
                 lastUpdated: new Date().toISOString()
             })),
 
