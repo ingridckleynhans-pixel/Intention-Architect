@@ -1,9 +1,8 @@
 
-import { GoogleGenAI, Type } from "@google/genai";
+import { ai, Type, AI_OFFLINE_MESSAGE } from "./aiClient";
 import { AppState, IntentionArea, GratitudeEntry, IntentionItem, StrategicIntervention, GapAnalysis, ProfessionalMode } from "../types";
 import { PERSONA_DATA } from "../constants";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 // Get advice from the perspective of the Future Self
 export const getFutureSelfAdvice = async (state: AppState) => {
@@ -11,13 +10,12 @@ export const getFutureSelfAdvice = async (state: AppState) => {
   const prompt = `Review these intentions. Provide 3 simple, direct pieces of advice. No fluff. No jargon. \n\nCurrent Intentions:\n${activeAreas.map(a => `${a.title}: ${a.items.map(i => i.result).join('; ')}`).join('\n')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "You are an ultra-direct performance coach. Use short sentences. No markdown. Just advice." }
     });
     return response.text;
   } catch (error) {
-    return "Focus on daily habits. Stay aligned with your vision.";
+    return AI_OFFLINE_MESSAGE;
   }
 };
 
@@ -28,7 +26,6 @@ export const getGapAnalysis = async (state: AppState): Promise<GapAnalysis[]> =>
   const prompt = `Audit my daily habits against my long-term vision. Visions:\n${Object.entries(visions).map(([id, v]) => `${state.areas[id]?.title}: ${v.ultimate}`).join('\n')}\n\nDaily Protocols:\n${activeAreas.map(a => `${a.title}: ${a.items.filter(i => i.goalDate === 'Daily').map(i => i.result).join('; ')}`).join('\n')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "Identify misalignment between habits and vision. Return JSON array.",
@@ -60,7 +57,6 @@ export const getStrategicGuidance = async (state: AppState): Promise<StrategicIn
   const prompt = `Fix stalled goals. One breakthrough step each.\n\nItems:\n${delayedItems.map(i => `- ${i.areaTitle}: ${i.result}`).join('\n')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "Provide breakthroughs. Return JSON array.",
@@ -91,7 +87,6 @@ export const generateAffirmationsForItem = async (item: Partial<IntentionItem>):
   const prompt = `Generate 3 affirmations for: ${item.result}. Action: ${item.action}. Emotion: ${item.feeling}.`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "Create 3 high-frequency affirmations. Return JSON array.",
@@ -107,7 +102,6 @@ export const calculateBridgeAlignment = async (areaTitle: string, result: string
   const prompt = `Match goal to vision. Area: ${areaTitle}, Goal: ${result}, Vision: ${alignmentText}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         responseMimeType: "application/json",
@@ -119,7 +113,7 @@ export const calculateBridgeAlignment = async (areaTitle: string, result: string
       }
     });
     return JSON.parse(response.text || '{"score": 0, "analysis": "Pending."}');
-  } catch (error) { return { score: 0, analysis: "Offline." }; }
+  } catch (error) { return { score: 0, analysis: AI_OFFLINE_MESSAGE }; }
 };
 
 export const getFocusInsights = async (state: AppState) => {
@@ -127,7 +121,6 @@ export const getFocusInsights = async (state: AppState) => {
   const prompt = `Focus commands for: ${delayedAreas.map(a => a.title).join(', ')}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "3 short commands. Plain text." }
     });
@@ -141,7 +134,6 @@ export const refineAffirmation = async (area: IntentionArea) => {
   const prompt = `3 short positive statements from: ${latestIntention.result}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         responseMimeType: "application/json",
@@ -162,7 +154,6 @@ export const getGratitudeReflection = async (entries: GratitudeEntry[]) => {
   const prompt = `Summarize patterns in these wins: ${recentEntries}`;
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "One encouraging sentence. Plain text." }
     });
@@ -198,12 +189,11 @@ export const getVoiceConsultation = async (state: AppState, userMessage: string)
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: userMessage,
       config: { systemInstruction }
     });
     return response.text || "Protocol acknowledged.";
-  } catch (error) { return " pathway obscured. Re-centering."; }
+  } catch (error) { return AI_OFFLINE_MESSAGE; }
 };
 
 export const getDeepBlueprintScan = async (state: AppState) => {
@@ -232,7 +222,6 @@ export const getDeepBlueprintScan = async (state: AppState) => {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: {
         systemInstruction: "You are the Blueprint Architect. Use cold, analytical, high-intelligence language. Structure with clear headers. No fluff.",
@@ -257,7 +246,7 @@ export const getDeepBlueprintScan = async (state: AppState) => {
       bottleneck: "Undefined.",
       portal: "Continue daily protocol.",
       alignment: 50,
-      summary: "System recalibrating."
+      summary: AI_OFFLINE_MESSAGE
     };
   }
 };
@@ -272,7 +261,6 @@ export const getIdentityTransmission = async (state: AppState) => {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
       contents: prompt,
       config: { systemInstruction: "You are the Voice of the Ultimate Horizon. Use cold, elegant, and resonant commands. No hashtags. No quotes." }
     });
@@ -280,4 +268,22 @@ export const getIdentityTransmission = async (state: AppState) => {
   } catch (error) {
     return "The path is clear. Proceed with absolute intent.";
   }
+};
+
+// Help reframe an unhelpful thought, in the voice of the user's own highest self.
+export const getThoughtReframe = async (state: AppState, thought: string, feeling: string): Promise<string> => {
+  const visions = Object.entries(state.futureSelfVision.areaVisions)
+    .map(([id, v]) => `${state.areas[id]?.title || id}: ${v.ultimate || v.emerging || v.proximity || ''}`)
+    .filter(line => !line.endsWith(': '))
+    .join('\n');
+  const prompt = `Thought I'm having: "${thought}"\nHow it makes me feel: ${feeling || 'not sure'}\n\nMy vision of my highest self:\n${visions || '(not written yet)'}`;
+  try {
+    const response = await ai.models.generateContent({
+      contents: prompt,
+      config: {
+        systemInstruction: "You help someone reframe an unhelpful thought, in the style of cognitive reframing. First, in one short sentence, gently name what the thought assumes. Then offer one believable replacement thought, written in first person, that their highest self would think, using their own vision words where they fit. Be warm and plain. No toxic positivity, no markdown, under 70 words."
+      }
+    });
+    return response.text || AI_OFFLINE_MESSAGE;
+  } catch (error) { return AI_OFFLINE_MESSAGE; }
 };

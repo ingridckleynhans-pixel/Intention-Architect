@@ -1,8 +1,7 @@
 
 import { ArchitectureLog, AppState, CategoryId, IntentionItem, IntentionArea } from '../types';
-import { GoogleGenAI, Type } from "@google/genai";
+import { ai, Type } from "./aiClient";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 const extractTargetValue = (text: string): number | null => {
   const match = text.replace(/,/g, '').match(/(\d+(\.\d+)?)/);
@@ -69,7 +68,6 @@ export const analyzeSentiment = async (text: string, state: AppState): Promise<n
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
         responseMimeType: "application/json",

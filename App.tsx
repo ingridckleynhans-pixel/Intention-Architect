@@ -14,11 +14,12 @@ import ArchitectInbox from './components/ArchitectInbox';
 import BlueprintScreen from './components/BlueprintScreen';
 import LifeAudit from './components/LifeAudit';
 import EvidenceVault from './components/EvidenceVault';
+import TodayScreen from './components/TodayScreen';
 import { useAppStore } from './store';
 
 const App: React.FC = () => {
   const store = useAppStore();
-  const [activeView, setActiveView] = useState<string>('dashboard');
+  const [activeView, setActiveView] = useState<string>('today');
   const [showNotifications, setShowNotifications] = useState(false);
 
   // Still maintaining persona in localStorage for initialization checks outside React if needed
@@ -66,7 +67,9 @@ const App: React.FC = () => {
         />
       )}
 
-      {activeView === 'dashboard' ? (
+      {activeView === 'today' ? (
+        <TodayScreen onNavigate={setActiveView} />
+      ) : activeView === 'dashboard' ? (
         <Dashboard
           onNavigate={setActiveView}
         />
