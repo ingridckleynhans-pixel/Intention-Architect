@@ -9,7 +9,6 @@ import FutureSelfTracker from './components/FutureSelfTracker';
 import ConsistencyCalendar from './components/ConsistencyCalendar';
 import ProfileSetup from './components/ProfileSetup';
 import ProfileEdit from './components/ProfileEdit';
-import VerificationScreen from './components/VerificationScreen';
 import ArchitectInbox from './components/ArchitectInbox';
 import BlueprintScreen from './components/BlueprintScreen';
 import LifeAudit from './components/LifeAudit';
@@ -49,9 +48,13 @@ const App: React.FC = () => {
     }
   }, [store.darkMode]);
 
+  // Data lives only on this device, so there is no email check. Earlier setups left some users unverified.
+  useEffect(() => {
+    if (store.user && !store.user.isVerified) store.handleVerify();
+  }, [store.user]);
+
   // Pre-onboarding overrides
   if (!store.user) return <ProfileSetup onComplete={store.handleProfileComplete} />;
-  if (!store.user.isVerified) return <VerificationScreen email={store.user.email || ''} onVerify={store.handleVerify} onSignOut={store.handleSignOut} />;
 
   const activeAreaData = store.areas[activeView];
   const unreadCount = store.user.notifications?.filter(n => !n.isRead).length || 0;
