@@ -203,6 +203,30 @@ export interface AppState {
   voiceIntroductionsSeen: string[];
   isVoiceCalibrated: boolean;
   customPersonas: Persona[];
+  dailyCheckIns: Record<string, DailyCheckIn>;
+}
+
+export interface MorningCheckIn {
+  mood: number;            // 1-10
+  moodWord: string;
+  intendedFeeling: string;
+  focusItemIds: string[];  // "areaId::itemId", up to 3
+  completedAt: string;
+}
+
+export interface EveningCheckIn {
+  mood: number;            // 1-10
+  gratitudes: string[];
+  win: string;
+  thought: string;
+  reframe: string;
+  completedAt: string;
+}
+
+export interface DailyCheckIn {
+  date: string;            // local YYYY-MM-DD
+  morning?: MorningCheckIn;
+  evening?: EveningCheckIn;
 }
 
 export interface IntentionArea {

@@ -12,7 +12,9 @@ import {
     FutureSelfLetter,
     VaultNote,
     TimeHorizon,
-    GratitudeEntry
+    GratitudeEntry,
+    MorningCheckIn,
+    EveningCheckIn
 } from './types';
 
 interface AppActions {
@@ -46,6 +48,9 @@ interface AppActions {
     handleAddCustomPersona: (persona: any) => void;
     handleDeleteCustomPersona: (id: string) => void;
     checkSystems: () => void; // Called periodically to check notification schedules
+    saveMorningCheckIn: (date: string, morning: MorningCheckIn) => void;
+    saveEveningCheckIn: (date: string, evening: EveningCheckIn) => void;
+    toggleItemCompletion: (areaId: string, itemId: string, date: string) => void;
 }
 
 export type AppStore = AppState & AppActions & { darkMode: boolean };
@@ -96,6 +101,7 @@ export const useAppStore = create<AppStore>()(
             voiceIntroductionsSeen: [],
             isVoiceCalibrated: true,
             customPersonas: [],
+            dailyCheckIns: {},
 
             // Actions
             setDarkMode: (isDark) => set({ darkMode: isDark }),
@@ -356,6 +362,65 @@ export const useAppStore = create<AppStore>()(
                 customPersonas: state.customPersonas.filter(p => p.id !== id),
                 lastUpdated: new Date().toISOString()
             })),
+
+            saveMorningCheckIn: (date, morning) => set((state) => ({
+                dailyCheckIns: {
+                    ...state.dailyCheckIns,
+                    [date]: { ...(state.dailyCheckIns[date] || { date }), date, morning }
+                },
+                lastUpdated: new Date().toISOString()
+            })),
+
+            saveEveningCheckIn: (date, evening) => set((state) => {
+                const now = new Date().toISOString();
+                const stamp = Date.now();
+                const newGratitude: GratitudeEntry[] = evening.gratitudes
+                    .map(g => g.trim())
+                    .filter(Boolean)
+                    .map((content, i) => ({
+                        id: `${stamp}-g${i}`,
+                        userId: state.user?.id || '',
+                        date,
+                        content,
+                        feelingIcon: 'GROWTH'
+                    }));
+                const newNotes: VaultNote[] = [];
+                if (evening.win.trim()) {
+                    newNotes.push({ id: `win-${stamp}`, title: `Win: ${date}`, content: evening.win.trim(), category: 'Evidence', dateAdded: now });
+                }
+                if (evening.thought.trim() && evening.reframe.trim()) {
+                    newNotes.push({
+                        id: `reframe-${stamp}`,
+                        title: `Reframe: ${date}`,
+                        content: `Old thought: ${evening.thought.trim()}\nNew thought: ${evening.reframe.trim()}`,
+                        category: 'Reframe',
+                        dateAdded: now
+                    });
+                }
+                return {
+                    dailyCheckIns: {
+                        ...state.dailyCheckIns,
+                        [date]: { ...(state.dailyCheckIns[date] || { date }), date, evening }
+                    },
+                    gratitudeEntries: [...newGratitude, ...state.gratitudeEntries],
+                    vaultNotes: [...state.vaultNotes, ...newNotes],
+                    lastUpdated: now
+                };
+            }),
+
+            toggleItemCompletion: (areaId, itemId, date) => set((state) => {
+                const area = state.areas[areaId];
+                if (!area) return state;
+                const items = area.items.map(i => {
+                    if (i.id !== itemId) return i;
+                    const done = i.dailyCompletions || [];
+                    return {
+                        ...i,
+                        dailyCompletions: done.includes(date) ? done.filter(d => d !== date) : [...done, date]
+                    };
+                });
+                return { areas: { ...state.areas, [areaId]: { ...area, items } }, lastUpdated: new Date().toISOString() };
+            }),
 
             checkSystems: () => set((state) => {
                 let updated = false;

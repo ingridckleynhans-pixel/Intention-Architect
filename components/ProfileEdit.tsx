@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { UserProfile, CoherenceWeights, ProfessionalMode, IntentionArea } from '../types';
 import MinimalIcon from './MinimalIcon';
 import { useAppStore } from '../store';
+import BackupPanel from './BackupPanel';
 
 interface ProfileEditProps {
   onNavigate: (view: string) => void;
@@ -372,6 +373,9 @@ const ProfileEdit: React.FC<ProfileEditProps> = ({ onNavigate }) => {
             </button>
           </div>
         </form>
+        <div className="mt-16">
+          <BackupPanel />
+        </div>
       </div>
     </div>
   );
