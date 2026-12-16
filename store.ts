@@ -63,6 +63,7 @@ interface AppActions {
     togglePriorityTick: (date: string, priorityId: string) => void;
     saveWeeklyReview: (weekStart: string, review: WeeklyReview) => void;
     saveLifeWheel: (wheel: LifeWheel) => void;
+    setFocusAreas: (quarter: string, areaIds: string[]) => void;
 }
 
 export type AppStore = AppState & AppActions & { darkMode: boolean };
@@ -117,6 +118,7 @@ export const useAppStore = create<AppStore>()(
             goals: [],
             weeklyPlans: {},
             lifeWheels: [],
+            focusAreas: {},
 
             // Actions
             setDarkMode: (isDark) => set({ darkMode: isDark }),
@@ -494,6 +496,11 @@ export const useAppStore = create<AppStore>()(
                     ...state.weeklyPlans,
                     [weekStart]: { ...(state.weeklyPlans[weekStart] || { weekStart, priorities: [] }), review }
                 },
+                lastUpdated: new Date().toISOString()
+            })),
+
+            setFocusAreas: (quarter, areaIds) => set((state) => ({
+                focusAreas: { ...(state.focusAreas || {}), [quarter]: areaIds.slice(0, 5) },
                 lastUpdated: new Date().toISOString()
             })),
 

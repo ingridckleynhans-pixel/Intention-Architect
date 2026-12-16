@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useAppStore } from '../store';
+import FocusAreasCard from './FocusAreasCard';
 import { Goal, IntentionArea, WeeklyPriority } from '../types';
 import {
   localDate, addDays, weekStartOf, weekDates, weekLabel, parseLocal,
@@ -313,6 +314,8 @@ const PlanScreen: React.FC = () => {
           <WeeklyReviewPanel weekStart={reviewing} onDone={() => { setMode('none'); setReviewing(null); }} />
         </Card>
       )}
+
+      <FocusAreasCard />
 
       {/* This week */}
       <Card>

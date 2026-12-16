@@ -7,6 +7,7 @@ import { localDate, addDays, parseLocal, weekStartOf, quarterOf, quarterLabel } 
 import { computeStreak } from './TodayScreen';
 import { goalProgress } from './PlanScreen';
 import { areaTrend, TREND_LABEL } from '../services/areaTrends';
+import { focusIds } from '../services/focus';
 import { MiniBars } from './AreaTrendCard';
 import { Card, Label, H3, PageHeader, PrimaryButton, LinkButton, ProgressBar, Stat } from './ui';
 
@@ -271,12 +272,13 @@ const ProgressScreen: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavi
         <Label>Life areas at a glance</Label>
         <p className="text-xs text-text-sage/60 dark:text-stone-light/60 mb-4">Activity over the last 4 weeks and your latest life-wheel score. Tap an area to open it.</p>
         <div className="divide-y divide-secondary-sage/20 dark:divide-white/10">
-          {Object.values(areas).filter(a => a.visible).map(a => {
+          {(() => { const f = focusIds(store); return Object.values(areas).filter(a => a.visible).sort((x, y) => Number(f.includes(y.id)) - Number(f.includes(x.id))); })().map(a => {
             const t = areaTrend(store, a.id);
+            const isFocus = focusIds(store).includes(a.id);
             const l = TREND_LABEL[t.direction];
             return (
               <button key={a.id} type="button" onClick={() => onNavigate(a.id)} className="w-full flex items-center gap-4 py-3 text-left">
-                <span className="flex-1 min-w-0 text-sm font-semibold text-text-sage dark:text-stone-light truncate">{a.title}</span>
+                <span className="flex-1 min-w-0 text-sm font-semibold text-text-sage dark:text-stone-light truncate">{isFocus ? '★ ' : ''}{a.title}</span>
                 <MiniBars counts={t.weeks.map(w => w.count)} />
                 <span className={`w-24 text-xs font-semibold ${l.tone}`}>{l.arrow} {l.text}</span>
                 <span className="w-12 text-right text-xs text-text-sage/70 dark:text-stone-light/70">{t.score !== undefined ? `${t.score}/10` : '–'}</span>
