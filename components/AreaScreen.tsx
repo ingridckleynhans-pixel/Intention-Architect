@@ -9,6 +9,8 @@ import { Card, Label, H3, inputClass, PrimaryButton, LinkButton, ProgressBar } f
 import MinimalIcon from './MinimalIcon';
 import IntentionForm from './IntentionForm';
 import AreaTrendCard from './AreaTrendCard';
+import { focusIds, toggleFocus, MAX_FOCUS } from '../services/focus';
+import { quarterOf } from '../services/dates';
 
 const Check: React.FC<{ on: boolean }> = ({ on }) => (
   <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${on ? 'bg-accent-sage border-accent-sage' : 'border-secondary-sage'}`}>
@@ -141,7 +143,9 @@ const IntentionWizard: React.FC<{ areaId: string; initial?: IntentionItem; onDon
 
 // ---------- overview ----------
 const AreaScreen: React.FC<{ areaId: string; onNavigate: (id: string) => void }> = ({ areaId, onNavigate }) => {
-  const { areas, goals, weeklyPlans, futureSelfVision, dailyCheckIns, toggleItemCompletion, toggleGoalMilestone, togglePriorityTick, updateArea, updateVision } = useAppStore();
+  const { areas, goals, weeklyPlans, futureSelfVision, dailyCheckIns, toggleItemCompletion, toggleGoalMilestone, togglePriorityTick, updateArea, updateVision, setFocusAreas } = useAppStore();
+  const focus = focusIds(useAppStore.getState());
+  const isFocus = focus.includes(areaId);
   const area = areas[areaId];
   const [editing, setEditing] = useState<IntentionItem | 'new' | null>(null);
   const [detailed, setDetailed] = useState(false);
@@ -221,10 +225,20 @@ const AreaScreen: React.FC<{ areaId: string; onNavigate: (id: string) => void }>
         <span className="w-16 h-16 rounded-3xl bg-white dark:bg-stone-dark border border-secondary-sage/30 flex items-center justify-center shrink-0">
           <MinimalIcon icon={area.icon} size={28} />
         </span>
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-sage">Life area</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-sage">{isFocus ? 'Focus area this quarter' : 'Life area'}</p>
           <h2 className="text-3xl sm:text-4xl font-header font-black text-text-sage dark:text-stone-light tracking-tight">{area.title}</h2>
         </div>
+        <button
+          type="button"
+          onClick={() => setFocusAreas(quarterOf(), toggleFocus(focus, areaId))}
+          disabled={!isFocus && focus.length >= MAX_FOCUS}
+          aria-pressed={isFocus}
+          title={!isFocus && focus.length >= MAX_FOCUS ? `You already have ${MAX_FOCUS} focus areas. Remove one on the Plan page first.` : undefined}
+          className={`shrink-0 px-4 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all disabled:opacity-40 ${isFocus ? 'bg-text-sage text-white dark:bg-stone-light dark:text-text-sage' : 'border border-secondary-sage/50 text-text-sage dark:text-stone-light'}`}
+        >
+          {isFocus ? '★ Focus area' : '☆ Make focus area'}
+        </button>
       </header>
 
       <Card className="!bg-brand-midnight !border-transparent">

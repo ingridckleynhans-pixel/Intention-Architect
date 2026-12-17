@@ -5,6 +5,7 @@ import MinimalIcon from './MinimalIcon';
 import { PERSONA_DATA } from '../constants';
 import LensSelectionScreen from './LensSelectionScreen';
 import { useAppStore } from '../store';
+import { focusIds } from '../services/focus';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,6 +28,11 @@ const Layout: React.FC<LayoutProps> = ({
   const [showMindsetSelector, setShowMindsetSelector] = useState(false);
 
   const coreDimensions = (Object.values(areas)).filter(area => area.visible);
+  const focus = focusIds(store);
+  const focusAreas = focus.map(id => areas[id]);
+  const otherAreas = coreDimensions.filter(a => !focus.includes(a.id));
+  const [showOthers, setShowOthers] = useState(false);
+  const othersOpen = showOthers || otherAreas.some(a => a.id === activeId);
   const allPersonas = [...PERSONA_DATA, ...store.customPersonas];
   const activePersona = allPersonas.find(p => p.id === activePersonaId) || allPersonas[0];
 
@@ -40,6 +46,26 @@ const Layout: React.FC<LayoutProps> = ({
     if (window.innerWidth < 1024) {
       setIsSidebarOpen(false);
     }
+  };
+
+  const renderArea = (area: typeof coreDimensions[number]) => {
+    const isActive = activeId === area.id;
+    return (
+      <div key={area.id} className="space-y-1">
+                <button
+                  onClick={() => handleNavigation(area.id)}
+                  className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${isActive ? 'bg-accent-sage/10 dark:bg-accent-sage/20 border border-accent-sage/20 dark:border-accent-sage/40' : 'hover:bg-stone-50 dark:hover:bg-white/5'
+                    }`}
+                >
+                  <div className="flex items-center space-x-4 min-w-0">
+                    <MinimalIcon icon={area.icon} size={18} title={`Dimension: ${area.title}`} />
+                    <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage dark:text-white' : 'text-text-sage/40 dark:text-stone-light/40 group-hover:text-text-sage dark:group-hover:text-stone-light'}`}>
+                      {area.title}
+                    </span>
+                  </div>
+                </button>
+      </div>
+    );
   };
 
   const userInitial = user?.name?.charAt(0).toUpperCase() || 'A';
@@ -119,28 +145,27 @@ const Layout: React.FC<LayoutProps> = ({
           </nav>
 
           <div className="space-y-4">
-            <div className="px-5 text-[10px] font-black text-accent-sage/40 dark:text-accent-sage/50 uppercase tracking-[0.5em]">Life areas</div>
-            <nav className="space-y-1">
-              {coreDimensions.map((area) => {
-                const isActive = activeId === area.id;
-                return (
-                  <div key={area.id} className="space-y-1">
-                    <button
-                      onClick={() => handleNavigation(area.id)}
-                      className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300 group ${isActive ? 'bg-accent-sage/10 dark:bg-accent-sage/20 border border-accent-sage/20 dark:border-accent-sage/40' : 'hover:bg-stone-50 dark:hover:bg-white/5'
-                        }`}
-                    >
-                      <div className="flex items-center space-x-4 min-w-0">
-                        <MinimalIcon icon={area.icon} size={18} title={`Dimension: ${area.title}`} />
-                        <span className={`text-[12px] font-bold truncate ${isActive ? 'text-text-sage dark:text-white' : 'text-text-sage/40 dark:text-stone-light/40 group-hover:text-text-sage dark:group-hover:text-stone-light'}`}>
-                          {area.title}
-                        </span>
-                      </div>
+            {focusAreas.length > 0 ? (
+              <>
+                <div className="px-5 text-[10px] font-black text-text-sage/50 dark:text-stone-light/50 uppercase tracking-[0.5em]">Focus this quarter</div>
+                <nav className="space-y-1">{focusAreas.map(renderArea)}</nav>
+                {otherAreas.length > 0 && (
+                  <>
+                    <button type="button" onClick={() => setShowOthers(v => !v)} aria-expanded={othersOpen} className="w-full flex items-center justify-between px-5 pt-2 text-[10px] font-black text-text-sage/50 dark:text-stone-light/50 uppercase tracking-[0.4em]">
+                      <span>Other areas ({otherAreas.length})</span>
+                      <span aria-hidden="true">{othersOpen ? '−' : '+'}</span>
                     </button>
-                  </div>
-                );
-              })}
-            </nav>
+                    {othersOpen && <nav className="space-y-1">{otherAreas.map(renderArea)}</nav>}
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="px-5 text-[10px] font-black text-text-sage/50 dark:text-stone-light/50 uppercase tracking-[0.5em]">Life areas</div>
+                <nav className="space-y-1">{coreDimensions.map(renderArea)}</nav>
+                <button type="button" onClick={() => handleNavigation('plan')} className="px-5 text-[11px] font-semibold text-text-sage/60 dark:text-stone-light/60 hover:text-text-sage">Choose focus areas for this quarter →</button>
+              </>
+            )}
           </div>
         </div>
 

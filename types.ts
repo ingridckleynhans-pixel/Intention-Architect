@@ -208,6 +208,7 @@ export interface AppState {
   goals: Goal[];
   weeklyPlans: Record<string, WeeklyPlan>;
   lifeWheels: LifeWheel[];
+  focusAreas: Record<string, string[]>;   // quarter (e.g. 2026-Q4) -> pinned area ids, 3 to 5
 }
 
 // A self-rating (1-10) of each life area, taken about once a quarter.
